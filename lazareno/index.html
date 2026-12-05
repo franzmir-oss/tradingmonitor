@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lazareno Gourmet · Proyecto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y artesano, como un obrador abierto desde 1927; claro para propietarios.
+   IDEA: la caja de pastelería atada con cinta: cada sección es una "entrega" de la caja.
+   PICTURE: sello giratorio del logo sobre una vitrina con piezas flotando (SVG animado).
+   COLOUR and TYPE: chocolate profundo, fresa de Aranjuez y mantequilla; Fraunces + Manrope.
+   LAYOUT: hero a sangre, cinta de productos en marquesina, bandas completas hasta el pie. */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf4,#170c09);--ink:light-dark(#2a1712,#f7eadb);--soft:light-dark(#6e544a,#c9b2a2);--card:light-dark(#ffffff,#24140f);--line:light-dark(#ecdccd,#3a241c);--choc:#2a1510;--fresa:#e23a4e;--fresa2:light-dark(#c42a3e,#ff6b7c);--butter:#f5d99a;--leaf:#3f8f5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(32px,4.4vw,50px)}h3{font-size:21px;line-height:1.2}
+p{max-width:68ch}a{color:inherit}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.lead{font-size:18px;color:var(--soft)}
+html{scroll-padding-top:72px;scroll-behavior:smooth;overflow-x:clip}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--choc) 88%,transparent);backdrop-filter:blur(10px);color:#f7eadb;flex-wrap:wrap}
+nav b{font-family:Fraunces,serif;font-size:18px;margin-right:auto;display:flex;gap:10px;align-items:center}
+nav a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;border-radius:99px;transition:.25s}
+nav a:hover,nav a:focus-visible{background:var(--fresa);outline:none}
+.mini{width:30px;height:30px;animation:spin 9s linear infinite}
+/* HERO */
+.hero{background:radial-gradient(120% 90% at 75% 40%,#4a2419 0,var(--choc) 60%);color:#f7eadb;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:4vw;align-items:center;min-height:min(88vh,820px);position:relative;overflow:hidden}
+.hero h1{font-size:clamp(48px,8vw,104px);margin:.15em 0}
+.hero p{font-size:19px;color:#e7cdb9}
+.tag{display:inline-block;background:var(--fresa);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;border:0;font:800 15px Manrope,sans-serif;cursor:pointer;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0005}
+.btn:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+.b1{background:var(--fresa);color:#fff}.b2{background:transparent;color:inherit;border:2px solid currentColor}
+.stage{position:relative;aspect-ratio:1;max-height:620px;width:100%}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.ring{transform-origin:300px 300px;animation:spin 22s linear infinite}
+.mono{transform-origin:300px 300px;animation:flip 6s cubic-bezier(.7,0,.3,1) infinite}
+.fl{animation:float 6s ease-in-out infinite}.fl:nth-of-type(2){animation-delay:-2s}.fl:nth-of-type(3){animation-delay:-4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flip{0%,70%{transform:rotateY(0)}85%,100%{transform:rotateY(360deg)}}
+@keyframes float{50%{transform:translateY(-18px) rotate(4deg)}}
+.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* MARQUEE ribbon */
+.rib{background:var(--fresa);color:#fff;overflow:hidden;white-space:nowrap;font:700 22px Fraunces,serif;padding:14px 0;transform:rotate(-1.2deg);margin:-14px -2vw 0;position:relative;z-index:2}
+.rib div{display:inline-block;animation:mq 30s linear infinite}
+.rib span{padding:0 22px}.rib span::after{content:"✦";padding-left:44px;color:var(--butter)}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* generic */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px #2a15101f}
+.big{font:700 clamp(40px,5vw,60px)/1 Fraunces,serif;color:var(--fresa2)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}.rv.on{opacity:1;transform:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--fresa) 14%,transparent);color:var(--fresa2)}
+.choc{background:var(--choc);color:#f7eadb}.choc .lead,.choc p{color:#e2c8b4}.choc .card{background:#3a1f17;border-color:#4d2c22}
+/* gallery */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Manrope,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--fresa);border-color:var(--fresa);color:#fff}
+.gal{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.item{border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.thumb{aspect-ratio:4/5;position:relative;overflow:hidden}.thumb svg,.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.item:hover .thumb svg,.item:hover .thumb img{transform:scale(1.07)}
+.play{position:absolute;inset:auto 12px 12px auto;width:52px;height:52px;border-radius:50%;background:var(--fresa);display:grid;place-items:center;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #e23a4e33}}
+.meta{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.meta small{color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.sm{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer}
+.sm:hover{border-color:var(--fresa)}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:22px;text-align:center;margin-top:18px;color:var(--soft)}
+/* posts */
+.post{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+.when{font:700 26px/1.05 Fraunces,serif;color:var(--fresa2)}.when small{display:block;font:600 14px Manrope,sans-serif;color:var(--soft);white-space:nowrap}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;white-space:pre-line;font-size:15px}
+/* heatmap */
+.hm{display:grid;grid-template-columns:44px repeat(9,minmax(0,1fr));gap:4px;font-size:13px}
+.hm div{aspect-ratio:1.4;border-radius:6px;display:grid;place-items:center}
+.hm .h{aspect-ratio:auto;color:var(--soft);font-weight:700}
+.legend{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);margin-top:10px}
+.legend i{width:60px;height:10px;border-radius:9px;background:linear-gradient(90deg,var(--line),var(--fresa))}
+/* bars */
+.bar{margin:12px 0}.bar span{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.bar i{display:block;height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--fresa),#ff8a6b);border-radius:9px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-size:13px}
+.year{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.year .card{flex:0 0 220px;scroll-snap-align:start}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--choc);color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;transition:.4s;z-index:50}
+.toast{visibility:hidden}.toast.on{transform:translate(-50%,0);visibility:visible}
+footer{background:var(--choc);color:#e2c8b4;text-align:center}
+.note{font-size:13px;color:var(--soft)}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.stage{max-width:440px;margin:auto}nav a{padding:8px 9px;font-size:13px}}
+@media(max-width:600px){.post{grid-template-columns:minmax(0,1fr);gap:8px}.hm{font-size:11px;gap:2px}nav{justify-content:center}nav b{width:100%;justify-content:center}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:700}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <path id="circ" d="M300,300 m-218,0 a218,218 0 1,1 436,0 a218,218 0 1,1 -436,0"/>
+ <radialGradient id="gold" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#c98b3c"/></radialGradient>
+ <radialGradient id="red" cx=".35" cy=".3"><stop offset="0" stop-color="#ff7d8b"/><stop offset="1" stop-color="#b3192e"/></radialGradient>
+ <g id="seal"><circle cx="300" cy="300" r="250" fill="#f5d99a"/><circle cx="300" cy="300" r="238" fill="none" stroke="#2a1510" stroke-width="3" stroke-dasharray="2 9"/><circle cx="300" cy="300" r="190" fill="#2a1510"/></g>
+</defs></svg>
+
+<nav aria-label="Secciones">
+ <b><svg class="mini" viewBox="0 0 600 600" aria-hidden="true"><use href="#seal"/><text x="300" y="370" text-anchor="middle" font-family="Fraunces" font-size="200" font-weight="700" fill="#f5d99a">L</text></svg>Lazareno Gourmet</b>
+ <a href="#negocio">El negocio</a><a href="#entregas">Entregas</a><a href="#publicaciones">Publicaciones</a><a href="#metricas">Métricas</a><a href="#seo">SEO</a><a href="#publicidad">Publicidad</a>
+</nav>
+
+<header class="band hero" id="inicio">
+ <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+ <div class="rv on" style="position:relative;z-index:1">
+  <span class="tag">Proyecto de contenidos · Diciembre 2026</span>
+  <h1>Lazareno Gourmet</h1>
+  <p>Casi cien años de obrador en Aranjuez, contados en vídeo, foto y estrategia. Aquí tenéis todo lo que producimos para vosotros, listo para descargar y publicar, y el plan para llegar más lejos.</p>
+  <div class="cta"><a class="btn b1" href="#entregas">Ver las entregas</a><a class="btn b2" href="#publicaciones">Qué publicar esta semana</a></div>
+ </div>
+ <div class="stage" aria-label="Sello animado de Lazareno Gourmet">
+  <svg viewBox="0 0 600 600" role="img" aria-label="Logo giratorio">
+   <ellipse cx="300" cy="560" rx="200" ry="22" fill="#0006"/>
+   <use href="#seal"/>
+   <g class="ring"><text font-family="Manrope" font-weight="800" font-size="27" letter-spacing="5" fill="#2a1510"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN Y PASTELERÍA ARTESANA ·</textPath></text></g>
+   <g class="mono"><text x="300" y="350" text-anchor="middle" font-family="Fraunces" font-size="170" font-weight="700" fill="#f5d99a">LG</text><text x="300" y="402" text-anchor="middle" font-family="Manrope" font-size="22" font-weight="800" letter-spacing="6" fill="#e23a4e">1927</text></g>
+   <g class="fl"><circle cx="90" cy="120" r="46" fill="url(#gold)"/><path d="M60 112q30-24 60 0" stroke="#7a4a1e" stroke-width="5" fill="none"/></g>
+   <g class="fl"><path d="M500 70c40 0 60 40 40 80-14 28-40 42-40 42s-26-14-40-42c-20-40 0-80 40-80z" fill="url(#red)"/><path d="M482 66q18-22 36 0q-18 8-36 0z" fill="#3f8f5a"/></g>
+   <g class="fl"><rect x="470" y="440" width="100" height="70" rx="16" fill="url(#gold)"/><rect x="470" y="440" width="100" height="22" rx="11" fill="#fff4e0"/><circle cx="520" cy="436" r="12" fill="url(#red)"/></g>
+  </svg>
+ </div>
+</header>
+<div class="rib" aria-hidden="true"><div id="rib"></div></div>
+
+<section class="band" id="negocio"><div class="in">
+ <h2 class="rv">Una marca con algo que nadie puede copiar: 1927</h2>
+ <p class="lead rv">Lo que encontramos al analizar la presencia online de Lazareno Gourmet, y lo que significa para la estrategia.</p>
+ <div class="grid" style="margin-top:28px">
+  <div class="card rv"><div class="big" data-n="1927">0</div><h3>Año de apertura</h3><p>Tradición familiar que ya va por la cuarta generación. Es el eje de toda la comunicación: «hecho igual que hace casi un siglo».</p></div>
+  <div class="card rv"><div class="big" data-n="4">0</div><h3>Generaciones</h3><p>Caras reales detrás del mostrador. Las personas venden más que el producto: los propietarios deben salir en cámara.</p></div>
+  <div class="card rv"><div class="big">3 en 1</div><h3>Panadería, pastelería y cafetería</h3><p>Tres motivos para venir: el pan del día, el encargo de celebración y el desayuno. Cada uno tiene su propio público y horario.</p></div>
+  <div class="card rv"><div class="big" style="font-size:34px">Calle del Real, 23</div><h3>Centro de Aranjuez</h3><p>Según los directorios consultados (tel. 918 60 74 89). Hay listados con otras direcciones: conviene unificarlos todos.</p></div>
+ </div>
+ <div class="two" style="margin-top:40px">
+  <div class="card rv"><h3>Fortalezas</h3><p>Historia verificable desde 1927 · web propia (lazarenogourmet.com) · perfil en X @LazarenoGourmet · ubicación en una ciudad Patrimonio de la Humanidad con turismo todo el año.</p></div>
+  <div class="card rv"><h3>Oportunidades detectadas</h3><p>Datos de contacto distintos según el directorio · reseñas repartidas en agregadores con nota modesta · Instagram poco enlazado desde buscadores · ningún contenido en vídeo que aparezca al buscar la marca.</p></div>
+ </div>
+ <p class="note rv">Fuentes: web lazarenogourmet.com, X @LazarenoGourmet, Gastroranking, Paladarfino y otros directorios. Instagram y Google Maps no se pudieron consultar desde aquí: revisar con vosotros horario y dirección antes de publicar.</p>
+</div></section>
+
+<section class="band choc" id="entregas"><div class="in">
+ <h2 class="rv">Entregas: vídeos y fotos para descargar</h2>
+ <p class="lead rv">Cada pieza lleva su texto listo para copiar. Pulsad «Descargar» y queda en vuestro móvil u ordenador.</p>
+ <div class="tabs" role="group" aria-label="Filtrar entregas"><button aria-pressed="true" data-f="all">Todo</button><button aria-pressed="false" data-f="video">Vídeos</button><button aria-pressed="false" data-f="foto">Fotos</button></div>
+ <div class="gal" id="gal"></div>
+ <label class="drop" style="display:block;cursor:pointer">Previsualizar nuevas piezas: arrastrad aquí fotos o vídeos (solo se ven en este navegador)<input type="file" id="up" accept="image/*,video/*" multiple hidden></label>
+ <p class="note" style="color:#c9a895">Las ilustraciones son muestras de diseño: en cada entrega se sustituyen por las fotos y vídeos reales.</p>
+</div></section>
+
+<section class="band" id="publicaciones"><div class="in">
+ <h2 class="rv">Qué publicar, cuándo y con qué texto</h2>
+ <p class="lead rv">Plan de las próximas dos semanas, pensado para Navidad y el Roscón de Reyes. Copiad el texto y pegadlo tal cual en Instagram, Facebook o TikTok.</p>
+ <div id="posts"></div>
+ <h3 style="margin-top:44px">El año en dulces: campañas que no pueden faltar</h3>
+ <div class="year" id="year" tabindex="0" aria-label="Calendario anual"></div>
+</div></section>
+
+<section class="band choc" id="metricas"><div class="in two">
+ <div>
+  <h2 class="rv">Las mejores horas para publicar</h2>
+  <p class="lead">Una panadería-cafetería vende antes de cada momento de consumo: se publica media hora antes del desayuno, de la merienda y de la noche, cuando se decide «qué compro mañana».</p>
+  <div class="hm" id="hm" role="img" aria-label="Mapa de calor de alcance por día y hora"></div>
+  <div class="legend">menos alcance <i></i> más alcance</div>
+  <p class="note" style="color:#c9a895">Punto de partida estimado para comercios de alimentación locales en España. A los 30 días lo sustituimos por los datos reales de Instagram Insights.</p>
+ </div>
+ <div>
+  <h3>Qué formato rinde más</h3>
+  <div id="bars"></div>
+  <h3 style="margin-top:28px">Lo que mediremos cada mes</h3>
+  <p>Alcance de cuentas no seguidoras · guardados y compartidos (valen más que los «me gusta») · clics en «Cómo llegar» y llamadas desde Google · mensajes de encargo · nuevas reseñas.</p>
+ </div>
+</div></section>
+
+<section class="band" id="seo"><div class="in">
+ <h2 class="rv">Palabras clave: que os encuentren al buscar en Google y Maps</h2>
+ <p class="lead rv">El 80% del SEO de un negocio de barrio se gana en la ficha de Google. Estas son las búsquedas a trabajar, por orden de prioridad.</p>
+ <table class="stack"><thead><tr><th>Búsqueda</th><th>Intención</th><th>Dónde usarla</th><th>Prioridad</th></tr></thead><tbody id="kw"></tbody></table>
+ <div class="grid" style="margin-top:32px">
+  <div class="card rv"><span class="pill">Google Business</span><h3>Ficha impecable</h3><p>Categoría principal «Pastelería», secundarias «Panadería» y «Cafetería». Horario real, festivos, 30 fotos, productos con precio y una publicación semanal.</p></div>
+  <div class="card rv"><span class="pill">Reseñas</span><h3>Un QR en el mostrador</h3><p>«¿Te ha gustado? Cuéntalo en Google». Responder a todas, usando palabras como «roscón» o «Aranjuez» de forma natural.</p></div>
+  <div class="card rv"><span class="pill">Coherencia</span><h3>Mismo nombre, dirección y teléfono</h3><p>Corregir los directorios que muestran datos distintos. Google premia la coherencia en toda la red.</p></div>
+  <div class="card rv"><span class="pill">Web</span><h3>Una página por producto estrella</h3><p>«Roscón de Reyes artesano en Aranjuez», «Tartas por encargo en Aranjuez»: con fotos propias, precio y botón de WhatsApp.</p></div>
+ </div>
+</div></section>
+
+<section class="band choc" id="publicidad"><div class="in">
+ <h2 class="rv">Llegar más lejos con publicidad</h2>
+ <p class="lead rv">Tres círculos: los vecinos, la comarca y los turistas que visitan el Palacio Real. Empezamos pequeño, medimos y subimos lo que funciona.</p>
+ <div class="two" style="margin-top:26px">
+  <svg viewBox="0 0 400 400" role="img" aria-label="Radios de anuncios: 3, 15 y 40 kilómetros" style="width:100%;max-width:440px;margin:auto">
+   <g id="rings"></g>
+   <circle cx="200" cy="200" r="10" fill="#e23a4e"/><text x="200" y="232" text-anchor="middle" fill="#f5d99a" font-weight="800" font-size="15">Lazareno</text>
+  </svg>
+  <div class="grid" id="ads" style="grid-template-columns:minmax(0,1fr)"></div>
+ </div>
+ <div class="grid" style="margin-top:32px">
+  <div class="card rv"><h3>Meta Ads (Instagram + Facebook)</h3><p>Promocionar solo los reels que ya funcionan orgánicamente. Objetivo «Mensajes» para encargos y «Tráfico al perfil» para seguidores. 5–10 € al día bastan para empezar.</p></div>
+  <div class="card rv"><h3>Google Ads local</h3><p>Campaña de búsqueda para «roscón Aranjuez» y «tartas por encargo» con extensión de llamada y ubicación. Solo en temporada alta.</p></div>
+  <div class="card rv"><h3>Alianzas sin coste</h3><p>Creadores gastronómicos de Madrid sur, hoteles y guías turísticos del Palacio, el Tren de la Fresa y la oficina de turismo: desayuno a cambio de recomendación.</p></div>
+  <div class="card rv"><h3>Técnicas de marketing</h3><p>Escasez («solo 40 roscones rellenos al día»), prueba social (reseñas en stories), storytelling de la familia, encargos anticipados con descuento y un programa de fidelidad: 10 cafés, el undécimo invita la casa.</p></div>
+ </div>
+</div></section>
+
+<footer class="band">
+ <svg viewBox="0 0 600 600" width="110" height="110" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Manrope" font-weight="800" font-size="27" letter-spacing="5" fill="#2a1510"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN Y PASTELERÍA ARTESANA ·</textPath></text></g><g class="mono"><text x="300" y="360" text-anchor="middle" font-family="Fraunces" font-size="170" font-weight="700" fill="#f5d99a">LG</text></g></svg>
+ <p style="margin:12px auto">Proyecto de contenidos y marketing preparado para los propietarios de Lazareno Gourmet · Aranjuez</p>
+ <p class="note" style="color:#a98877;margin:auto">El sello es una propuesta animada: se sustituye por el logo oficial en cuanto nos lo enviéis.</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#rib').innerHTML=(['Pan artesano','Roscón de Reyes','Tartas por encargo','Bollería del día','Desayunos','Desde 1927','Aranjuez']).concat(['Pan artesano','Roscón de Reyes','Tartas por encargo','Bollería del día','Desayunos','Desde 1927','Aranjuez']).map(t=>`<span>${t}</span>`).join('');
+
+/* gallery: sample art */
+const pal=[['#f5d99a','#c98b3c','#e23a4e'],['#2a1510','#f5d99a','#e23a4e'],['#ffd6dc','#e23a4e','#3f8f5a'],['#e9c48f','#8a4f22','#fff4e0']];
+const art=(k,lbl)=>{const [a,b,c]=pal[k%4];return `<svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="500" fill="${a}"/><circle cx="200" cy="250" r="150" fill="${b}" opacity=".9"/><ellipse cx="200" cy="300" rx="130" ry="40" fill="#0002"/><path d="M80 250a120 70 0 0 0 240 0z" fill="${c}"/><circle cx="150" cy="215" r="18" fill="#fff8"/><circle cx="240" cy="200" r="12" fill="#fff8"/><text x="24" y="470" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="${k%4==1?'#f5d99a':'#2a1510'}">${lbl}</text></svg>`};
+const items=[
+ {t:'video',n:'Reel · Amanece el obrador',d:'0:28 · 9:16',cap:'Son las 5 de la mañana en Aranjuez y el horno ya está encendido 🔥 Así empieza cada día en Lazareno desde 1927.\n\n#Aranjuez #PanArtesano #LazarenoGourmet #Desde1927'},
+ {t:'video',n:'Reel · El roscón de la familia',d:'0:35 · 9:16',cap:'Cuarta generación, la misma receta. Nuestro Roscón de Reyes ya se puede encargar 👑 Escríbenos por mensaje.\n\n#RoscónDeReyes #Aranjuez #PasteleríaAranjuez'},
+ {t:'foto',n:'Foto · Vitrina de Navidad',d:'4:5 · 2160 px',cap:'La vitrina más dulce de Aranjuez ya está vestida de Navidad ✨ ¿Con cuál te quedas?\n\n#NavidadAranjuez #LazarenoGourmet'},
+ {t:'foto',n:'Foto · Desayuno completo',d:'4:5 · 2160 px',cap:'Café recién hecho y bollería del día, a dos pasos del Palacio Real ☕\n\n#DesayunosAranjuez #Aranjuez'},
+ {t:'video',n:'Story · Encargos abiertos',d:'0:12 · 9:16',cap:'Encargos de Navidad abiertos hasta el 20 de diciembre. Responde a esta historia y te lo dejamos apartado.'},
+ {t:'foto',n:'Foto · Retrato de familia',d:'4:5 · 2160 px',cap:'Detrás de cada pieza, una familia. Desde 1927 haciendo lo mismo: hacerlo bien ❤️\n\n#Desde1927 #NegocioFamiliar #Aranjuez'}];
+const gal=$('#gal');
+const render=f=>{gal.innerHTML=items.map((it,i)=>(f=='all'||f==it.t)?`<article class="item rv on"><div class="thumb">${it.src?(it.t=='video'?`<video src="${it.src}" muted loop playsinline></video>`:`<img src="${it.src}" alt="">`):art(i,it.t=='video'?'▶ Vídeo':'Foto')}${it.t=='video'?'<span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span>':''}</div><div class="meta"><b>${esc(it.n)}</b><small>${esc(it.d)}</small><div class="row"><button class="sm" data-dl="${i}">Descargar</button><button class="sm" data-cp="${i}">Copiar texto</button></div></div></article>`:'').join('')};
+render('all');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x==b));render(b.dataset.f)});
+let dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar'));
+gal.addEventListener('click',async e=>{const c=e.target.dataset.cp,d=e.target.dataset.dl;
+ if(c!=null)copy(items[c].cap);
+ if(d!=null){const it=items[d];if(!dl){toast('Descarga no disponible en esta vista');return}
+  try{let data,fn;if(it.file){data=it.file;fn=it.file.name}else{data=new Blob([art(+d,it.n)],{type:'image/svg+xml'});fn=`lazareno-${+d+1}.svg`}
+   await dl.save({filename:fn,data});toast('Descarga lista')}catch{toast('Descarga cancelada')}}});
+const up=$('#up'),drop=up.parentElement;
+const add=fs=>{for(const f of fs){if(!/^(image|video)\//.test(f.type))continue;items.unshift({t:f.type[0]=='v'?'video':'foto',n:f.name,d:(f.size/1048576).toFixed(1)+' MB · nueva',cap:'Texto pendiente de redactar.',src:URL.createObjectURL(f),file:f})}render('all')};
+up.onchange=()=>add(up.files);
+drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();add(e.dataTransfer.files)};
+
+/* posts */
+const posts=[
+ ['Lun 7 dic','08:30','Reel','Amanece el obrador','Son las 5 de la mañana y el horno ya está encendido 🔥 Así empieza cada día en Lazareno desde 1927.\n#Aranjuez #PanArtesano #LazarenoGourmet'],
+ ['Mié 9 dic','13:30','Carrusel','4 generaciones, 1 receta','Bisabuelo, abuelo, padre e hijo. Desliza para ver casi un siglo de oficio en Aranjuez ➡️\n#Desde1927 #NegocioFamiliar'],
+ ['Vie 11 dic','20:30','Reel','Abrimos encargos de roscón','Nuestro Roscón de Reyes vuelve 👑 Encárgalo por mensaje y recógelo sin colas el 5 y 6 de enero.\n#RoscónDeReyes #Aranjuez'],
+ ['Sáb 12 dic','10:30','Story + encuesta','¿Nata, trufa o crema?','Encuesta en stories: ¿cómo te gusta el roscón? Los resultados deciden el relleno de la semana.'],
+ ['Mar 15 dic','08:30','Foto','Desayuno junto al Palacio','Café recién hecho y bollería del día, a dos pasos del Palacio Real ☕ ¿Te esperamos mañana?\n#DesayunosAranjuez'],
+ ['Jue 17 dic','17:30','Reel','Últimos días de encargos','Quedan 3 días para encargar tu dulce de Navidad. Después, solo lo que haya en vitrina 😉\n#NavidadAranjuez']];
+$('#posts').innerHTML=posts.map((p,i)=>`<div class="post rv"><div class="when">${p[1]}<small>${p[0]}</small></div><div><span class="pill">${p[2]}</span> <b>${p[3]}</b><div class="cap" style="margin:10px 0">${esc(p[4])}</div><button class="sm" data-pc="${i}">Copiar texto</button></div></div>`).join('');
+$('#posts').addEventListener('click',e=>{const i=e.target.dataset.pc;if(i!=null)copy(posts[i][4])});
+const year=[['Enero','Roscón de Reyes y cuesta de enero: «desayuno + café» a precio cerrado'],['Febrero','San Valentín: tartas de corazón por encargo'],['Marzo–Abril','Semana Santa: torrijas, el contenido que más se comparte'],['Abril–Junio','Temporada del fresón de Aranjuez y Tren de la Fresa: dulces con fresa local'],['Mayo','Día de la Madre: cajas regalo'],['Septiembre','Fiestas del Motín: edición especial y vídeo en la calle'],['Octubre–Nov.','Todos los Santos: huesos de santo y buñuelos'],['Diciembre','Navidad: encargos, cestas de empresa y cuenta atrás']];
+$('#year').innerHTML=year.map(y=>`<div class="card"><span class="pill">${y[0]}</span><p style="margin:.6em 0 0">${y[1]}</p></div>`).join('');
+
+/* heatmap */
+const hrs=['8h','10h','12h','14h','16h','18h','20h','21h','22h'],days=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const base=[.85,.45,.4,.75,.35,.55,.9,.8,.5],wk=[.85,.95,.95,.92,.9,1,.8];
+let hm='<div class="h"></div>'+hrs.map(h=>`<div class="h">${h}</div>`).join('');
+days.forEach((d,di)=>{hm+=`<div class="h">${d}</div>`;hrs.forEach((h,hi)=>{let v=base[hi]*wk[di];if(di>4&&hi<3)v=Math.min(1,v+.35);if(di==4&&hi>5)v+=.1;v=Math.min(1,v);hm+=`<div title="${d} ${h}" style="background:color-mix(in srgb,#e23a4e ${Math.round(v*100)}%,#4d2c22)">${v>.85?'★':''}</div>`})});
+$('#hm').innerHTML=hm;
+$('#bars').innerHTML=[['Reels de proceso (obrador, manos, horno)',92],['Carruseles con historia familiar',74],['Stories con encuesta o cuenta atrás',66],['Foto de producto estática',45]].map(b=>`<div class="bar"><span>${b[0]}<em style="font-style:normal">${b[1]}</em></span><i><b data-w="${b[1]}"></b></i></div>`).join('')+'<p class="note" style="color:#c9a895">Índice relativo orientativo (100 = mejor formato).</p>';
+
+/* SEO */
+const kw=[['pastelería Aranjuez','Comprar hoy','Ficha de Google, web, bio','Alta'],['panadería artesana Aranjuez','Comprar hoy','Ficha de Google, reseñas','Alta'],['roscón de Reyes Aranjuez','Encargo de temporada','Web, publicaciones, Google Ads','Alta'],['tartas por encargo Aranjuez','Encargo','Web, WhatsApp, Instagram','Alta'],['desayunar en Aranjuez','Turista / vecino','Google, TripAdvisor, reels','Media'],['cafetería cerca del Palacio Real Aranjuez','Turista','Ficha de Google, textos de fotos','Media'],['dulces típicos de Aranjuez','Turista curioso','Blog de la web, carrusel','Media'],['pastelería con historia Madrid','Escapada','Nota de prensa, web','Baja']];
+$('#kw').innerHTML=kw.map(r=>`<tr>${r.map((c,i)=>`<td>${i==3?`<span class="pill">${c}</span>`:i==0?`<b>${c}</b>`:c}</td>`).join('')}</tr>`).join('');
+
+/* ads */
+const ads=[[3,'Vecinos · 3 km','Aranjuez centro. Reels de producto diarios. 3–5 €/día.'],[15,'Comarca · 15 km','Ontígola, Ciempozuelos, Seseña. Encargos de temporada. 5–8 €/día en campañas.'],[40,'Madrid sur y turistas · 40 km','Quien planea una escapada al Palacio. Solo puentes y temporada de fresa.']];
+$('#rings').innerHTML=ads.map((a,i)=>`<circle cx="200" cy="200" r="${[60,120,185][i]}" fill="#e23a4e" fill-opacity="${[.35,.18,.08][i]}" stroke="#f5d99a" stroke-dasharray="4 6"><animate attributeName="r" values="${[56,64,56][0]+i*62};${64+i*62};${56+i*62}" dur="${4+i}s" repeatCount="indefinite"/></circle><text x="200" y="${200-[60,120,185][i]+22}" text-anchor="middle" fill="#f5d99a" font-size="14" font-weight="700">${a[0]} km</text>`).join('');
+$('#ads').innerHTML=ads.map(a=>`<div class="card"><h3>${a[1]}</h3><p style="margin:0">${a[2]}</p></div>`).join('');
+
+/* reveal + counters + bars */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('on');
+ t.querySelectorAll('[data-n]').forEach(n=>{const to=+n.dataset.n,st=performance.now(),from=to>100?1850:0;const step=now=>{const k=Math.min(1,(now-st)/1600);n.textContent=Math.round(from+(to-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+ t.querySelectorAll('[data-w]').forEach(b=>b.style.width=b.dataset.w+'%');io.unobserve(t)}),{threshold:.05,rootMargin:"0px 0px -5% 0px"});
+document.querySelectorAll('.rv,.card,#bars').forEach(e=>io.observe(e));
+
+/* flour dust */
+const cv=$('#dust'),cx=cv.getContext('2d');let P=[];
+const size=()=>{cv.width=cv.offsetWidth;cv.height=cv.offsetHeight;P=Array.from({length:60},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.4+.6,s:Math.random()*.4+.1}))};
+const ro=new ResizeObserver(size);ro.observe(cv);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const loop=()=>{cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#f5d99a66';for(const p of P){p.y-=p.s;p.x+=Math.sin(p.y/40)*.3;if(p.y<0)p.y=cv.height;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}requestAnimationFrame(loop)};loop()}
+}
+</script>
+</body>
+</html>
