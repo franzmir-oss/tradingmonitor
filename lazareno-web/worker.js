@@ -5,6 +5,7 @@
 // - Claves fuera del código: PIN_ADMIN, CLAVE (firma de sesiones), CLAVES_CLIENTES y ANTHROPIC_API_KEY son secretos.
 import PORTAL from "./portal.html";
 import ENTRADA from "./entrada.html";
+import CRM from "./crm.html";
 import SW from "./sw.js.txt";
 import MANIFEST from "./manifest.webmanifest";
 import I180 from "./icono-180.png";
@@ -178,6 +179,18 @@ async function avisa(env, donde, datos) {
 }
 const dispositivo = (ua = "") => /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "PC" : "Navegador";
 const diaDe = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+// «vie 12 dic · 10:30» para los avisos de la agenda.
+const cuando = (c) => { let f = c.fecha; try { f = new Date(c.fecha + "T12:00:00Z").toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }); } catch {} return f + " · " + c.hora; };
+const corta = (t, n = 90) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+// Comprueba fecha, hora y qué se quiere grabar. Devuelve { error } o { datos }.
+function citaValida(b, cliente) {
+  const fecha = String(b.fecha || ""), hora = String(b.hora || ""), que = String(b.que || "").trim().slice(0, 600);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || isNaN(new Date(fecha + "T12:00:00Z"))) return { error: "Elige una fecha" };
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) return { error: "Elige una hora" };
+  if (!que) return { error: "Cuéntanos qué queréis grabar" };
+  if (cliente && fecha < diaDe(Date.now())) return { error: "Esa fecha ya ha pasado" };
+  return { datos: { fecha, hora, que } };
+}
 
 const HTML = (t) => new Response(t, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex, nofollow", "referrer-policy": "same-origin" } });
 const ir = (a) => new Response(null, { status: 302, headers: { location: a } });
@@ -196,6 +209,7 @@ export default {
     // ── Página de entrada (usuario y contraseña) ──
     if (p === "/" || p === "/index.html") {
       if (s?.rol === "cliente" && CLIENTES[s.cliente]) return ir("/c/" + s.cliente + "/");
+      if (admin) return ir("/crm");
       return HTML(ENTRADA.replace("{{SESION_JSON}}", JSON.stringify(admin ? { rol: "admin", nombre: s.nombre, clientes: Object.entries(CLIENTES).map(([id, c]) => ({ id, nombre: c.nombre })) } : null)));
     }
     if (p === "/api/login" && metodo === "POST") {
@@ -209,10 +223,15 @@ export default {
       if (!ses) { await pideEn(env, "_studio", "fallo", { ip }); return json({ error: "Usuario o contraseña incorrectos" }, 401); }
       await pideEn(env, "_studio", "acierto", { ip });
       ses.exp = Date.now() + DIAS * 864e5;
-      return json({ rol: ses.rol, destino: ses.rol === "cliente" ? "/c/" + ses.cliente + "/" : "/" }, 200, { "set-cookie": await cookie(env, ses) });
+      return json({ rol: ses.rol, destino: ses.rol === "cliente" ? "/c/" + ses.cliente + "/" : "/crm" }, 200, { "set-cookie": await cookie(env, ses) });
     }
     if (p === "/api/salir") return json({ ok: true }, 200, { "set-cookie": "lz=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" });
 
+    // ── CRM del gestor: los dos clientes en una sola pantalla ──
+    if (p === "/crm" || p === "/crm/") {
+      if (!admin) return ir("/");
+      return HTML(CRM.replace("{{SESION_JSON}}", JSON.stringify({ nombre: s.nombre, clientes: Object.entries(CLIENTES).map(([id, c]) => ({ id, nombre: c.nombre, corto: c.corto })) })));
+    }
     // ── Portal de cada cliente ──
     const mc = p.match(/^\/c\/([a-z0-9-]+)\/?$/);
     if (mc) {
@@ -233,7 +252,7 @@ export default {
       if (!donde || (!admin && !CLIENTES[donde])) return json({ error: "Sin acceso" }, 403);
       const b = await req.json().catch(() => ({}));
       if (p === "/api/push/baja") return json(await pideEn(env, donde, "subDel", { endpoint: String(b.endpoint || "") }));
-      if (p === "/api/push/prueba") return json({ enviados: await avisa(env, donde, { titulo: "Avisos activados ✓", cuerpo: admin ? "Te avisaré cuando tus clientes entren o descarguen algo." : "Os avisaremos cuando haya contenido nuevo para publicar.", url: admin ? "/" : "/c/" + donde + "/", tag: "prueba" }) });
+      if (p === "/api/push/prueba") return json({ enviados: await avisa(env, donde, { titulo: "Avisos activados ✓", cuerpo: admin ? "Te avisaré cuando tus clientes entren o descarguen algo." : "Os avisaremos cuando haya contenido nuevo para publicar.", url: admin ? "/crm" : "/c/" + donde + "/", tag: "prueba" }) });
       const sb = b.sub || {};
       if (!/^https:\/\//.test(sb.endpoint || "") || !sb.keys?.p256dh || !sb.keys?.auth) return json({ error: "Suscripción no válida" }, 400);
       return json(await pideEn(env, donde, "subAdd", { sub: { endpoint: sb.endpoint, keys: { p256dh: sb.keys.p256dh, auth: sb.keys.auth } }, disp: dispositivo(req.headers.get("user-agent") || "") }));
@@ -242,6 +261,12 @@ export default {
       if (!admin) return json({ error: "Solo el gestor" }, 403);
       const lista = await Promise.all(Object.entries(CLIENTES).map(async ([id, c]) => ({ id, nombre: c.nombre, ...(await pideEn(env, id, "actLeer", {})) })));
       return json({ ahora: Date.now(), clientes: lista, misAvisos: ((await pideEn(env, "_studio", "subs", {})).subs || []).length });
+    }
+    if (p === "/api/crm" && metodo === "GET") {
+      if (!admin) return json({ error: "Solo el gestor" }, 403);
+      const lista = await Promise.all(Object.entries(CLIENTES).map(async ([id, c]) => ({ id, nombre: c.nombre, corto: c.corto,
+        ...(await pideEn(env, id, "actLeer", { n: 80 })), ...(await pideEn(env, id, "agendaLeer", {})) })));
+      return json({ ahora: Date.now(), hoy: diaDe(Date.now()), clientes: lista, misAvisos: ((await pideEn(env, "_studio", "subs", {})).subs || []).length });
     }
 
     // ── Archivos (comunes; solo el gestor sube o borra) ──
@@ -309,9 +334,51 @@ export default {
       const disp = dispositivo(req.headers.get("user-agent") || "");
       const res = await pideDB("evento", { tipo, disp, id: String(b.id || "").slice(0, 60), titulo: String(b.titulo || "").slice(0, 120), kind: String(b.kind || "").slice(0, 20) });
       const nom = CLIENTES[cli].nombre;
-      if (res.avisar && tipo === "entrada") ctx.waitUntil(avisa(env, "_studio", { titulo: "🟢 " + nom + " ha entrado", cuerpo: "Está en su web ahora mismo · " + disp, url: "/", tag: "ent-" + cli }));
-      if (res.avisar && tipo === "descarga") ctx.waitUntil(avisa(env, "_studio", { titulo: "⬇️ " + nom + " ha descargado", cuerpo: (b.titulo ? "«" + String(b.titulo).slice(0, 80) + "»" : "Una pieza") + ({ video: " · reel", foto: " · foto", carrusel: " · carrusel" }[b.kind] || "") + " · " + disp, url: "/", tag: "dl-" + cli + "-" + String(b.id || "").slice(0, 30) }));
+      if (res.avisar && tipo === "entrada") ctx.waitUntil(avisa(env, "_studio", { titulo: "🟢 " + nom + " ha entrado", cuerpo: "Está en su web ahora mismo · " + disp, url: "/crm#c=" + cli, tag: "ent-" + cli }));
+      if (res.avisar && tipo === "descarga") ctx.waitUntil(avisa(env, "_studio", { titulo: "⬇️ " + nom + " ha descargado", cuerpo: (b.titulo ? "«" + String(b.titulo).slice(0, 80) + "»" : "Una pieza") + ({ video: " · reel", foto: " · foto", carrusel: " · carrusel" }[b.kind] || "") + " · " + disp, url: "/crm#avisos", tag: "dl-" + cli + "-" + String(b.id || "").slice(0, 30) }));
       return json({ ok: true });
+    }
+    // ── Agenda de grabaciones y sugerencias ──
+    // El cliente pide fecha (✓). Franz confirma (✓✓). Si el cliente la cambia, vuelve a ✓. Cada paso avisa al otro.
+    if (r === "/agenda" && metodo === "GET") return json(await pideDB("agendaLeer", {}));
+    const mag = r.match(/^\/agenda(?:\/([\w-]+))?$/);
+    if (mag && ["POST", "PATCH", "DELETE"].includes(metodo)) {
+      const b = metodo === "DELETE" ? {} : await req.json().catch(() => ({}));
+      let accion = metodo === "POST" ? "nueva" : metodo === "DELETE" ? "anula" : b.accion === "confirmar" ? "confirma" : "cambia";
+      if ((accion === "nueva") === !!mag[1]) return json({ error: "No existe" }, 404);
+      if (accion === "confirma" && !admin) return soloGestor();
+      let datos = null;
+      if (accion === "nueva" || accion === "cambia") { const v = citaValida(b, !admin); if (v.error) return json(v, 400); datos = v.datos; }
+      const res = await pideDB("agenda", { accion, id: mag[1] || "", datos, admin, quien: admin ? "Franz" : s.nombre });
+      if (res.error) return json(res, 400);
+      const c = res.item, nom = CLIENTES[cli].nombre, linea = cuando(c) + " — " + corta(c.que);
+      if (!admin) ctx.waitUntil(avisa(env, "_studio", { url: "/crm#agenda", tag: "ag-" + c.id,
+        ...{ nueva: { titulo: "📅 " + nom + " quiere grabar", cuerpo: linea + " · Toca para confirmar" },
+             cambia: { titulo: "✏️ " + nom + " ha cambiado una cita", cuerpo: linea + " · Pendiente de confirmar" },
+             anula: { titulo: "❌ " + nom + " ha anulado una cita", cuerpo: linea } }[accion] }));
+      else ctx.waitUntil(avisa(env, cli, { url: "/c/" + cli + "/#agenda", tag: "ag-" + c.id,
+        ...(accion === "anula" ? { titulo: "Grabación anulada", cuerpo: linea + " · Escríbenos si queréis otra fecha" }
+          : { titulo: "✓✓ Grabación confirmada", cuerpo: linea } ) }));
+      return json(res);
+    }
+    if (r === "/sugerencias" && metodo === "POST") {
+      const b = await req.json().catch(() => ({})), texto = String(b.texto || "").trim().slice(0, 1500);
+      if (!texto) return json({ error: "Escribe tu idea" }, 400);
+      const res = await pideDB("sug", { accion: "nueva", texto, quien: admin ? "Franz" : s.nombre });
+      if (!admin) ctx.waitUntil(avisa(env, "_studio", { titulo: "💡 Nueva sugerencia de " + CLIENTES[cli].nombre, cuerpo: corta(texto, 140), url: "/crm#sugerencias", tag: "sug-" + res.item.id }));
+      return json(res);
+    }
+    const msg = r.match(/^\/sugerencias\/([\w-]+)$/);
+    if (msg && (metodo === "PATCH" || metodo === "DELETE")) {
+      if (!admin) return soloGestor();
+      const b = metodo === "PATCH" ? await req.json().catch(() => ({})) : {};
+      const cambios = {};
+      if (["nueva", "vista", "hecha"].includes(b.estado)) cambios.estado = b.estado;
+      if (typeof b.respuesta === "string") cambios.respuesta = b.respuesta.trim().slice(0, 1500);
+      const res = await pideDB("sug", { accion: metodo === "DELETE" ? "borra" : "cambia", id: msg[1], cambios });
+      if (res.error) return json(res, 400);
+      if (cambios.respuesta && res.nuevaRespuesta) ctx.waitUntil(avisa(env, cli, { titulo: "💬 Franz ha respondido a vuestra idea", cuerpo: corta(cambios.respuesta, 140), url: "/c/" + cli + "/#agenda", tag: "sug-" + msg[1] }));
+      return json(res);
     }
     if (r === "/carpetas" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("carpeta", await req.json())); }
     if (r === "/sync" && metodo === "GET") { if (!admin) return soloGestor(); return json(await pideDB("syncLeer", { latido: url.searchParams.has("latido") })); }
@@ -379,6 +446,8 @@ export class Almacen {
     const r = (x) => new Response(JSON.stringify(x));
     const escribe = ["addMedia", "editMedia", "delMedia", "site", "addVer", "delVer", "carpeta"].includes(d.op);
     if (escribe) await st.put("ver", ((await st.get("ver")) || 0) + 1);   // el Mac mira este número para saber si hay cambios
+    // Apunta en el historial de actividad (lo que ve el gestor en «Avisos»).
+    const apunta = async (e) => { const a = (await st.get("act")) || { dias: {}, eventos: [] }; a.eventos.unshift({ t: Date.now(), ...e }); a.eventos = a.eventos.slice(0, 300); await st.put("act", a); };
     const limpia = (x) => String(x || "").split("/").map((t) => t.replace(/[\\:*?"<>|]/g, "").replace(/^\.+/, "").trim().slice(0, 60)).filter(Boolean).join("/");
     switch (d.op) {
       case "carpeta": {
@@ -457,9 +526,51 @@ export class Almacen {
         const total = Object.values(a.dias).reduce((o, x) => ({ visitas: o.visitas + x.visitas, descargas: o.descargas + x.descargas, minutos: o.minutos + x.minutos }), { visitas: 0, descargas: 0, minutos: 0 });
         total.minutos = Math.round(total.minutos);
         return r({ enLinea: !!a.ultimoLatido && ahora - a.ultimoLatido < 75e3, ultimoLatido: a.ultimoLatido || 0, ultimaEntrada: a.ultimaEntrada || 0, ultimaSalida: a.ultimaSalida || 0, disp: a.disp || "",
-          hoy: suma(1), semana: suma(7), mes: suma(30), total, eventos: a.eventos.slice(0, 25), avisos: ((await st.get("subs")) || []).length });
+          hoy: suma(1), semana: suma(7), mes: suma(30), total, eventos: a.eventos.slice(0, Math.min(Number(d.n) || 25, 120)), avisos: ((await st.get("subs")) || []).length });
       }
       case "leer": return r(await lee());
+      case "agendaLeer": return r({ agenda: (await st.get("agenda")) || [], sugerencias: (await st.get("sugerencias")) || [] });
+      case "agenda": {
+        let l = (await st.get("agenda")) || [];
+        const ahora = Date.now();
+        let it;
+        if (d.accion === "nueva") {
+          if (l.filter((x) => x.estado !== "anulada" && x.fecha >= diaDe(ahora)).length >= 60) return r({ error: "Demasiadas citas pendientes" });
+          it = { id: crypto.randomUUID().slice(0, 12), ...d.datos, estado: d.admin ? "confirmada" : "pendiente", creada: ahora, modificada: ahora, porQuien: d.quien, confirmada: d.admin ? ahora : 0 };
+          l.push(it);
+        } else {
+          it = l.find((x) => x.id === d.id);
+          if (!it) return r({ error: "Esa cita ya no existe" });
+          if (it.estado === "anulada") return r({ error: "Esa cita está anulada" });
+          if (d.accion === "cambia") Object.assign(it, d.datos, { modificada: ahora, porQuien: d.quien, estado: d.admin ? "confirmada" : "pendiente", confirmada: d.admin ? ahora : 0 });
+          else if (d.accion === "confirma") Object.assign(it, { estado: "confirmada", confirmada: ahora });
+          else if (d.accion === "anula") Object.assign(it, { estado: "anulada", anulada: ahora, porQuien: d.quien });
+        }
+        // Se guardan las próximas y las de los últimos 12 meses.
+        const corte = diaDe(ahora - 365 * 864e5);
+        l = l.filter((x) => x.fecha >= corte).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+        await st.put("agenda", l);
+        await apunta({ tipo: "agenda", accion: d.accion, id: it.id, fecha: it.fecha, hora: it.hora, que: String(it.que).slice(0, 160), quien: d.quien, gestor: !!d.admin });
+        return r({ ok: true, item: it });
+      }
+      case "sug": {
+        let l = (await st.get("sugerencias")) || [];
+        const ahora = Date.now();
+        if (d.accion === "nueva") {
+          const it = { id: crypto.randomUUID().slice(0, 12), texto: d.texto, creada: ahora, estado: "nueva", respuesta: "", respondida: 0, porQuien: d.quien };
+          l.unshift(it); await st.put("sugerencias", l.slice(0, 200));
+          await apunta({ tipo: "sugerencia", id: it.id, texto: d.texto.slice(0, 200), quien: d.quien });
+          return r({ ok: true, item: it });
+        }
+        const it = l.find((x) => x.id === d.id);
+        if (!it) return r({ error: "Esa sugerencia ya no existe" });
+        if (d.accion === "borra") { await st.put("sugerencias", l.filter((x) => x.id !== d.id)); return r({ ok: true }); }
+        const nuevaRespuesta = "respuesta" in d.cambios && d.cambios.respuesta && d.cambios.respuesta !== it.respuesta;
+        Object.assign(it, d.cambios);
+        if (nuevaRespuesta) { it.respondida = ahora; if (it.estado === "nueva") it.estado = "vista"; }
+        await st.put("sugerencias", l);
+        return r({ ok: true, item: it, nuevaRespuesta });
+      }
       case "addMedia": {
         const media = (await st.get("media")) || [];
         const doc = { ...d.doc, id: d.doc.id || crypto.randomUUID().slice(0, 18), createdAt: d.doc.createdAt || Date.now() };

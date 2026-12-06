@@ -50,6 +50,7 @@ const partes = [
   ["clientes.js", fs.readFileSync(path.join(AQUI, "clientes.js")), "application/javascript+module"],
   ["portal.html", fs.readFileSync(P("portal.html")), "text/plain"],
   ["entrada.html", fs.readFileSync(P("entrada.html")), "text/plain"],
+  ["crm.html", fs.readFileSync(P("crm.html")), "text/plain"],
   ["sw.js.txt", fs.readFileSync(P("sw.js")), "text/plain"],
   ["manifest.webmanifest", fs.readFileSync(P("manifest.webmanifest")), "text/plain"],
   ...["icono-180.png", "icono-192.png", "icono-512.png", "icono-maskable-512.png"].map((f) => [f, fs.readFileSync(P(f)), "application/octet-stream"]),

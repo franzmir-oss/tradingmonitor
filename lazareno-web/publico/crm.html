@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CRM · Franz Mir Studio</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Franz Mir Studio">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icono-180.png?v=2">
+<link rel="icon" href="/icono-192.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#000;--card:#0f0f0f;--card2:#161616;--line:#262626;--ink:#f4f4f2;--soft:#9a9a96;--ok:#2ecc71;--mal:#ff5a52;--amb:#f5b942}
+html{background:var(--bg)}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+h1,h2{font-family:"Bodoni Moda",serif;font-weight:400;letter-spacing:-.01em}
+em{font-style:italic}
+/* cabecera */
+header{position:sticky;top:0;z-index:40;background:rgba(0,0,0,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:12px;max-width:1240px;margin:auto}
+.sello{width:36px;height:36px;border:1px solid #fff;display:grid;place-items:center;font:600 14px "Bodoni Moda",serif;letter-spacing:.04em;flex:none}
+.top h1{font-size:21px;line-height:1.05;margin-right:auto}.top h1 small{display:block;font:500 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.ib{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px}
+.ib .bad{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--mal);color:#fff;font:700 11px/20px Inter;text-align:center}
+.ib .bad:empty{display:none}
+.chips{display:flex;gap:8px;max-width:1240px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.bom{width:10px;height:10px;border-radius:50%;background:#5a1d1a;box-shadow:0 0 0 2px rgba(255,90,82,.25);flex:none}
+.bom.on{background:var(--ok);box-shadow:0 0 0 2px rgba(46,204,113,.25),0 0 12px var(--ok);animation:late 2s ease-in-out infinite}
+@keyframes late{50%{box-shadow:0 0 0 4px rgba(46,204,113,.15),0 0 18px var(--ok)}}
+.tabs{display:flex;gap:2px;max-width:1240px;margin:8px auto 0;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;padding:10px 14px 12px;border:0;background:none;color:var(--soft);font-weight:600;font-size:14px;border-bottom:2px solid transparent;display:flex;gap:6px;align-items:center}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.tab .n{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--mal);color:#fff;font:700 11px/18px Inter;text-align:center}.tab .n:empty{display:none}
+main{max-width:1240px;margin:auto;padding:20px max(16px,env(safe-area-inset-left))}
+.vista[hidden]{display:none}
+h2{font-size:30px;margin:6px 0 14px}h2 small{font:500 13px Inter;color:var(--soft);margin-left:8px}
+h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);font-weight:600;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;position:relative;overflow:hidden}
+.card.cli::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--acc)}
+.fila{display:flex;align-items:center;gap:12px}
+.nom{flex:1;min-width:0}.nom b{display:block;font-size:17px}.nom small{color:var(--soft);font-size:13px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 16px "Bodoni Moda",serif;background:var(--card2);border:1px solid var(--acc);color:var(--acc);flex:none;position:relative}
+.av .bom{position:absolute;right:-2px;bottom:-2px;border:2px solid var(--card)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.nums div{background:var(--card2);border-radius:14px;padding:10px}
+.nums strong{display:block;font-size:20px;font-weight:600}.nums span{font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.b.p{background:var(--ink);color:#000;border-color:var(--ink)}
+.b.ok{background:var(--ok);color:#03190b;border-color:var(--ok)}
+.b.m{color:var(--mal)}
+.b:disabled{opacity:.5}
+.b.s{min-height:34px;padding:0 11px;font-size:13px}
+.prox{margin-top:12px;padding:12px;border-radius:14px;background:var(--card2);display:flex;gap:12px;align-items:center}
+.prox .q{flex:1;min-width:0}.prox .q small{color:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.prox .q p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);white-space:nowrap}
+.vacio{color:var(--soft);padding:18px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+/* pendiente de ti */
+.pend{display:grid;gap:10px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.it .cd{flex:0 0 56px;text-align:center;border-radius:12px;background:var(--card2);padding:7px 0;border-top:3px solid var(--acc)}
+.it .cd b{display:block;font:600 24px/1 "Bodoni Moda",serif}.it .cd small{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--soft)}
+.it .cx{flex:1;min-width:0}.it .ch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.it p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#dcdcd8}
+.it .es{font-size:12px;color:var(--soft)}
+.it.anul{opacity:.5}.it.anul p{text-decoration:line-through}
+.it.conf{border-color:#1c4a2e}
+.tk{font-weight:800;letter-spacing:-.2em;margin-left:auto;font-size:17px;color:var(--soft);padding-right:.2em}.tk.ok{color:var(--ok)}
+/* calendario */
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.cal-h b{flex:1;font:400 22px "Bodoni Moda",serif}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-g .dn{font-size:11px;color:var(--soft);text-align:center;padding:4px 0;text-transform:uppercase;font-weight:700}
+.dia{aspect-ratio:1;border-radius:12px;border:1px solid transparent;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:14px;position:relative}
+.dia.fuera{opacity:.25}.dia.hoy{border-color:var(--ink)}.dia.sel{background:var(--ink);color:#000}
+.dia.pasado{color:var(--soft)}
+.dia .pts{display:flex;gap:3px;height:7px}.dia .pts i{width:7px;height:7px;border-radius:50%;background:var(--acc)}.dia .pts i.p{background:transparent;border:1.5px solid var(--acc)}
+.ley{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--soft)}.ley span{display:flex;gap:6px;align-items:center}.ley i{width:9px;height:9px;border-radius:50%;background:var(--acc)}.ley i.p{background:transparent;border:1.5px solid var(--soft)}
+/* sugerencias */
+.sg textarea{width:100%;min-height:70px;margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+.est{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.est.nueva{background:var(--amb);color:#231700;border-color:var(--amb)}.est.hecha{color:var(--ok);border-color:var(--ok)}
+.rp{margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--card2);border-left:3px solid var(--ink);font-size:14px}
+/* avisos */
+.feed{display:grid;gap:2px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ev{display:flex;gap:12px;align-items:flex-start;background:var(--card);padding:12px 14px}
+.ev.nuevo{background:#14140f}.ev.nuevo .ic::after{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--mal)}
+.ev .ic{position:relative;width:36px;height:36px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;font-size:16px}
+.ev .tx{flex:1;min-width:0}.ev .tx b{font-weight:600}.ev .tx p{color:#cfcfcb;font-size:14px;overflow-wrap:anywhere}.ev time{font-size:12px;color:var(--soft);white-space:nowrap}
+.push{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.push .nota{flex-basis:100%;font-size:13px;color:var(--soft)}
+/* contenido */
+.cont-h{display:flex;align-items:center;gap:10px;margin:18px 0 10px;flex-wrap:wrap}.cont-h .sp{flex:1}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.th{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--card2);display:block;text-decoration:none}
+.th.foto{aspect-ratio:4/5}.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 6px;font-size:11px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.85));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .k{position:absolute;top:6px;left:6px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.65)}
+.th .nv{position:absolute;top:6px;right:6px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--ink);color:#000}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--soft)}.seg button[aria-pressed=true]{background:var(--ink);color:#000}
+/* hoja (formulario de cita) */
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.velo[hidden]{display:none}
+.hoja{width:100%;max-width:520px;background:#111;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:sube .3s ease-out}
+@media(min-width:700px){.velo{align-items:center}.hoja{border-radius:22px}}
+@keyframes sube{from{transform:translateY(40px);opacity:0}}
+.hoja h2{font-size:26px;margin:0 0 14px}
+.hoja label{display:block;font-weight:600;font-size:13px;color:var(--soft);margin-bottom:12px}
+.hoja input,.hoja select,.hoja textarea{display:block;width:100%;margin-top:6px;min-height:46px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font-size:16px;-webkit-appearance:none;appearance:none;color-scheme:dark}
+.hoja textarea{min-height:100px;resize:vertical}
+.hoja .dos{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.hoja .err{color:var(--mal);font-weight:600;min-height:1.2em;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#000;font-weight:600;padding:12px 18px;border-radius:99px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:sube .25s}
+.salir{display:block;margin:34px auto 0;background:none;border:1px solid var(--line);border-radius:99px;padding:10px 18px;color:var(--soft)}
+@media(max-width:820px){.cal-wrap{grid-template-columns:1fr}h2{font-size:26px}.top h1{font-size:18px}}
+@media(max-width:420px){.nums strong{font-size:17px}.b{padding:0 12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="sello">FM</div><h1>Franz Mir <em>Studio</em><small>CRM · clientes</small></h1>
+  <button class="ib" id="campana" aria-label="Avisos">🔔<span class="bad" id="bad"></span></button></div>
+ <div class="chips" id="chips" role="group" aria-label="Cliente"></div>
+ <nav class="tabs" role="tablist" id="tabs">
+  <button class="tab" role="tab" data-t="resumen">Resumen</button>
+  <button class="tab" role="tab" data-t="agenda">Agenda <span class="n" id="n-agenda"></span></button>
+  <button class="tab" role="tab" data-t="sugerencias">Sugerencias <span class="n" id="n-sug"></span></button>
+  <button class="tab" role="tab" data-t="avisos">Avisos <span class="n" id="n-av"></span></button>
+  <button class="tab" role="tab" data-t="contenido">Contenido</button>
+ </nav>
+</header>
+<main>
+ <section class="vista" id="t-resumen"></section>
+ <section class="vista" id="t-agenda" hidden>
+  <div class="cont-h"><h2 style="margin:0">Agenda</h2><span class="sp"></span><button class="b p" id="nueva">+ Nueva cita</button></div>
+  <div class="cal-wrap"><div class="cal" id="cal"></div><div id="ag-lista"></div></div>
+ </section>
+ <section class="vista" id="t-sugerencias" hidden><h2>Sugerencias</h2><div id="sg-lista" class="pend"></div></section>
+ <section class="vista" id="t-avisos" hidden>
+  <h2>Avisos</h2>
+  <div class="push"><button class="b p" id="av">🔔 Activar avisos en este teléfono</button><button class="b" id="avp" hidden>Probar</button><button class="b" id="leido">Marcar todo como leído</button><div class="nota" id="avn"></div></div>
+  <div class="feed" id="feed"></div>
+ </section>
+ <section class="vista" id="t-contenido" hidden><div id="cont"></div></section>
+ <button class="salir" id="salir">Cerrar sesión</button>
+</main>
+<div class="velo" id="velo" hidden><form class="hoja" id="hoja" novalidate>
+ <h2 id="h-t">Nueva cita</h2>
+ <label id="h-cl">Cliente<select id="h-c"></select></label>
+ <div class="dos"><label>Día<input type="date" id="h-f"></label><label>Hora<input type="time" id="h-h" step="900"></label></div>
+ <label>Qué se graba<textarea id="h-q" maxlength="600"></textarea></label>
+ <p class="err" id="h-e"></p>
+ <div class="acc" style="margin-top:0"><button class="b p" id="h-ok">Guardar y confirmar ✓✓</button><button type="button" class="b" id="h-no">Cancelar</button></div>
+</form></div>
+<script>
+const SES = {{SESION_JSON}};
+const $ = (s) => document.querySelector(s);
+const e = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const COL = { lazareno: "#d4af37", "cristina-prieto": "#e8b4b8" };
+const col = (id) => COL[id] || "#ffffff";
+const ini = (n) => String(n || "?").split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
+const hoyL = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dF = (f) => new Date(f + "T12:00:00");
+const larga = (f) => dF(f).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+const mes = (f) => dF(f).toLocaleDateString("es-ES", { month: "short" }).replace(".", "");
+const hace = (t) => { if (!t) return "nunca"; const m = Math.round((Date.now() - t) / 60e3); if (m < 1) return "ahora"; if (m < 60) return "hace " + m + " min"; const h = Math.round(m / 60); if (h < 24) return "hace " + h + " h"; const d = Math.round(h / 24); return d === 1 ? "ayer" : "hace " + d + " días"; };
+const hora = (t) => new Date(t).toLocaleString("es-ES", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const min = (n) => n < 60 ? n + " min" : Math.floor(n / 60) + " h " + (n % 60) + " m";
+const toast = (t) => { document.querySelector(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+const pide = async (m, ruta, b) => { const r = await fetch(ruta, { method: m, credentials: "same-origin", cache: "no-store", headers: b ? { "content-type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined });
+  if (r.status === 401) { location.href = "/"; throw new Error("Sesión caducada"); } const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "No se pudo"); return j; };
+
+let D = { clientes: [] }, cli = "todos", tab = "resumen", diaSel = "", mesVer = hoyL().slice(0, 7), edita = null, contKind = "todo";
+const VISTO = "fms-crm-visto";
+const visto = () => +localStorage.getItem(VISTO) || 0;
+const clientes = () => D.clientes.filter((c) => cli === "todos" || c.id === cli);
+const acc = (id) => `style="--acc:${col(id)}"`;
+const deCli = (id) => D.clientes.find((c) => c.id === id) || SES.clientes.find((c) => c.id === id) || { id, nombre: id };
+
+// ── estado en la dirección: #agenda, #c=lazareno, #avisos… ──
+const leeHash = () => { const h = location.hash.slice(1);
+  for (const p of h.split("&")) { if (p.startsWith("c=")) { const id = p.slice(2); if (SES.clientes.some((c) => c.id === id)) cli = id; } else if (["resumen", "agenda", "sugerencias", "avisos", "contenido"].includes(p)) tab = p; } };
+const ponHash = () => history.replaceState(null, "", "#" + tab + (cli !== "todos" ? "&c=" + cli : ""));
+
+// ── citas ──
+const todas = () => clientes().flatMap((c) => (c.agenda || []).map((a) => ({ ...a, cli: c.id })));
+const pendientes = () => todas().filter((a) => a.estado === "pendiente" && a.fecha >= hoyL());
+const ideasNuevas = () => clientes().flatMap((c) => (c.sugerencias || []).filter((s) => s.estado === "nueva").map((s) => ({ ...s, cli: c.id })));
+const cita = (a, conCli = true) => { const st = a.estado === "confirmada" ? "conf" : a.estado === "anulada" ? "anul" : "pend", fut = a.fecha >= hoyL() && st !== "anul";
+  return `<div class="it ${st}" ${acc(a.cli)}><div class="cd"><b>${dF(a.fecha).getDate()}</b><small>${e(mes(a.fecha))}</small></div><div class="cx">
+   <div class="ch">${conCli ? `<span class="tag">${e(deCli(a.cli).corto || deCli(a.cli).nombre)}</span>` : ""}<span>${e(larga(a.fecha))} · ${e(a.hora)}</span>${st === "anul" ? "" : `<span class="tk${st === "conf" ? " ok" : ""}">${st === "conf" ? "✓✓" : "✓"}</span>`}</div>
+   <p>${e(a.que)}</p><div class="es">${st === "conf" ? "Confirmada" : st === "anul" ? "Anulada por " + e(a.porQuien || "") : "Pendiente de confirmar · " + (a.creada !== a.modificada ? "cambiada " : "pedida ") + hace(a.modificada)}</div>
+   ${fut ? `<div class="acc" style="margin-top:10px">${st === "pend" ? `<button class="b ok s" data-ok="${e(a.cli)}|${e(a.id)}">Confirmar ✓✓</button>` : ""}<button class="b s" data-ed="${e(a.cli)}|${e(a.id)}">Cambiar</button><button class="b s m" data-an="${e(a.cli)}|${e(a.id)}">Anular</button></div>` : ""}</div></div>`; };
+
+// ── Resumen ──
+const resumen = () => {
+  const p = pendientes(), s = ideasNuevas();
+  let h = "";
+  if (p.length || s.length) {
+    h += `<h3>Pendiente de ti</h3><div class="pend">` + p.map((a) => cita(a)).join("") +
+      s.map((x) => `<div class="it" ${acc(x.cli)}><div class="cd" style="display:grid;place-items:center;font-size:22px">💡</div><div class="cx"><div class="ch"><span class="tag">${e(deCli(x.cli).corto || deCli(x.cli).nombre)}</span><span>Nueva idea · ${hace(x.creada)}</span></div><p>${e(x.texto)}</p><div class="acc" style="margin-top:8px"><button class="b s" data-ir="sugerencias">Responder</button></div></div></div>`).join("") + `</div>`;
+  }
+  h += `<h3>Clientes</h3><div class="grid">` + clientes().map((c) => {
+    const prox = (c.agenda || []).filter((a) => a.estado === "confirmada" && a.fecha >= hoyL())[0];
+    const np = (c.agenda || []).filter((a) => a.estado === "pendiente" && a.fecha >= hoyL()).length, ns = (c.sugerencias || []).filter((x) => x.estado === "nueva").length;
+    return `<div class="card cli" ${acc(c.id)}><div class="fila"><div class="av">${e(ini(c.corto || c.nombre))}<i class="bom ${c.enLinea ? "on" : ""}"></i></div><div class="nom"><b>${e(c.nombre)}</b><small>${c.enLinea ? "🟢 En su web ahora · " + e(c.disp) : "Última vez " + hace(c.ultimoLatido || c.ultimaSalida || c.ultimaEntrada)}</small></div></div>
+     <div class="nums"><div><strong>${c.hoy.visitas}</strong><span>Visitas hoy</span></div><div><strong>${c.semana.visitas}</strong><span>Visitas 7 d</span></div><div><strong>${c.semana.descargas}</strong><span>Descargas 7 d</span></div>
+     <div><strong>${min(c.semana.minutos)}</strong><span>Tiempo 7 d</span></div><div><strong>${c.mes.visitas}</strong><span>Visitas 30 d</span></div><div><strong>${c.total.descargas}</strong><span>Descargas</span></div></div>
+     <div class="prox"><span style="font-size:22px">📅</span><div class="q"><small>Próxima grabación</small><p>${prox ? e(larga(prox.fecha)) + " · " + e(prox.hora) + " — " + e(prox.que) : "Ninguna confirmada"}</p></div></div>
+     <div class="acc"><a class="b p" href="/c/${encodeURIComponent(c.id)}/">Abrir su web</a><a class="b" href="/c/${encodeURIComponent(c.id)}/#estudio">Modo estudio</a>
+      <button class="b" data-ir="agenda" data-cli="${e(c.id)}">Agenda${np ? " · " + np + " ✓" : ""}</button><button class="b" data-ir="sugerencias" data-cli="${e(c.id)}">Ideas${ns ? " · " + ns + " nuevas" : ""}</button>
+      <span class="nom" style="flex-basis:100%;font-size:12px;color:var(--soft)">${c.avisos ? "🔔 Avisos activados en " + c.avisos + (c.avisos === 1 ? " teléfono" : " teléfonos") : "🔕 Aún no ha activado los avisos"}</span></div></div>`;
+  }).join("") + `</div>`;
+  $("#t-resumen").innerHTML = h;
+};
+
+// ── Agenda (calendario + lista) ──
+const agenda = () => {
+  const [y, m] = mesVer.split("-").map(Number), d1 = new Date(y, m - 1, 1), dias = new Date(y, m, 0).getDate(), off = (d1.getDay() + 6) % 7, hoy = hoyL();
+  const porDia = {}; todas().filter((a) => a.estado !== "anulada").forEach((a) => (porDia[a.fecha] ||= []).push(a));
+  let g = ["L", "M", "X", "J", "V", "S", "D"].map((x) => `<div class="dn">${x}</div>`).join("");
+  for (let i = 0; i < off; i++) g += `<div></div>`;
+  for (let n = 1; n <= dias; n++) { const f = mesVer + "-" + String(n).padStart(2, "0"), l = porDia[f] || [];
+    g += `<button class="dia${f === hoy ? " hoy" : ""}${f === diaSel ? " sel" : ""}${f < hoy ? " pasado" : ""}" data-dia="${f}" aria-label="${e(larga(f))}${l.length ? ", " + l.length + " citas" : ""}">${n}<span class="pts">${l.slice(0, 4).map((a) => `<i class="${a.estado === "pendiente" ? "p" : ""}" ${acc(a.cli)}></i>`).join("")}</span></button>`; }
+  $("#cal").innerHTML = `<div class="cal-h"><button class="b s" data-mes="-1" aria-label="Mes anterior">‹</button><b>${e(d1.toLocaleDateString("es-ES", { month: "long" }).replace(/^./, (x) => x.toUpperCase()) + " " + y)}</b><button class="b s" data-mes="1" aria-label="Mes siguiente">›</button></div><div class="cal-g">${g}</div>
+   <div class="ley">${clientes().map((c) => `<span ${acc(c.id)}><i></i>${e(c.corto || c.nombre)}</span>`).join("")}<span><i class="p"></i>Pendiente</span></div>`;
+  let lista;
+  if (diaSel) { lista = todas().filter((a) => a.fecha === diaSel);
+    $("#ag-lista").innerHTML = `<div class="cont-h" style="margin-top:0"><h3 style="margin:0">${e(larga(diaSel))}</h3><span class="sp"></span><button class="b s" data-dia="">Ver todas</button></div>` + (lista.length ? `<div class="pend">${lista.map((a) => cita(a)).join("")}</div>` : `<p class="vacio">Nada este día. <button class="b s" id="nueva-dia">+ Cita este día</button></p>`);
+  } else {
+    const fut = todas().filter((a) => a.fecha >= hoy && a.estado !== "anulada"), pas = todas().filter((a) => !(a.fecha >= hoy && a.estado !== "anulada")).reverse().slice(0, 20);
+    $("#ag-lista").innerHTML = `<h3 style="margin-top:0">Próximas</h3>` + (fut.length ? `<div class="pend">${fut.map((a) => cita(a)).join("")}</div>` : `<p class="vacio">No hay grabaciones próximas.</p>`) +
+      (pas.length ? `<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--soft);font-weight:600;padding:6px 0">Anteriores y anuladas (${pas.length})</summary><div class="pend" style="margin-top:8px">${pas.map((a) => cita(a)).join("")}</div></details>` : "");
+  }
+};
+
+// ── Sugerencias ──
+const sugerencias = () => {
+  const l = clientes().flatMap((c) => (c.sugerencias || []).map((s) => ({ ...s, cli: c.id }))).sort((a, b) => b.creada - a.creada);
+  $("#sg-lista").innerHTML = l.length ? l.map((s) => `<div class="it sg" ${acc(s.cli)}><div class="cx"><div class="ch"><span class="tag">${e(deCli(s.cli).corto || deCli(s.cli).nombre)}</span><span style="color:var(--soft);font-weight:500;font-size:13px">${e(s.porQuien || "")} · ${hace(s.creada)}</span><span class="est ${e(s.estado)}" style="margin-left:auto">${s.estado === "nueva" ? "Nueva" : s.estado === "hecha" ? "✓ Hecha" : "Vista"}</span></div>
+    <p>${e(s.texto)}</p>${s.respuesta ? `<div class="rp"><b>Tu respuesta:</b> ${e(s.respuesta)}</div>` : ""}
+    <textarea id="r-${e(s.id)}" placeholder="Responder a ${e(deCli(s.cli).corto || "")} (les llega un aviso)…" maxlength="1500"></textarea>
+    <div class="acc" style="margin-top:8px"><button class="b p s" data-rs="${e(s.cli)}|${e(s.id)}">Enviar respuesta</button>${s.estado !== "hecha" ? `<button class="b ok s" data-hecha="${e(s.cli)}|${e(s.id)}">Marcar hecha</button>` : `<button class="b s" data-reabre="${e(s.cli)}|${e(s.id)}">Reabrir</button>`}<button class="b s m" data-bs="${e(s.cli)}|${e(s.id)}">Borrar</button></div></div></div>`).join("") : `<p class="vacio">Aún no hay sugerencias.</p>`;
+};
+const marcaVistas = async () => { for (const s of ideasNuevas()) { try { await pide("PATCH", `/api/c/${s.cli}/sugerencias/${s.id}`, { estado: "vista" }); } catch {} } };
+
+// ── Avisos (todo lo que pasa, de los dos clientes) ──
+const ICO = { entrada: "🟢", descarga: "⬇️", sugerencia: "💡", agenda: "📅" };
+const texto = (ev) => {
+  if (ev.tipo === "entrada") return ["Entró en su web", ev.disp || ""];
+  if (ev.tipo === "descarga") return ["Descargó " + ({ video: "un reel", foto: "una foto", carrusel: "un carrusel" }[ev.kind] || "una pieza"), (ev.titulo ? "«" + ev.titulo + "» · " : "") + (ev.disp || "")];
+  if (ev.tipo === "sugerencia") return ["Nueva idea", ev.texto || ""];
+  if (ev.tipo === "agenda") { const q = (ev.gestor ? { nueva: "Creaste una cita", cambia: "Cambiaste una cita", anula: "Anulaste una cita", confirma: "Confirmaste una cita" } : { nueva: "Pide grabar", cambia: "Cambió una cita", anula: "Anuló una cita" })[ev.accion] || "Agenda";
+    return [q, larga(ev.fecha) + " · " + ev.hora + " — " + (ev.que || "")]; }
+  return [ev.tipo, ""];
+};
+const eventos = () => clientes().flatMap((c) => (c.eventos || []).map((ev) => ({ ...ev, cli: c.id }))).sort((a, b) => b.t - a.t);
+const sinLeer = () => D.clientes.flatMap((c) => c.eventos || []).filter((ev) => ev.t > visto() && !ev.gestor).length;
+const avisos = () => {
+  const v = visto(), l = eventos().slice(0, 150);
+  $("#feed").innerHTML = l.length ? l.map((ev) => { const [t, sub] = texto(ev); return `<div class="ev${ev.t > v && !ev.gestor ? " nuevo" : ""}" ${acc(ev.cli)}><div class="ic">${ICO[ev.tipo] || "•"}</div><div class="tx"><b>${e(deCli(ev.cli).corto || deCli(ev.cli).nombre)}</b> · ${e(t)}<p>${e(sub)}</p></div><time>${e(hace(ev.t))}</time></div>`; }).join("") : `<p class="vacio" style="background:var(--card)">Todavía no hay actividad.</p>`;
+};
+
+// ── Contenido de cada cliente ──
+const CONT = {};
+const contenido = async () => {
+  const ids = clientes().map((c) => c.id);
+  $("#cont").innerHTML = `<div class="cont-h" style="margin-top:0"><h2 style="margin:0">Contenido</h2><span class="sp"></span><div class="seg">${[["todo", "Todo"], ["video", "Reels"], ["carrusel", "Carruseles"], ["foto", "Fotos"]].map(([k, n]) => `<button data-kind="${k}" aria-pressed="${contKind === k}">${n}</button>`).join("")}</div></div><div id="cont-l"><p class="vacio">Cargando…</p></div>`;
+  await Promise.all(ids.map(async (id) => { try { CONT[id] = await pide("GET", `/api/c/${id}/estado`); } catch {} }));
+  const sec = { video: "videos", carrusel: "carruseles", foto: "fotos" };
+  $("#cont-l").innerHTML = ids.map((id) => { const c = deCli(id), m = (CONT[id]?.media || []).filter((x) => x.uso !== "animacion" && (contKind === "todo" || x.kind === contKind));
+    const n = (k) => (CONT[id]?.media || []).filter((x) => x.uso !== "animacion" && x.kind === k).length;
+    return `<div class="card cli" ${acc(id)} style="margin-bottom:16px"><div class="fila"><div class="av">${e(ini(c.corto || c.nombre))}</div><div class="nom"><b>${e(c.nombre)}</b><small>${n("video")} reels · ${n("carrusel")} carruseles · ${n("foto")} fotos</small></div><a class="b s" href="/c/${encodeURIComponent(id)}/#estudio">Subir / editar</a></div>
+     <div class="thumbs" style="margin-top:14px">${m.slice(0, 60).map((x) => { const src = x.posterId || (x.kind !== "video" ? x.assetId : ""); return `<a class="th ${x.kind === "video" ? "" : "foto"}" href="/c/${encodeURIComponent(id)}/#${sec[x.kind] || "inicio"}" title="${e(x.title || "")}">${src ? `<img loading="lazy" src="/m/${encodeURIComponent(src)}" alt="">` : ""}<i class="k">${x.kind === "video" ? "Reel" : x.kind === "carrusel" ? "Carrusel" : "Foto"}</i>${Date.now() - (x.createdAt || 0) < 7 * 864e5 ? `<i class="nv">Nuevo</i>` : ""}<span>${e(x.title || "Sin título")}</span></a>`; }).join("") || `<p class="vacio" style="grid-column:1/-1">Nada todavía.</p>`}</div></div>`; }).join("");
+};
+
+// ── pintar ──
+const pinta = () => {
+  $("#chips").innerHTML = `<button class="chip" data-cli="todos" aria-pressed="${cli === "todos"}">Todos</button>` + SES.clientes.map((c) => { const x = deCli(c.id); return `<button class="chip" data-cli="${e(c.id)}" aria-pressed="${cli === c.id}"><i class="bom ${x.enLinea ? "on" : ""}"></i>${e(c.corto || c.nombre)}</button>`; }).join("");
+  document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === tab));
+  document.querySelectorAll(".vista").forEach((s) => (s.hidden = s.id !== "t-" + tab));
+  const np = pendientes().length, ns = ideasNuevas().length, nl = sinLeer();
+  $("#n-agenda").textContent = np || ""; $("#n-sug").textContent = ns || ""; $("#n-av").textContent = nl || ""; $("#bad").textContent = (np + ns + nl) || "";
+  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos();
+  if (navigator.setAppBadge) navigator.setAppBadge(np + ns + nl).catch(() => {});
+};
+let editando = false;
+const carga = async () => { if (editando || document.activeElement?.tagName === "TEXTAREA") return; try { D = await pide("GET", "/api/crm"); pinta(); if (D.misAvisos) { $("#av").textContent = "🔔 Avisos activados ✓"; $("#avp").hidden = false; } } catch {} };
+const cambiaTab = (t) => { if (tab === "avisos" && t !== "avisos") localStorage.setItem(VISTO, Date.now()); tab = t; ponHash(); pinta(); scrollTo(0, 0);
+  if (t === "contenido") contenido(); if (t === "sugerencias") marcaVistas().then(carga); };
+
+// ── clics ──
+document.addEventListener("click", async (ev) => {
+  const t = ev.target.closest("button,[data-dia]"); if (!t) return;
+  const d = t.dataset;
+  if (d.cli && !d.ir) { cli = d.cli; diaSel = ""; ponHash(); pinta(); if (tab === "contenido") contenido(); return; }
+  if (d.t) return cambiaTab(d.t);
+  if (d.ir) { if (d.cli) cli = d.cli; return cambiaTab(d.ir); }
+  if (t.id === "campana") return cambiaTab("avisos");
+  if ("mes" in d) { const [y, m] = mesVer.split("-").map(Number), n = new Date(y, m - 1 + Number(d.mes), 1); mesVer = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0"); return agenda(); }
+  if ("dia" in d) { diaSel = d.dia === diaSel ? "" : d.dia; return agenda(); }
+  if (d.kind) { contKind = d.kind; return contenido(); }
+  if (t.id === "nueva" || t.id === "nueva-dia") return abre(null, t.id === "nueva-dia" ? diaSel : "");
+  const par = (x) => x.split("|");
+  try {
+    if (d.ok) { t.disabled = true; const [c, id] = par(d.ok); await pide("PATCH", `/api/c/${c}/agenda/${id}`, { accion: "confirmar" }); toast("Confirmada ✓✓ · " + (deCli(c).corto || "") + " recibe el aviso"); }
+    else if (d.an) { const [c, id] = par(d.an); if (!confirm("¿Anular esta grabación? Le llega un aviso al cliente.")) return; t.disabled = true; await pide("DELETE", `/api/c/${c}/agenda/${id}`); toast("Cita anulada"); }
+    else if (d.ed) { const [c, id] = par(d.ed); return abre(deCli(c).agenda.find((a) => a.id === id) && { ...deCli(c).agenda.find((a) => a.id === id), cli: c }); }
+    else if (d.rs) { const [c, id] = par(d.rs), txt = $("#r-" + id).value.trim(); if (!txt) return toast("Escribe la respuesta"); t.disabled = true; await pide("PATCH", `/api/c/${c}/sugerencias/${id}`, { respuesta: txt }); toast("Respuesta enviada ✓"); $("#r-" + id).value = ""; }
+    else if (d.hecha || d.reabre) { const [c, id] = par(d.hecha || d.reabre); await pide("PATCH", `/api/c/${c}/sugerencias/${id}`, { estado: d.hecha ? "hecha" : "vista" }); }
+    else if (d.bs) { const [c, id] = par(d.bs); if (!confirm("¿Borrar esta sugerencia?")) return; await pide("DELETE", `/api/c/${c}/sugerencias/${id}`); }
+    else return;
+    document.activeElement?.blur(); await carga();
+  } catch (x) { toast(x.message); t.disabled = false; }
+});
+
+// ── hoja de nueva cita / cambiar ──
+const abre = (a, fecha = "") => { edita = a; editando = true;
+  $("#h-c").innerHTML = SES.clientes.map((c) => `<option value="${e(c.id)}">${e(c.nombre)}</option>`).join("");
+  $("#h-c").value = a ? a.cli : cli !== "todos" ? cli : SES.clientes[0].id; $("#h-c").disabled = !!a;
+  $("#h-t").textContent = a ? "Cambiar cita" : "Nueva cita"; $("#h-f").value = a ? a.fecha : fecha; $("#h-h").value = a ? a.hora : ""; $("#h-q").value = a ? a.que : ""; $("#h-e").textContent = "";
+  $("#velo").hidden = false; };
+const cierra = () => { $("#velo").hidden = true; editando = false; edita = null; };
+$("#h-no").onclick = cierra; $("#velo").addEventListener("click", (ev) => { if (ev.target.id === "velo") cierra(); });
+$("#hoja").onsubmit = async (ev) => { ev.preventDefault();
+  const b = { fecha: $("#h-f").value, hora: $("#h-h").value, que: $("#h-q").value.trim() }, c = $("#h-c").value;
+  if (!b.fecha || !b.hora || !b.que) return ($("#h-e").textContent = "Pon día, hora y qué se graba");
+  $("#h-ok").disabled = true;
+  try { await pide(edita ? "PATCH" : "POST", `/api/c/${c}/agenda` + (edita ? "/" + edita.id : ""), b); cierra(); toast("Guardada y confirmada ✓✓ · " + (deCli(c).corto || "") + " recibe el aviso"); await carga(); }
+  catch (x) { $("#h-e").textContent = x.message; } finally { $("#h-ok").disabled = false; } };
+
+// ── avisos al teléfono ──
+const u8 = (t) => { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); };
+const ios = /iPhone|iPad/.test(navigator.userAgent), app = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if (!("PushManager" in window) || !("Notification" in window)) $("#avn").textContent = ios && !app ? "En iPhone: abre esta web en Safari, pulsa Compartir → «Añadir a pantalla de inicio» y ábrela desde ese icono. Ahí podrás activar los avisos." : "Este navegador no admite avisos.";
+$("#av").onclick = async () => {
+  try {
+    if (!("PushManager" in window)) throw new Error($("#avn").textContent || "Este navegador no admite avisos.");
+    if ((await Notification.requestPermission()) !== "granted") throw new Error("No diste permiso. Actívalo en Ajustes → Notificaciones.");
+    const reg = await navigator.serviceWorker.ready, { clave } = await pide("GET", "/api/push/clave");
+    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(clave) }));
+    await pide("POST", "/api/push/sub", { sub: sub.toJSON() }); await pide("POST", "/api/push/prueba");
+    $("#av").textContent = "🔔 Avisos activados ✓"; $("#avp").hidden = false; $("#avn").textContent = "Te llegará un aviso cuando un cliente entre, descargue, pida o cambie una grabación o te envíe una idea.";
+  } catch (x) { $("#avn").textContent = x.message; }
+};
+$("#avp").onclick = () => pide("POST", "/api/push/prueba").then((j) => { $("#avn").textContent = j.enviados ? "Aviso de prueba enviado ✓" : "No hay ningún teléfono con avisos activados todavía."; });
+$("#leido").onclick = () => { localStorage.setItem(VISTO, Date.now()); pinta(); };
+$("#salir").onclick = async () => { await fetch("/api/salir", { method: "POST" }); location.href = "/"; };
+
+leeHash(); ponHash(); pinta(); carga();
+addEventListener("hashchange", () => { leeHash(); pinta(); });
+setInterval(() => { if (document.visibilityState === "visible") carga(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") carga(); else if (tab === "avisos") localStorage.setItem(VISTO, Date.now()); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>

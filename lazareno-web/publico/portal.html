@@ -227,7 +227,7 @@ footer{background:var(--choc)
 
 <nav aria-label="Páginas">
  <a class="brand" href="#inicio"><svg class="mini" viewBox="0 0 600 600" aria-hidden="true"><use href="#logo"/></svg>{{NOMBRE}}</a>
- <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Reels</a><a class="l" href="#carruseles">Carruseles</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
+ <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Reels</a><a class="l" href="#carruseles">Carruseles</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#agenda">Agenda</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
 </nav>
 
 <main>
@@ -294,6 +294,26 @@ footer{background:var(--choc)
 <section class="view band" id="v-fotos" hidden><div class="in">
  <div class="head"><div><h2 style="margin:0">Fotos</h2><p class="lead" style="margin:.3em 0 0">Fotografías en alta calidad para Instagram, Google y la web.</p></div></div>
  <div class="crumb" id="cr-foto" role="navigation" aria-label="Carpetas de fotos"></div><div class="gal" id="g-foto"></div>
+</div></section>
+<!-- AGENDA Y SUGERENCIAS -->
+<section class="view band" id="v-agenda" hidden><div class="in">
+ <h2>Agenda</h2>
+ <p class="lead">Elegid el día y la hora en la que queréis grabar y contadnos qué tenéis en mente. <span class="tk">✓</span> enviada · <span class="tk ok">✓✓</span> confirmada por Franz. Podéis cambiarla cuando queráis.</p>
+ <div class="ag-grid">
+  <div class="panel ag-form" id="ag-form"><h3 id="ag-ft">Pedir una grabación</h3>
+   <div class="ag-fh"><label>Día<input type="date" id="ag-f" required></label><label>Hora<input type="time" id="ag-h" step="900" required></label></div>
+   <label>¿Qué queréis grabar?<textarea id="ag-q" maxlength="600" placeholder="Ej.: Un reel del producto nuevo de temporada, con el equipo preparándolo y un plano final en el mostrador."></textarea></label>
+   <div class="row" style="margin-top:12px"><button class="btn" id="ag-env">Enviar a Franz</button><button class="sm" id="ag-can" hidden>Cancelar cambio</button></div>
+   <p class="ag-err" id="ag-err" role="alert"></p>
+  </div>
+  <div class="ag-col"><h3>Próximas grabaciones</h3><div id="ag-lista"><p class="ag-vacio">Cargando…</p></div>
+   <details class="ag-ant" id="ag-ant" hidden><summary>Anteriores</summary><div id="ag-pas"></div></details></div>
+ </div>
+ <h2 class="ag-h2" id="sugerencias">Sugerencias</h2>
+ <p class="lead">¿Una idea, algo que os gustaría ver en vuestras redes, un producto que queréis destacar? Escribidlo aquí y le llega a Franz al momento.</p>
+ <div class="panel"><textarea id="sg-t" maxlength="1500" placeholder="Ej.: Me gustaría enseñar cómo preparamos el pedido especial de los sábados."></textarea>
+  <div class="row" style="margin-top:12px"><button class="btn" id="sg-env">Enviar idea</button></div><p class="ag-err" id="sg-err" role="alert"></p></div>
+ <div id="sg-lista"></div>
 </div></section>
 <!-- ESTUDIO (solo propietario de la página) -->
 <section class="view band" id="v-estudio" hidden><div class="in">
@@ -410,7 +430,7 @@ const rib={{CINTA_JSON}};
 $('#rib').innerHTML=rib.concat(rib,rib).map(t=>`<span>${t}</span>`).join('');
 
 /* routing: three pages */
-const route=()=>{const h=location.hash.slice(1);if(h==='estudio'&&!document.body.classList.contains('admin')&&window.pideEstudio){window.pideEstudio();history.replaceState(null,'','#inicio')}const v=['inicio','videos','carruseles','fotos'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
+const route=()=>{const h=location.hash.slice(1);if(h==='estudio'&&!document.body.classList.contains('admin')&&window.pideEstudio){window.pideEstudio();history.replaceState(null,'','#inicio')}const v=['inicio','videos','carruseles','fotos','agenda'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('nav a.l').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)};
@@ -633,7 +653,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   dict.onState(({state})=>{listening=state==='listening';mic.classList.toggle('on',listening)})}
  /* roles y entrada */
  const fijaRol=yo=>{S.canEdit=yo.rol==='admin';const a=document.body.classList.contains('admin');document.body.classList.toggle('admin',S.canEdit);
-  $('#quien').textContent=S.canEdit?'Franz · gestor':(yo.nombre||'');$('#salir').hidden=false;$('#salir').textContent=S.canEdit?'← Todos los clientes':'Cerrar sesión';$('#nav-est').textContent=S.canEdit?'Modo estudio':'🔒 Estudio';if(a!==S.canEdit)route()};
+  $('#quien').textContent=S.canEdit?'Franz · gestor':(yo.nombre||'');$('#salir').hidden=false;$('#salir').textContent=S.canEdit?'← Mi CRM':'Cerrar sesión';$('#nav-est').textContent=S.canEdit?'Modo estudio':'🔒 Estudio';if(a!==S.canEdit)route()};
  let modo='entrar';
  const muestraLogin=(m='estudio')=>{modo=m;$('#login').hidden=false;$('#l-err').textContent='';$('#l-pin').value='';
   $('#l-h').textContent=m==='estudio'?'Modo estudio':'{{NOMBRE}}';
@@ -798,7 +818,7 @@ Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","tex
  $('#s-file').onchange=e=>{addFiles2([...e.target.files]);e.target.value=''};
  $('#s-drop').ondrop=e=>{e.preventDefault();addFiles2([...e.dataTransfer.files])};
  /* ── volver / salir ── */
- $('#salir').onclick=async()=>{if(S.canEdit){location.href='/';return}await api('POST','/api/salir').catch(()=>{});location.href='/'};
+ $('#salir').onclick=async()=>{if(S.canEdit){location.href='/crm';return}await api('POST','/api/salir').catch(()=>{});location.href='/'};
  /* arranque */
  refresca().then(()=>{st.textContent='Biblioteca al día · '+datos.media.filter(m=>m.uso!=='animacion').length+' piezas'}).catch(()=>{st.textContent='No se pudo cargar la biblioteca. Recargad la página.'});
  setInterval(()=>{if(!document.hidden)refresca().catch(()=>{})},20000);
@@ -861,6 +881,82 @@ Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","tex
   const on=puede&&Notification.permission==='granted'&&localStorage.getItem(KA)==='si';
   if(on){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>s&&fetch('/api/push/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:s.toJSON()})})).catch(()=>{});return}
   if(Date.now()-(+localStorage.getItem(KA+'-luego')||0)>7*864e5)panel()},5000);
+})();
+</script>
+<style>
+input[type=date],input[type=time]{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-height:48px;-webkit-appearance:none;appearance:none}
+.ag-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start;margin-top:22px}
+.ag-grid h3,.ag-form h3{margin:0 0 14px}
+.ag-form label{display:block;font-weight:800;font-size:14px;margin-bottom:12px}.ag-form label input,.ag-form label textarea{margin-top:6px}
+.ag-fh{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+#ag-can[hidden],#ag-ant[hidden]{display:none}
+.ag-form.edita{outline:2px solid var(--fresa)}
+.ag-err{color:#c0392b;font-weight:700;min-height:1em;margin:8px 0 0}
+.tk{font-weight:900;color:var(--soft);letter-spacing:-.18em;margin-right:.18em}.tk.ok{color:#1faa59}
+.cita{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.cita .cd{flex:0 0 62px;text-align:center;border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:8px 0;align-self:flex-start}
+.cita .cd b{display:block;font:800 26px/1 Jost,sans-serif}.cita .cd small{font-weight:800;text-transform:uppercase;font-size:12px;color:var(--soft)}
+.cita .cx{flex:1;min-width:0}.cita .ch{font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cita .ch .tk{font-size:18px;margin-left:auto}
+.cita p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cita .es{font-size:13px;color:var(--soft);font-weight:700}.cita.conf .es{color:#1faa59}
+.cita .row{margin-top:8px;gap:8px;display:flex;flex-wrap:wrap}.cita .sm{min-height:38px;font-size:13px}
+.cita.conf{border-color:color-mix(in srgb,#1faa59 45%,var(--line))}
+.cita.anul{opacity:.55}.cita.anul p{text-decoration:line-through}
+.ag-vacio{color:var(--soft);padding:16px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+.ag-ant{margin-top:10px}.ag-ant summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--soft)}
+.ag-h2{margin-top:56px}
+.sg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.sg p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.sg small{color:var(--soft);font-weight:700}
+.sg .rp{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border-left:3px solid var(--fresa)}
+.sg .rp b{font-size:13px}.sg .eh{float:right;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.sg .eh.hecha{color:#1faa59;border-color:#1faa59}
+@media(max-width:820px){.ag-grid{grid-template-columns:1fr}}
+</style>
+<script>
+/* ── Agenda de grabaciones y sugerencias ── */
+(()=>{
+ const CID=(location.pathname.match(/^\/c\/([a-z0-9-]+)/)||[])[1];if(!CID||!document.getElementById('v-agenda'))return;
+ const AP='/api/c/'+CID,$=s=>document.querySelector(s),esA=()=>document.body.classList.contains('admin');
+ const e=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const aviso=t=>{if(typeof toast==='function')toast(t)};
+ const pide=async(m,ruta,b)=>{const r=await fetch(AP+ruta,{method:m,credentials:'same-origin',headers:b?{'content-type':'application/json'}:{},body:b?JSON.stringify(b):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo guardar');return j};
+ const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const dF=f=>new Date(f+'T12:00:00');
+ const larga=f=>dF(f).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+ const hace=t=>{const m=Math.round((Date.now()-t)/60e3);return m<1?'ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+ let D={agenda:[],sugerencias:[]},edita=null;
+ const cita=c=>{const st=c.estado==='confirmada'?'conf':c.estado==='anulada'?'anul':'pend',fut=c.fecha>=hoy()&&st!=='anul';
+  return `<div class="cita ${st}"><div class="cd"><b>${dF(c.fecha).getDate()}</b><small>${e(dF(c.fecha).toLocaleDateString('es-ES',{month:'short'}).replace('.',''))}</small></div><div class="cx">
+  <div class="ch">${e(larga(c.fecha))} · ${e(c.hora)}${st==='anul'?'':`<span class="tk${st==='conf'?' ok':''}" title="${st==='conf'?'Confirmada':'Enviada'}">${st==='conf'?'✓✓':'✓'}</span>`}</div>
+  <p>${e(c.que)}</p><div class="es">${st==='conf'?'Confirmada por Franz':st==='anul'?'Anulada'+(c.porQuien?' por '+e(c.porQuien):''):'Enviada · pendiente de que Franz la confirme'}</div>
+  ${fut?`<div class="row">${esA()&&st==='pend'?`<button class="sm" data-agok="${e(c.id)}">Confirmar ✓✓</button>`:''}<button class="sm" data-agc="${e(c.id)}">Cambiar</button><button class="sm" data-aga="${e(c.id)}">Anular</button></div>`:''}</div></div>`};
+ const pinta=()=>{const h=hoy(),fut=D.agenda.filter(c=>c.fecha>=h&&c.estado!=='anulada'),pas=D.agenda.filter(c=>!(c.fecha>=h&&c.estado!=='anulada')).reverse();
+  $('#ag-lista').innerHTML=fut.length?fut.map(cita).join(''):'<p class="ag-vacio">Todavía no hay grabaciones. Pedid la primera con el formulario.</p>';
+  $('#ag-ant').hidden=!pas.length;$('#ag-pas').innerHTML=pas.slice(0,30).map(cita).join('');
+  $('#sg-lista').innerHTML=D.sugerencias.map(s=>`<div class="sg"><span class="eh ${s.estado==='hecha'?'hecha':''}">${s.estado==='hecha'?'✓ Hecho':s.estado==='vista'?'Vista':'Enviada'}</span><p>${e(s.texto)}</p><small>${e(s.porQuien||'')} · ${e(hace(s.creada))}</small>${s.respuesta?`<div class="rp"><b>Franz:</b> ${e(s.respuesta)}</div>`:''}</div>`).join('')};
+ const carga=()=>pide('GET','/agenda').then(j=>{D=j;pinta()}).catch(()=>{});
+ const limpia=()=>{edita=null;$('#ag-f').value='';$('#ag-h').value='';$('#ag-q').value='';$('#ag-ft').textContent='Pedir una grabación';$('#ag-env').textContent='Enviar a Franz';$('#ag-can').hidden=true;$('#ag-form').classList.remove('edita');$('#ag-err').textContent=''};
+ $('#ag-f').min=hoy();
+ $('#ag-env').onclick=async()=>{const b={fecha:$('#ag-f').value,hora:$('#ag-h').value,que:$('#ag-q').value.trim()};
+  if(!b.fecha)return $('#ag-err').textContent='Elegid un día';if(!b.hora)return $('#ag-err').textContent='Elegid una hora';if(!b.que)return $('#ag-err').textContent='Contadnos qué queréis grabar';
+  const btn=$('#ag-env');btn.disabled=true;
+  try{await pide(edita?'PATCH':'POST','/agenda'+(edita?'/'+edita:''),b);aviso(edita?'Cambio enviado a Franz ✓':'Enviado a Franz ✓');limpia();await carga()}
+  catch(x){$('#ag-err').textContent=x.message}finally{btn.disabled=false}};
+ $('#ag-can').onclick=limpia;
+ $('#v-agenda').addEventListener('click',async ev=>{const t=ev.target.closest('[data-agc],[data-aga],[data-agok]');if(!t)return;
+  if(t.dataset.agc){const c=D.agenda.find(x=>x.id===t.dataset.agc);if(!c)return;edita=c.id;$('#ag-f').value=c.fecha;$('#ag-h').value=c.hora;$('#ag-q').value=c.que;
+   $('#ag-ft').textContent='Cambiar la grabación';$('#ag-env').textContent='Guardar cambio';$('#ag-can').hidden=false;$('#ag-form').classList.add('edita');$('#ag-form').scrollIntoView({behavior:'smooth',block:'center'});return}
+  t.disabled=true;
+  try{if(t.dataset.aga){if(!confirm('¿Anular esta grabación?')){t.disabled=false;return}await pide('DELETE','/agenda/'+t.dataset.aga);aviso('Grabación anulada');if(edita===t.dataset.aga)limpia()}
+   else{await pide('PATCH','/agenda/'+t.dataset.agok,{accion:'confirmar'});aviso('Confirmada ✓✓')}await carga()}catch(x){aviso(x.message);t.disabled=false}});
+ $('#sg-env').onclick=async()=>{const texto=$('#sg-t').value.trim();if(!texto)return $('#sg-err').textContent='Escribid vuestra idea';
+  $('#sg-env').disabled=true;try{await pide('POST','/sugerencias',{texto});$('#sg-t').value='';$('#sg-err').textContent='';aviso('Idea enviada a Franz 💡');await carga()}catch(x){$('#sg-err').textContent=x.message}finally{$('#sg-env').disabled=false}};
+ carga();
+ addEventListener('hashchange',()=>{if(location.hash==='#agenda')carga()});
+ setInterval(()=>{if(!document.hidden&&location.hash==='#agenda')carga()},30e3);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)carga()});
 })();
 </script>
 </body>
