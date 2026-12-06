@@ -652,12 +652,12 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  db.collection('versiones').onSnapshot(s=>{S.vers=s.docs.map(d=>({...d.data(),id:d.id}));renderVers()});
  db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};heroKey='';renderHero();renderGal()});
  /* ── carpetas: galerías ordenadas ── */
- S.dir={video:'',foto:''};S.carpetas=S.carpetas||[];
+ S.dir={video:'',foto:'',carrusel:''};S.carpetas=S.carpetas||[];
  const dentroDe=(x,b)=>!b||x===b||x.startsWith(b+'/');
  const nombreDe=r=>r.split('/').pop();const NK={video:'Reels',foto:'Fotos',carrusel:'Carruseles'};
  const hijas=(k,b)=>{const set=new Set();for(const c of S.carpetas)if(c.kind===k&&c.ruta!==b&&dentroDe(c.ruta,b)){const resto=b?c.ruta.slice(b.length+1):c.ruta;set.add((b?b+'/':'')+resto.split('/')[0])}return [...set].sort((x,y)=>x.localeCompare(y,'es'))};
  const existe=(k,r)=>!r||S.carpetas.some(c=>c.kind===k&&c.ruta===r);
- S.renderDir=k=>{if(!existe(k,S.dir[k]))S.dir[k]='';const b=S.dir[k],todas=pub().filter(m=>m.kind===k);
+ S.renderDir=k=>{if(!existe(k,S.dir[k]||''))S.dir[k]='';const b=S.dir[k]||'',todas=pub().filter(m=>m.kind===k);
   const subs=hijas(k,b).map(r=>({r,items:todas.filter(m=>dentroDe(m.carpeta||'',r))})).filter(x=>x.items.length||S.canEdit);
   const aqui=todas.filter(m=>(m.carpeta||'')===b);
   const segs=b?b.split('/'):[];
