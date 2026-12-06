@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mantenimiento · Franz Mir Studio</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#f4f4f2;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 35%,#1b1b1b 0%,#070707 55%,#000 100%)}
+main{max-width:420px;text-align:center}
+.sello{width:84px;height:84px;margin:0 auto 26px;border:1px solid rgba(255,255,255,.7);border-radius:50%;display:grid;place-items:center;font:400 30px "Didot","Bodoni 72",Georgia,serif;letter-spacing:.02em}
+h1{font:400 34px/1.15 "Didot","Bodoni 72",Georgia,serif;margin-bottom:14px}
+h1 em{font-style:italic}
+p{color:#b9b9b4;font-size:16px;line-height:1.55}
+.estado{margin-top:30px;display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a86}
+.punto{width:8px;height:8px;border-radius:50%;background:#f5b942;animation:late 1.6s ease-in-out infinite}
+@keyframes late{50%{opacity:.25}}
+button{margin-top:26px;background:none;border:1px solid rgba(255,255,255,.25);color:#f4f4f2;border-radius:99px;padding:12px 22px;font-size:14px;cursor:pointer}
+.pie{margin-top:40px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#5c5c59}
+</style>
+</head>
+<body>
+<main>
+ <div class="sello">FM</div>
+ <h1>Estamos en <em>mantenimiento</em></h1>
+ <p>Estamos haciendo tareas de mantenimiento en los servidores. Disculpad las molestias.</p>
+ <p style="margin-top:10px">La web volverá a estar disponible en unas horas. No hace falta hacer nada: esta página se abrirá sola en cuanto esté lista.</p>
+ <div class="estado"><i class="punto"></i><span id="st">Comprobando…</span></div><br>
+ <button id="ya">Volver a intentar</button>
+ <div class="pie">Franz Mir Studio</div>
+</main>
+<script>
+// Cada 20 s mira si la web responde; en cuanto responde, vuelve sola a donde estaba.
+const vuelve = () => { const u = new URL(location.href); if (u.pathname === "/mantenimiento.html") u.pathname = "/"; location.replace(u.pathname + u.search + u.hash); };
+const prueba = async () => {
+  document.getElementById("st").textContent = "Comprobando…";
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try { await fetch("/api/push/clave?_=" + Date.now(), { cache: "no-store", signal: c.signal }); vuelve(); }
+  catch { document.getElementById("st").textContent = "Volvemos en breve"; }
+  finally { clearTimeout(t); }
+};
+document.getElementById("ya").onclick = prueba;
+setTimeout(prueba, 3000); setInterval(() => { if (!document.hidden) prueba(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) prueba(); });
+</script>
+</body>
+</html>

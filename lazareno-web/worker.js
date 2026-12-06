@@ -7,6 +7,7 @@ import PORTAL from "./portal.html";
 import ENTRADA from "./entrada.html";
 import CRM from "./crm.html";
 import SW from "./sw.js.txt";
+import MANT from "./mantenimiento.html";
 import MANIFEST from "./manifest.webmanifest";
 import I180 from "./icono-180.png";
 import I192 from "./icono-192.png";
@@ -18,6 +19,7 @@ const DOMINIO = "https://franzmirstudio.pages.dev";
 const ESTATICOS = {
   "/manifest.webmanifest": [MANIFEST, "application/manifest+json"],
   "/sw.js": [SW, "text/javascript"],
+  "/mantenimiento.html": [MANT, "text/html; charset=utf-8"],
   "/icono-180.png": [I180, "image/png"],
   "/apple-touch-icon.png": [I180, "image/png"],
   "/icono-192.png": [I192, "image/png"],
