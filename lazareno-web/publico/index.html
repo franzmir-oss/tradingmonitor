@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lazareno Gourmet</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0a09">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lazareno">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, sencillo, de obrador; pensado para propietarios sin tiempo.
+   IDEA: el escaparate de la pastelería: cada vídeo o foto es una pieza en vitrina que se lleva "para publicar".
+   PICTURE: sello giratorio del logo y vídeo de fondo en portada; móvil con la vista previa del reel.
+   COLOUR and TYPE: chocolate, fresa de Aranjuez y mantequilla; Fraunces para titulares, Manrope para todo lo demás.
+   LAYOUT: tres páginas (Inicio, Vídeos, Fotos) bajo una barra fija; la ficha de cada pieza se abre encima. */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#0b0a09);--ink:light-dark(#141210,#f4efe8);--soft:light-dark(#5f5a54,#b3aba1);--card:light-dark(#fff,#171513);--line:light-dark(#e6e0d8,#2a2622);--choc:#0b0a09;--fresa:#d4ad62;--fresa2:light-dark(#8a6420,#e2c07a);--butter:#f3e6cc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;font-family:Jost,'Century Gothic',sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(32px,4.4vw,48px)}h3{font-size:21px;line-height:1.2}
+p{max-width:66ch}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.lead{font-size:18px;color:var(--soft)}
+nav{position:sticky;top:0;z-index:30;display:flex;gap:4px;align-items:center;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--choc) 90%,transparent);backdrop-filter:blur(10px);color:#f4efe8;flex-wrap:wrap}
+nav .brand{font:700 18px Jost,sans-serif;margin-right:auto;display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit}
+nav a.l{text-decoration:none;font-weight:700;font-size:15px;padding:10px 16px;border-radius:99px;color:inherit;transition:.25s}
+nav a.l:hover,nav a.l[aria-current=page]{background:var(--fresa);color:#111}
+.mini{width:34px;height:34px;animation:spin 9s linear infinite}
+.ring{transform-origin:300px 300px;animation:spin 22s linear infinite}
+.mono{transform-origin:300px 300px;animation:flip 6s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flip{0%,70%{transform:rotateY(0)}85%,100%{transform:rotateY(360deg)}}
+@keyframes float{50%{transform:translateY(-16px) rotate(4deg)}}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.view{animation:up .6s both}
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(110% 90% at 75% 40%,#2a2622 0,var(--choc) 62%);color:#f4efe8;min-height:min(86vh,800px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:4vw;align-items:center}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;opacity:0;transition:opacity 1.8s ease}
+.hero .bg.on{opacity:.62;animation:kb 10s linear both}
+@keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.15)}}
+.hero.has-bg .fl{display:none}
+.hero.has-bg .bg{left:auto;right:0;width:62%;object-position:70% 50%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%);mask-image:linear-gradient(90deg,transparent 0,#000 45%)}
+.hero.has-bg .bg.on{opacity:.92}
+.hero.has-bg::after{background:linear-gradient(90deg,#0b0a09 0,#0b0a09cc 30%,transparent 60%),linear-gradient(0deg,#0b0a0999,transparent 35%)}
+.hero.has-bg .seal{position:absolute;right:max(4vw,16px);top:28px;width:clamp(110px,13vw,170px);filter:drop-shadow(0 14px 30px #000c)}
+@media(max-width:860px){.hero.has-bg{min-height:780px;align-items:end}.hero.has-bg .bg{width:100%;height:52%;bottom:auto;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 55%);mask-image:linear-gradient(0deg,transparent 0,#000 55%);object-position:70% 40%}.hero.has-bg::after{background:linear-gradient(0deg,#0b0a09 0,#0b0a09 48%,transparent 62%)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0a09ee 0,#0b0a0999 55%,#0b0a0933)}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(46px,7.4vw,96px);margin:.1em 0 .2em}
+.hero p{font-size:19px;color:#ddd6cc}
+.tag{display:inline-block;background:var(--fresa);color:#111;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px}
+.seal{width:100%;max-width:520px;margin:auto;display:block}
+.fl{animation:float 6s ease-in-out infinite}.fl.b{animation-delay:-3s}
+.rib{background:var(--fresa);color:#111;overflow:hidden;white-space:nowrap;font:700 22px Jost,sans-serif;padding:14px 0;transform:rotate(-1.2deg);margin:-14px -2vw 0;position:relative;z-index:2}
+.rib div{display:inline-block;animation:mq 30s linear infinite}.rib span{padding:0 22px}.rib span::after{content:"✦";padding-left:44px;color:#111}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:99px;border:0;font:800 15px Manrope,sans-serif;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s;background:var(--fresa);color:#111}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0003}
+.btn:focus-visible,.sm:focus-visible,button:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.btn.o{background:transparent;color:inherit;border:2px solid currentColor}
+.btn:disabled{opacity:.5;cursor:wait;transform:none}
+.sm{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sm:hover{border-color:var(--fresa)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* steps */
+.steps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 40px #0000001c}
+.num{width:52px;height:52px;border-radius:50%;background:var(--fresa);color:#111;display:grid;place-items:center;font:700 24px Jost,sans-serif;margin-bottom:14px}
+/* gallery */
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.gal{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.item{border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;animation:up .5s both}
+.thumb{position:relative;aspect-ratio:4/5;background:var(--choc);overflow:hidden;cursor:pointer;border:0;padding:0;display:block;width:100%}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.item:hover .thumb img,.item:hover .thumb video{transform:scale(1.06)}
+.play{position:absolute;right:12px;bottom:12px;width:50px;height:50px;border-radius:50%;background:var(--fresa);display:grid;place-items:center;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #d4ad6244}}
+.new{position:absolute;left:12px;top:12px;background:var(--butter);color:var(--choc);font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+.meta{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.meta small,.note{color:var(--soft);font-size:13px}
+.empty{border:2px dashed var(--line);border-radius:22px;padding:40px 20px;text-align:center;color:var(--soft);grid-column:1/-1}
+.choc{background:var(--choc);color:#f4efe8}.choc .lead{color:#cfc8bf}
+.times{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:22px}
+.times div{background:#1d1a17;border-radius:18px;padding:18px}.times b{display:block;font:700 34px Jost,sans-serif;color:var(--butter)}
+/* modal */
+.ov{position:fixed;inset:0;z-index:60;background:#120805cc;backdrop-filter:blur(6px);display:none;overflow-y:auto;padding:max(3vw,10px)}
+.ov.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.box{background:var(--bg);border-radius:26px;max-width:1120px;margin:auto;padding:clamp(18px,3vw,36px);position:relative;animation:up .45s both}
+.x{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:50%;border:0;background:var(--choc);color:#fff;font-size:22px;cursor:pointer}
+.det{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,3vw,40px);align-items:start}
+.phone{width:min(100%,330px);margin:auto;border-radius:38px;background:#000;padding:10px;box-shadow:0 30px 60px #0005;position:sticky;top:20px}
+.scr{position:relative;border-radius:30px;overflow:hidden;aspect-ratio:9/16;background:#111}
+.scr img,.scr video{width:100%;height:100%;object-fit:cover}
+.scr .ui{position:absolute;inset:auto 0 0 0;padding:60px 14px 16px;background:linear-gradient(transparent,#000c);color:#fff;font-size:13px;line-height:1.4}
+.scr .who{display:flex;gap:8px;align-items:center;font-weight:800;margin-bottom:6px}
+.scr .who svg{width:28px;height:28px}
+.scr .cap{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.scr .side{position:absolute;right:10px;bottom:110px;display:grid;gap:16px;color:#fff;font-size:11px;text-align:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.txt{white-space:pre-line;font-size:15px;margin:8px 0 12px}
+.hash{color:var(--fresa2);font-weight:600;font-size:14px}
+textarea,input[type=text],select{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--fresa);border-color:transparent}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--choc);color:#fff;border-color:var(--choc)}
+.mic{width:52px;height:52px;border-radius:50%;border:0;background:var(--choc);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.mic.on{background:var(--fresa);animation:pulse 1.2s infinite}
+.opt{border-left:4px solid var(--fresa);padding:12px 14px;margin:12px 0;background:var(--bg);border-radius:0 14px 14px 0;animation:up .4s both}
+.opt b{font-size:13px;color:var(--soft)}
+.ver{border-top:1px solid var(--line);padding:12px 0}
+.think{display:inline-flex;gap:5px}.think i{width:8px;height:8px;border-radius:50%;background:var(--fresa);animation:bounce 1s infinite}.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{50%{transform:translateY(-6px);opacity:.4}}
+.up label{display:block;font-weight:700;margin:14px 0 6px}
+.drop{display:block;border:2px dashed var(--line);border-radius:18px;padding:26px;text-align:center;cursor:pointer;color:var(--soft)}
+.drop:hover{border-color:var(--fresa)}
+.prog{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.prog b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--fresa),#ff8a6b);transition:width .5s}
+.admin-only,.admin-block{display:none}body.admin .admin-only{display:inline-flex}body.admin .admin-block{display:block}
+.queue{display:grid;gap:8px;margin-top:14px}.queue div{display:flex;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}.queue b{font-weight:600;overflow-wrap:anywhere}.queue span{color:var(--soft);white-space:nowrap}
+.inhero{position:absolute;left:12px;top:12px;background:var(--fresa);color:#111;font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+/* cinematic ring */
+.cine{background:radial-gradient(90% 70% at 50% 35%,#2a2622 0,var(--choc) 70%);color:#f4efe8;overflow:hidden}
+.cine .lead{color:#cfc8bf}
+.stage3d{position:relative;height:clamp(420px,62vw,600px);perspective:1500px;margin:10px auto 0;touch-action:pan-y;user-select:none}
+.ring3d{position:absolute;left:50%;top:50%;width:var(--w);aspect-ratio:9/16;margin:calc(var(--w)*-0.889) 0 0 calc(var(--w)/-2);transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.65,0,.25,1)}
+.face{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:#000;border:0;padding:0;cursor:pointer;backface-visibility:hidden;box-shadow:0 30px 60px #0008;transition:filter .8s,opacity .8s;filter:brightness(.45) saturate(.7)}
+.face{filter:brightness(.4) saturate(.6) blur(1px)}.face.act{filter:none;box-shadow:0 30px 80px #d4ad6255,0 0 0 3px var(--butter)}
+.face video,.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face .lbl{position:absolute;left:0;right:0;bottom:0;padding:40px 12px 12px;background:linear-gradient(transparent,#000c);color:#fff;font-weight:800;font-size:14px;text-align:left}
+.face .new{top:12px;left:12px}
+.nav3d{display:flex;justify-content:center;gap:12px;align-items:center;margin-top:16px}
+.nav3d button.arr{width:54px;height:54px;border-radius:50%;border:2px solid var(--butter);background:transparent;color:var(--butter);font-size:24px;cursor:pointer;transition:.2s}
+.nav3d button.arr:hover{background:var(--butter);color:var(--choc)}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:9px;background:#f5d99a55;transition:.4s}.dots i.on{width:28px;background:var(--fresa)}
+.cinfo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:36px}
+.cinfo .panel{background:#1d1a17;border-color:#34302b;color:#f4efe8}.cinfo .hash{color:#e2c07a}.cinfo .sm{background:#2a1510;color:#f4efe8;border-color:#3d3832}
+.cinfo .phone{position:static;width:min(100%,250px)}
+.swap{animation:up .6s both}
+@media(max-width:760px){.cinfo{grid-template-columns:minmax(0,1fr)}}
+body.no-ai .ai,body.no-mic .mic{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);visibility:hidden;background:var(--choc);color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;transition:.4s;z-index:80}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.login{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 20%,#2a2520,#0b0a09 70%);display:grid;place-items:center;padding:24px;color:#f4efe8}
+.login[hidden]{display:none}
+.lbox{display:grid;gap:12px;justify-items:center;width:min(360px,100%);text-align:center}
+.lbox h1{font-size:34px;margin:6px 0 0}.lbox p{margin:0;color:#b3aba1}
+.lbox input{width:100%;font:600 18px Manrope,sans-serif;padding:14px 16px;border-radius:14px;border:1px solid #3d3832;background:#171513;color:#f4efe8;text-align:center}
+#l-pin{letter-spacing:.6em;font-size:24px}#l-pin:placeholder-shown{letter-spacing:normal;font-size:18px}.lbox [hidden]{display:none!important}
+.lbox .btn{width:100%;justify-content:center}
+#l-err{color:#e2c07a;min-height:1.4em}
+nav{padding-top:max(10px,env(safe-area-inset-top))}
+footer{background:var(--choc);color:#cfc8bf;text-align:center}
+@media(max-width:860px){.hero,.det{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.seal{max-width:320px}.phone{position:static}}
+@media(max-width:600px){nav{justify-content:center}nav .brand{width:100%;justify-content:center}nav a.l{padding:8px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <path id="circ" d="M300,300 m-218,0 a218,218 0 1,1 436,0 a218,218 0 1,1 -436,0"/>
+ <radialGradient id="gold" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#c98b3c"/></radialGradient>
+ <radialGradient id="red" cx=".35" cy=".3"><stop offset="0" stop-color="#ff7d8b"/><stop offset="1" stop-color="#b3192e"/></radialGradient>
+ <g id="emb" fill="none" stroke="#fff"><ellipse cx="375" cy="440" rx="285" ry="365" stroke-width="7"/><ellipse cx="375" cy="440" rx="266" ry="346" stroke-width="4"/><path d="M329 176V300M376 176V292M422 176V300" stroke-width="22"/><path d="M300 296H452V520H300Z" stroke-width="22"/><path d="M300 362H254V560H496V362H452" stroke-width="22"/><path d="M318 320L376 356L434 320M318 382L376 418L434 382M318 444L376 494L434 444" stroke-width="20"/><path d="M376 494V600" stroke-width="22"/><g fill="#fff" stroke="none" font-family="Jost,'Century Gothic',sans-serif" font-weight="600" font-size="54" text-anchor="middle"><text x="375" y="672">panadería</text><text x="375" y="724">pastelería</text></g></g>
+ <g id="seal"><circle cx="300" cy="300" r="258" fill="#f4efe8"/><circle cx="300" cy="300" r="246" fill="none" stroke="#0b0a09" stroke-width="2" stroke-dasharray="2 9"/><circle cx="300" cy="300" r="200" fill="#0b0a09"/></g>
+ <g id="logo"><circle cx="300" cy="300" r="300" fill="#0b0a09"/><use href="#emb" transform="translate(300 300) scale(.68) translate(-375 -440)"/></g>
+</defs></svg>
+
+<nav aria-label="Páginas">
+ <a class="brand" href="#inicio"><svg class="mini" viewBox="0 0 600 600" aria-hidden="true"><use href="#logo"/></svg>Lazareno Gourmet</a>
+ <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Vídeos</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
+</nav>
+
+<main>
+<!-- INICIO -->
+<section class="view" id="v-inicio">
+ <header class="band hero" id="hero">
+  <div>
+   <span class="tag">Vuestro estudio de contenidos</span>
+   <h1>Todo listo para publicar</h1>
+   <p>Aquí aparece cada vídeo y cada foto que grabamos para Lazareno Gourmet. Descargadlos en alta calidad, copiad el texto sugerido o cread el vuestro, escrito o hablado, y la IA lo deja perfecto.</p>
+   <div class="row" style="margin-top:24px"><a class="btn" href="#videos">Ver vídeos</a><a class="btn o" href="#fotos">Ver fotos</a></div>
+  </div>
+  <svg class="seal" viewBox="0 0 600 600" role="img" aria-label="Logo de Lazareno Gourmet girando">
+   <ellipse cx="300" cy="565" rx="190" ry="20" fill="#0006"/>
+   <use href="#seal"/>
+   <g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text></g>
+   <g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g>
+   <g class="fl"><circle cx="85" cy="110" r="44" fill="url(#gold)"/><path d="M56 104q29-22 58 0" stroke="#7a4a1e" stroke-width="5" fill="none"/></g>
+  </svg>
+ </header>
+ <div class="rib" aria-hidden="true"><div id="rib"></div></div>
+ <section class="band"><div class="in">
+  <h2>Publicar en tres pasos</h2>
+  <p class="lead">Sin programas ni complicaciones: abrid la página desde el móvil cuando vayáis a publicar.</p>
+  <div class="steps">
+   <div class="card"><div class="num">1</div><h3>Elegid la pieza</h3><p>Entrad en Vídeos o Fotos y tocad la que queráis subir hoy. Veréis cómo queda en el móvil.</p></div>
+   <div class="card"><div class="num">2</div><h3>Copiad el texto</h3><p>Cada pieza trae una descripción, hashtags y la mejor hora. Un toque en «Copiar» y a pegarlo en Instagram.</p></div>
+   <div class="card"><div class="num">3</div><h3>O decidlo a vuestra manera</h3><p>Escribid o hablad con vuestras palabras. La IA lo convierte en un texto profesional para Lazareno.</p></div>
+  </div>
+ </div></section>
+ <section class="band cine" id="cine"><div class="in">
+  <h2 id="c-h">El estreno de la semana</h2>
+  <p class="lead">El vídeo más nuevo, delante. Girad la ruleta para ver los anteriores: tocad uno o usad las flechas.</p>
+  <div class="stage3d" id="stage" tabindex="0" aria-roledescription="carrusel" aria-label="Ruleta de vídeos"><div class="ring3d" id="ring"></div></div>
+  <div class="nav3d"><button class="arr" id="c-prev" aria-label="Vídeo anterior">‹</button><div class="dots" id="dots"></div><button class="arr" id="c-next" aria-label="Vídeo siguiente">›</button></div>
+  <div class="cinfo" id="cinfo"></div>
+ </div></section>
+ <section class="band"><div class="in">
+  <div class="head"><h2 style="margin:0">Últimas fotos</h2><a class="sm" href="#fotos">Ver todas</a></div>
+  <div class="gal" id="g-home"></div>
+ </div></section>
+ <section class="band choc"><div class="in">
+  <h2>Cuándo publicar</h2>
+  <p class="lead">Una pastelería se decide justo antes de cada antojo. Estos son los momentos de partida; los ajustaremos con vuestras estadísticas reales.</p>
+  <div class="times">
+   <div><b>8:30</b>Laborables. Antes del desayuno: pan, bollería y café.</div>
+   <div><b>13:30</b>Martes a jueves. Encargos de tartas y celebraciones.</div>
+   <div><b>20:30</b>Toda la semana. El mejor alcance: «qué compro mañana».</div>
+   <div><b>10:30</b>Sábado y domingo. Desayunos en familia y turistas.</div>
+  </div>
+ </div></section>
+</section>
+
+<!-- VIDEOS -->
+<section class="view band" id="v-videos" hidden><div class="in">
+ <div class="head"><div><h2 style="margin:0">Vídeos</h2><p class="lead" style="margin:.3em 0 0">Reels listos para publicar. Tocad uno para ver el texto y crear vuestra versión.</p></div></div>
+ <div class="gal" id="g-video"></div>
+</div></section>
+
+<!-- FOTOS -->
+<section class="view band" id="v-fotos" hidden><div class="in">
+ <div class="head"><div><h2 style="margin:0">Fotos</h2><p class="lead" style="margin:.3em 0 0">Fotografías en alta calidad para Instagram, Google y la web.</p></div></div>
+ <div class="gal" id="g-foto"></div>
+</div></section>
+<!-- ESTUDIO (solo propietario de la página) -->
+<section class="view band" id="v-estudio" hidden><div class="in">
+ <h2>Modo estudio</h2>
+ <p class="lead">Solo lo ves tú. Arrastra aquí lo que haya en las carpetas de Lazareno (o elígelo desde el iPhone): la IA escribe los textos y lo coloca en su sitio.</p>
+ <div class="row" style="margin:18px 0 10px"><label for="s-uso" style="font-weight:700">Qué subes</label><select id="s-uso" style="max-width:360px"><option value="entrega">Vídeos o fotos para publicar (carpetas 1 y 2)</option><option value="animacion">Fondos de portada (carpeta 3)</option></select></div>
+ <label class="ai" style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px"><input type="checkbox" id="s-ai" checked style="width:22px;height:22px">Que la IA mire cada pieza y escriba el texto sugerido</label>
+ <label class="drop" id="s-drop">Arrastra aquí uno o varios archivos, o pulsa para elegirlos. Vídeo MP4, fotos JPG, PNG o WebP. Máximo 25 MB cada uno.<input type="file" id="s-file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden></label>
+ <div class="queue" id="queue" aria-live="polite"></div>
+ <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Fondos de portada</h2><p class="note" style="margin:.3em 0 0">Las marcadas «En portada» se van alternando con un zoom lento. Ábrelas para añadirlas o quitarlas.</p></div></div>
+ <div class="gal" id="g-anim"></div>
+</div></section>
+</main>
+
+<footer class="band">
+ <svg viewBox="0 0 600 600" width="96" height="96" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
+ <p style="margin:12px auto">Franz Mir Studio × Lazareno Gourmet · Aranjuez</p>
+ <p class="note" id="status" style="color:#8d857b;margin:auto">Conectando con la biblioteca…</p>
+ <p class="note" style="margin:10px auto 0"><span id="quien"></span> · <button class="sm" id="salir" style="padding:6px 12px">Salir</button></p>
+</footer>
+
+<!-- DETAIL -->
+<div class="ov" id="ov-det" role="dialog" aria-modal="true" aria-labelledby="d-title"><div class="box">
+ <button class="x" data-close aria-label="Cerrar">×</button>
+ <div class="det">
+  <div>
+   <div class="phone"><div class="scr" id="d-media"></div></div>
+   <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="d-dl">Descargar en alta calidad</button></div>
+   <div class="row" style="justify-content:center;margin-top:10px"><button class="sm admin-only" id="d-hero">Añadir a la portada</button><button class="sm admin-only" id="d-del">Eliminar</button></div>
+  </div>
+  <div>
+   <h2 id="d-title" style="font-size:clamp(28px,3.4vw,40px);padding-right:50px"></h2>
+   <p class="note" id="d-info"></p>
+   <div class="panel">
+    <h3>Texto sugerido</h3>
+    <div class="txt" id="d-cap"></div><div class="hash" id="d-hash"></div>
+    <p class="note" id="d-time"></p>
+    <div class="row"><button class="sm" data-copy="all">Copiar todo</button><button class="sm" data-copy="cap">Solo texto</button><button class="sm" data-copy="hash">Solo hashtags</button><button class="sm" data-prev="sug">Ver en el móvil</button></div>
+   </div>
+   <div class="panel">
+    <h3>Vuestra versión</h3>
+    <p class="note" style="margin:0">Escribid o pulsad el micrófono y contad qué queréis decir: una oferta, una anécdota, cómo os sale. La IA lo mejora.</p>
+    <div class="row" style="align-items:flex-start;margin-top:10px;flex-wrap:nowrap"><textarea id="my" placeholder="Ej.: queremos decir que el roscón de este año lleva nata de verdad y que se puede encargar por mensaje"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <div class="chips" id="plat" aria-label="Red social"><button aria-pressed="true">Instagram</button><button aria-pressed="false">TikTok</button><button aria-pressed="false">Facebook</button><button aria-pressed="false">Google</button></div>
+    <div class="chips" id="tone" aria-label="Tono"><button aria-pressed="true">Cercano</button><button aria-pressed="false">Elegante</button><button aria-pressed="false">Divertido</button><button aria-pressed="false">Promoción</button></div>
+    <div class="row"><button class="btn ai" id="improve">Mejorar con IA</button><button class="sm" id="save-mine">Guardar tal cual</button></div>
+    <div id="opts" aria-live="polite"></div>
+   </div>
+   <div class="panel"><h3>Versiones guardadas</h3><div id="vers"></div></div>
+  </div>
+ </div>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="login" id="login" hidden><form class="lbox" id="lform" autocomplete="off">
+ <svg viewBox="0 0 600 600" width="150" height="150" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
+ <h1 id="l-h">Lazareno Gourmet</h1>
+ <p id="l-p">Estudio de contenidos. Entrad con vuestra clave.</p>
+ <input id="l-nombre" placeholder="Vuestro nombre" maxlength="40" autocomplete="name">
+ <input id="l-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Clave" type="password" autocomplete="current-password" aria-label="Clave">
+ <button class="btn" type="submit">Entrar</button>
+ <p class="note" id="l-err" role="alert"></p>
+ <button type="button" class="sm" id="l-cancel" hidden>Cancelar</button>
+</form></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const S={media:[],vers:[],site:{},names:{},cur:null,canEdit:false,me:null};
+const blob=id=>'/m/'+encodeURIComponent(id);
+const BRAND='Eres el community manager de Lazareno Gourmet, panadería, pastelería y cafetería artesana familiar de Aranjuez (Madrid), abierta desde 1927 y hoy en su cuarta generación. Escribes en español de España, con un tono cálido, orgulloso de la tradición y cercano al vecino de Aranjuez y al turista que visita el Palacio Real. Primera línea con gancho, frases cortas, emojis con moderación y una llamada a la acción clara (venir, encargar por mensaje, guardar el post). Nunca inventes precios, fechas, ofertas ni datos que no te den.';
+
+/* marquee */
+const rib=['Pan artesano','Pastelería','Desde 1927','Cafetería','Aranjuez','Hecho a mano'];
+$('#rib').innerHTML=rib.concat(rib,rib).map(t=>`<span>${t}</span>`).join('');
+
+/* routing: three pages */
+const route=()=>{const h=location.hash.slice(1);if(h==='estudio'&&!document.body.classList.contains('admin')&&window.pideEstudio){window.pideEstudio();history.replaceState(null,'','#inicio')}const v=['inicio','videos','fotos'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ document.querySelectorAll('nav a.l').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+
+/* rendering */
+const fmtDate=t=>t?new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'}):'';
+const isNew=t=>t&&Date.now()-t<7*864e5;
+const thumbHTML=m=>{const src=m.posterId?blob(m.posterId):(m.kind==='foto'?blob(m.assetId):'');
+ return (src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<video src="${esc(blob(m.assetId))}#t=1" muted preload="metadata" playsinline></video>`)+(m.kind==='video'?'<span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span>':'')+(isNew(m.createdAt)?'<span class="new">Nuevo</span>':'')};
+const card=m=>`<article class="item"><button class="thumb" data-open="${esc(m.id)}" aria-label="Abrir ${esc(m.title)}">${thumbHTML(m)}</button><div class="meta"><b>${esc(m.title||'Sin título')}</b><small>${esc(m.kind==='video'?'Vídeo':'Foto')} · ${esc(fmtDate(m.createdAt))}</small><div class="row" style="margin-top:auto"><button class="sm" data-open="${esc(m.id)}">Texto y versiones</button><button class="sm" data-dl="${esc(m.id)}">Descargar</button></div></div></article>`;
+const emptyMsg=k=>`<div class="empty"><h3>Muy pronto, aquí</h3><p style="margin:auto">${k==='foto'?'Las fotos':'Los vídeos'} aparecerán en cuanto Franz Mir Studio los termine.</p></div>`;
+const pub=()=>S.media.filter(m=>m.uso!=='animacion');
+const renderGal=()=>{
+ for(const k of ['video','foto']){const l=pub().filter(m=>m.kind===k);$('#g-'+k).innerHTML=l.length?l.map(card).join(''):emptyMsg(k)}
+ const fotos=pub().filter(m=>m.kind==='foto');$('#g-home').innerHTML=fotos.length?fotos.slice(0,4).map(card).join(''):emptyMsg('foto');
+ const an=S.media.filter(m=>m.uso==='animacion');$('#g-anim').innerHTML=an.length?an.map(m=>card(m).replace('</button>',inHero(m)?'<span class="inhero">En portada</span></button>':'</button>')).join(''):'<div class="empty">Aún no hay fondos subidos.</div>';
+ renderCine();renderHero();
+ document.querySelectorAll('.thumb video').forEach(v=>{const p=v.closest('.item');p.onmouseenter=()=>v.play().catch(()=>{});p.onmouseleave=()=>v.pause()})};
+const heroList=()=>{const s=S.site;if(Array.isArray(s.hero)&&s.hero.length)return s.hero;if(s.heroId)return [{id:s.heroId,kind:s.heroKind}];const a=S.media.find(m=>m.uso==='animacion');return a?[{id:a.assetId,kind:a.kind}]:[]};
+let heroT=null,heroKey='';
+const renderHero=()=>{const h=$('#hero'),list=heroList(),key=list.map(x=>x.id).join();if(key===heroKey)return;heroKey=key;
+ h.querySelectorAll('.bg').forEach(e=>e.remove());clearInterval(heroT);h.classList.toggle('has-bg',list.length>0);if(!list.length)return;
+ const els=list.map(x=>{const el=x.kind==='video'?Object.assign(document.createElement('video'),{muted:true,loop:true,autoplay:true,playsInline:true}):document.createElement('img');el.className='bg';el.alt='';el.src=blob(x.id);el.setAttribute('aria-hidden','true');h.prepend(el);return el});
+ let i=0;const show=()=>{els.forEach((e,k)=>{const on=k===i;e.classList.toggle('on',on);if(on){e.style.animation='none';void e.offsetWidth;e.style.animation=''}if(e.play)on?e.play().catch(()=>{}):e.pause()})};show();
+ if(els.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)heroT=setInterval(()=>{i=(i+1)%els.length;show()},7000)};
+
+/* cinematic ring of videos */
+let cIdx=0,cList=[];
+const cAct=()=>cList.length?((cIdx%cList.length)+cList.length)%cList.length:0;
+const renderCine=()=>{const vids=pub().filter(m=>m.kind==='video').slice(0,8);const ids=vids.map(v=>v.id).join();
+ $('#cine').hidden=!vids.length;if(!vids.length){cList=[];return}
+ if(ids===cList.map(v=>v.id).join()){cList=vids;spin();return}
+ cList=vids;cIdx=0;const n=vids.length,ring=$('#ring');
+ ring.innerHTML=vids.map((m,i)=>`<button class="face" data-face="${i}" aria-label="${esc(m.title)}" style="transform:rotateY(${i*360/Math.max(n,8)}deg) translateZ(var(--r))"><video src="${esc(blob(m.assetId))}" ${m.posterId?`poster="${esc(blob(m.posterId))}"`:''} muted loop playsinline preload="metadata"></video>${isNew(m.createdAt)?'<span class="new">Nuevo</span>':''}<span class="lbl">${esc(m.title||'')}</span></button>`).join('');
+ $('#dots').innerHTML=vids.map(()=>'<i></i>').join('');size3d();spin()};
+const size3d=()=>{const st=$('#stage'),n=Math.max(cList.length,1);const w=Math.min(300,st.clientWidth*.52,st.clientHeight*.5);
+ const r=n<2?0:(w/2)/Math.tan(Math.PI/Math.max(n,8))+w*.12;st.style.setProperty('--w',w+'px');st.style.setProperty('--r',r+'px');$('#ring').dataset.r=r;spin(true)};
+const spin=(quiet)=>{const n=cList.length;if(!n)return;const r=+$('#ring').dataset.r||0,a=cAct();
+ const stp=360/Math.max(n,8);$('#ring').style.transform=`translateZ(${-r}px) rotateY(${-(n>=8?cIdx:a)*stp}deg)`;
+ document.querySelectorAll('.face').forEach((f,i)=>{const on=i===a,v=f.querySelector('video');f.classList.toggle('act',on);f.tabIndex=on?0:-1;if(on)v.play().catch(()=>{});else v.pause()});
+ document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i===a));
+ if(quiet===true&&$('#cinfo').dataset.id===cList[a].id)return;
+ const m=cList[a];$('#c-h').textContent=a===0?'El estreno de la semana':'Vídeos anteriores';
+ $('#cinfo').dataset.id=m.id;
+ $('#cinfo').innerHTML=`<div class="swap"><h3 style="font-size:28px">${esc(m.title||'Sin título')}</h3><p class="note" style="color:#a9a198">${esc(fmtDate(m.createdAt))}${m.hora?' · Mejor momento: '+esc(m.hora):''}</p><div class="panel"><div class="txt">${esc(m.caption||'Texto en preparación.')}</div><div class="hash">${esc(m.hashtags||'')}</div><div class="row" style="margin-top:12px"><button class="btn" data-dl="${esc(m.id)}">Descargar vídeo</button><button class="sm" data-cc="all">Copiar texto y hashtags</button><button class="sm" data-open="${esc(m.id)}">Crear nuestra versión</button></div></div></div>
+ <div class="swap"><div class="phone"><div class="scr">${m.posterId?`<img src="${esc(blob(m.posterId))}" alt="">`:`<video src="${esc(blob(m.assetId))}#t=1" muted playsinline preload="metadata"></video>`}<div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>Lazareno Gourmet</div><div class="cap">${esc(m.caption||'')}</div></div></div></div><p class="note" style="text-align:center;color:#a9a198">Así quedará en Instagram</p></div>`};
+const go=d=>{if(cList.length<2)return;cIdx+=d;spin()};
+$('#c-prev').onclick=()=>go(-1);$('#c-next').onclick=()=>go(1);
+$('#stage').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
+$('#ring').addEventListener('click',e=>{const f=e.target.closest('.face');if(!f)return;const i=+f.dataset.face,a=cAct();if(i===a){openDet(cList[i].id);return}
+ let d=i-a,n=cList.length;if(d>n/2)d-=n;if(d<-n/2)d+=n;go(d)});
+let px=null;$('#stage').addEventListener('pointerdown',e=>{px=e.clientX});
+$('#stage').addEventListener('pointerup',e=>{if(px!==null&&Math.abs(e.clientX-px)>40)go(e.clientX<px?1:-1);px=null});
+$('#cinfo').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const m=cList[cAct()];if(m)copy([m.caption,m.hashtags].filter(Boolean).join('\n\n'))});
+const ro3=new ResizeObserver(()=>size3d());ro3.observe($('#stage'));
+renderGal();
+
+/* names of who saved each version */
+const loadNames=async ids=>{if(!S.user)return;const miss=ids.filter(i=>i&&!(i in S.names));if(!miss.length)return;
+ try{const ps=await S.user.profiles(miss);for(const i of miss)S.names[i]=ps?.[i]?.name||'Alguien del equipo';renderVers()}catch{}};
+
+/* detail */
+const pick=id=>S.media.find(m=>m.id===id);
+const prevText=t=>{const c=$('#d-media .cap');if(c)c.textContent=t};
+const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;
+ $('#d-title').textContent=m.title||'Sin título';
+ $('#d-info').textContent=`${m.kind==='video'?'Vídeo':'Foto'} · ${fmtDate(m.createdAt)}${m.size?' · '+(m.size/1048576).toFixed(1)+' MB':''}`;
+ $('#d-cap').textContent=m.caption||'Aún no hay texto sugerido para esta pieza.';
+ $('#d-hash').textContent=m.hashtags||'';
+ $('#d-time').textContent=m.hora?'Mejor momento: '+m.hora:'';
+ $('#d-media').innerHTML=(m.kind==='video'?`<video src="${esc(blob(m.assetId))}" ${m.posterId?`poster="${esc(blob(m.posterId))}"`:''} controls playsinline loop></video>`:`<img src="${esc(blob(m.assetId))}" alt="${esc(m.title)}">`)+
+  `<div class="side" aria-hidden="true"><span>♥<br>Me gusta</span><span>💬<br>Coment.</span><span>➤<br>Enviar</span></div><div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>Lazareno Gourmet</div><div class="cap"></div></div>`;
+ prevText(m.caption||'');setHeroBtn();$('#my').value='';$('#opts').innerHTML='';renderVers();
+ $('#ov-det').classList.add('on');document.body.style.overflow='hidden';$('#ov-det .x').focus()};
+const closeAll=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));document.body.style.overflow='';$('#d-media').innerHTML='';stopMic()};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-dl],[data-close],[data-up]');if(!t)return;
+ if(t.dataset.open)openDet(t.dataset.open);
+ if(t.dataset.dl)download(pick(t.dataset.dl));
+ if('close' in t.dataset)closeAll();
+ });
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeAll()}));
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copiado: ya podéis pegarlo'),()=>toast('No se pudo copiar'));
+document.querySelector('#ov-det').addEventListener('click',e=>{const b=e.target.closest('[data-copy],[data-prev]');if(!b||!S.cur)return;const m=S.cur;
+ if(b.dataset.copy)copy(b.dataset.copy==='cap'?m.caption||'':b.dataset.copy==='hash'?m.hashtags||'':[m.caption,m.hashtags].filter(Boolean).join('\n\n'));
+ if(b.dataset.prev==='sug')prevText(m.caption||'')});
+
+/* download in high quality */
+const ext=m=>{const ct=m.contentType||'';return ct.includes('png')?'png':ct.includes('webp')?'webp':ct.includes('webm')?'webm':ct.includes('jpeg')||ct.includes('jpg')?'jpg':m.kind==='video'?'mp4':'jpg'};
+const download=async m=>{if(!m)return;const name=`lazareno-${(m.title||m.kind).normalize('NFD').replace(/[^\w]+/g,'-').toLowerCase()}.${ext(m)}`;
+ if(!S.dl){toast('La descarga no está disponible en esta vista');return}
+ toast('Preparando el archivo original…');
+ try{const r=await fetch(blob(m.assetId));if(!r.ok)throw 0;const b=await r.blob();await S.dl.save({filename:name,data:b});toast('Descargado')}
+ catch(e){toast(e?.code==='declined'?'Descarga cancelada':'No se pudo descargar. Probad de nuevo')}};
+$('#d-dl').onclick=()=>download(S.cur);
+
+/* chips */
+for(const g of ['#plat','#tone'])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(g).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const chip=g=>$(g+' [aria-pressed=true]').textContent;
+
+/* dictation */
+let listening=false;
+const mic=$('#mic');
+const stopMic=()=>{if(listening&&S.dict)S.dict.stop().catch(()=>{});listening=false;mic.classList.remove('on')};
+mic.onclick=()=>{if(!S.dict)return;if(listening){stopMic();return}
+ S.dict.start().then(()=>{listening=true;mic.classList.add('on')}).catch(e=>{toast(e?.code==='not_granted'?'Micrófono no permitido: podéis escribirlo':'No se pudo activar el micrófono');if(e?.code==='not_granted')document.body.classList.add('no-mic')});
+ listening=true;mic.classList.add('on')};
+
+/* IA */
+const parseJSON=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('formato');return JSON.parse(t.slice(a,b+1))};
+const thinking='<p class="note"><span class="think"><i></i><i></i><i></i></span> La IA está escribiendo…</p>';
+$('#improve').onclick=async()=>{const m=S.cur,draft=$('#my').value.trim();if(!S.sample||!m)return;
+ const plat=chip('#plat'),tone=chip('#tone'),btn=$('#improve');btn.disabled=true;$('#opts').innerHTML=thinking;
+ const prompt=`${BRAND}
+
+Pieza: ${m.kind==='video'?'reel de vídeo':'foto'} titulada «${m.title||''}». Notas del equipo: ${m.notes||'ninguna'}.
+Texto sugerido actual: ${m.caption||'ninguno'}
+Borrador de los propietarios (puede venir dictado, con muletillas): ${draft||'(sin borrador: propón tú a partir de la pieza)'}
+Red social: ${plat}. Tono pedido: ${tone}.
+${plat==='TikTok'?'En TikTok: más corto, directo y con gancho en las primeras palabras.':plat==='Google'?'Para una publicación de Google Business: sin hashtags, 2-3 frases, menciona Aranjuez de forma natural.':plat==='Facebook'?'Facebook: algo más largo y narrativo, pocos hashtags.':'Instagram: 2-4 frases y 8-12 hashtags locales y de producto.'}
+Mantén la idea y los datos del borrador; mejora la redacción, no añadas datos nuevos.
+Responde SOLO con JSON: {"opciones":[{"angulo":"en 3 palabras","texto":"...","hashtags":"#... #..."}],"consejo":"una frase sobre cuándo o cómo publicarlo"} con exactamente 3 opciones distintas.`;
+ try{const r=await S.sample(prompt,{modelTier:'default',cache:false});const j=parseJSON(r.text);S.opts=(j.opciones||[]).slice(0,3);
+  $('#opts').innerHTML=S.opts.map((o,i)=>`<div class="opt"><b>${esc(o.angulo||'Opción '+(i+1))}</b><div class="txt">${esc(o.texto)}</div><div class="hash">${esc(o.hashtags||'')}</div><div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-op="${i}">Ver en el móvil</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`).join('')+(j.consejo?`<p class="note">Consejo: ${esc(j.consejo)}</p>`:'');
+ }catch(e){$('#opts').innerHTML=`<p class="note">${e?.code==='rate_limited'?'La IA está ocupada, probad en un minuto.':'No salió bien esta vez. Pulsad de nuevo.'}</p>`;if(e?.code==='not_granted')document.body.classList.add('no-ai')}
+ btn.disabled=false};
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.opts)return;const i=+(b.dataset.oc??b.dataset.op??b.dataset.os),o=S.opts[i];if(!o)return;const full=[o.texto,o.hashtags].filter(Boolean).join('\n\n');
+ if('oc' in b.dataset)copy(full);if('op' in b.dataset)prevText(o.texto);if('os' in b.dataset)saveVer(o.texto,o.hashtags)});
+
+/* saved versions */
+const saveVer=async(text,hashtags='')=>{if(!S.db||!S.cur||!text.trim()){toast('Escribid algo primero');return}
+ try{await S.db.collection('versiones').add({mediaId:S.cur.id,text:text.trim(),hashtags,platform:chip('#plat'),author:S.me||'',createdAt:Date.now()});toast('Versión guardada para todo el equipo')}
+ catch(e){toast(e?.code==='invalid_argument'?'Vuestro acceso no permite guardar: copiad el texto':'No se pudo guardar')}};
+$('#save-mine').onclick=()=>saveVer($('#my').value);
+const renderVers=()=>{if(!S.cur)return;const l=S.vers.filter(v=>v.mediaId===S.cur.id);
+ $('#vers').innerHTML=l.length?l.map(v=>`<div class="ver"><small class="note">${esc(v.platform||'')} · ${esc(S.names[v.author]||'Equipo')} · ${esc(fmtDate(v.createdAt))}</small><div class="txt">${esc(v.text)}</div>${v.hashtags?`<div class="hash">${esc(v.hashtags)}</div>`:''}<div class="row" style="margin-top:8px"><button class="sm" data-vc="${esc(v.id)}">Copiar</button><button class="sm" data-vp="${esc(v.id)}">Ver en el móvil</button>${(S.canEdit||(S.me&&v.author===S.me))?`<button class="sm" data-vd="${esc(v.id)}">Borrar</button>`:''}</div></div>`).join(''):'<p class="note">Todavía nadie ha guardado una versión de esta pieza.</p>';
+ loadNames([...new Set(l.map(v=>v.author))])};
+$('#vers').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.vc||b.dataset.vp||b.dataset.vd,v=S.vers.find(x=>x.id===id);if(!v)return;
+ if(b.dataset.vc)copy([v.text,v.hashtags].filter(Boolean).join('\n\n'));if(b.dataset.vp)prevText(v.text);
+ if(b.dataset.vd){if(b.dataset.sure){await S.db.collection('versiones').doc(id).delete().catch(()=>toast('No se pudo borrar'))}else{b.dataset.sure=1;b.textContent='¿Seguro? Pulsa otra vez'}}});
+
+/* admin: hero + delete */
+const inHero=m=>heroList().some(x=>x.id===m.assetId);
+const setHeroBtn=()=>{const m=S.cur;if(m)$('#d-hero').textContent=inHero(m)?'Quitar de la portada':'Añadir a la portada'};
+$('#d-hero').onclick=async()=>{const m=S.cur;if(!m)return;let l=heroList().filter(x=>x.id!==m.assetId);if(!inHero(m))l=[...l,{id:m.assetId,kind:m.kind}];
+ try{await S.db.doc('config/site').set({hero:l,updatedAt:Date.now()});toast(inHero(m)?'Quitada de la portada':'Añadida a la portada');setTimeout(setHeroBtn,300)}catch{toast('No se pudo cambiar la portada')}};
+$('#d-del').onclick=async e=>{const b=e.currentTarget,m=S.cur;if(!m)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Eliminar para todos? Pulsa otra vez';return}
+ try{await S.db.collection('media').doc(m.id).delete();for(const id of [m.assetId,m.posterId])if(id)await S.assets?.delete(id).catch(()=>{});closeAll();toast('Eliminado')}catch{toast('No se pudo eliminar')}
+ delete b.dataset.sure;b.textContent='Eliminar'};
+
+/* studio uploads */
+const frame=f=>new Promise(res=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;
+ const done=b=>{URL.revokeObjectURL(u);res(b)};v.onloadedmetadata=()=>{v.currentTime=Math.min(1.2,(v.duration||2)/3)};
+ v.onseeked=()=>{const c=document.createElement('canvas'),k=Math.min(1,1080/Math.max(v.videoWidth,1));c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(done,'image/jpeg',.86)};
+ v.onerror=()=>done(null);setTimeout(()=>done(null),15000)});
+const small=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(res,'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
+const nice=n=>n.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^IMG\s*/i,'Foto ').trim();
+let busy=false;const Q=[];
+const qRow=f=>{const d=document.createElement('div');d.innerHTML=`<b>${esc(f.name)}</b><span>En cola</span>`;$('#queue').prepend(d);return t=>d.lastChild.textContent=t};
+const upOne=async(f,uso,ai,say)=>{if(f.size>25*1048576-2048){say(`Pesa ${(f.size/1048576).toFixed(1)} MB: máximo 25 MB`);return}
+ const kind=f.type.startsWith('video')?'video':'foto';say('Subiendo original…');const a=await S.assets.upload(f);
+ let posterId='',img=null;if(kind==='video'){say('Creando portada…');img=await frame(f);if(img){const p=await S.assets.upload(img).catch(()=>null);posterId=p?.id||''}}else img=await small(f);
+ const doc={kind,uso,title:nice(f.name)||'Sin título',notes:'',assetId:a.id,posterId,contentType:a.contentType||f.type,size:a.sizeBytes||f.size,createdAt:Date.now(),caption:'',hashtags:'',hora:''};
+ if(uso!=='animacion'&&ai&&S.sample){say('La IA escribe el texto…');
+  try{const lim=await S.sample.limits?.().catch(()=>null);
+   const r=await S.sample(`${BRAND}\n\nVamos a publicar ${kind==='video'?'un reel (te paso un fotograma)':'esta foto'}. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto y bonito de la pieza, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases","hashtags":"8-12 hashtags separados por espacios, mezcla de locales (#Aranjuez) y de producto","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{modelTier:'default',cache:false,...(lim?.images&&img?{images:[img]}:{})});
+   const j=parseJSON(r.text);Object.assign(doc,{title:String(j.title||doc.title).slice(0,80),caption:String(j.caption||''),hashtags:String(j.hashtags||''),hora:String(j.hora||'')})}catch{say('Sin texto de la IA, se guarda igual…')}}
+ await S.db.collection('media').add(doc);
+ if(uso==='animacion'){const hero=[...(Array.isArray(S.site.hero)?S.site.hero:[]),{id:a.id,kind}];S.site={...S.site,hero};await S.db.doc('config/site').set({hero,updatedAt:Date.now()}).catch(()=>{})}
+ say(uso==='animacion'?'Listo · en la portada':'Listo · publicado')};
+const runQ=async()=>{if(busy)return;busy=true;while(Q.length){const [f,uso,ai,say]=Q.shift();try{await upOne(f,uso,ai,say)}catch(e){say(e?.code==='quota_exceeded'?'Espacio lleno':'Error al subir: prueba otra vez')}}busy=false;toast('Subidas terminadas')};
+const addFiles=fs=>{if(!S.assets||!S.db){toast('Solo el propietario puede subir piezas');return}const uso=$('#s-uso').value,ai=$('#s-ai').checked;
+ for(const f of fs){if(!/^(image|video)\//.test(f.type))continue;Q.push([f,uso,ai,qRow(f)])}runQ()};
+$('#s-file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventDefault();addFiles([...e.dataTransfer.files])};
+
+/* conexión con el servidor de Lazareno (Cloudflare) */
+(()=>{const st=$('#status');
+ const api=async(metodo,ruta,cuerpo,tipo)=>{const r=await fetch(ruta,{method:metodo,credentials:'same-origin',headers:cuerpo===undefined?{}:{'content-type':tipo||'application/json'},body:cuerpo===undefined?undefined:(tipo?cuerpo:JSON.stringify(cuerpo))});
+  const j=await r.json().catch(()=>({}));if(r.status===401&&ruta!=='/api/entrar'){muestraLogin();}if(!r.ok){const e=new Error(j.error||'error');e.code=r.status===429?'rate_limited':r.status===403?'invalid_argument':r.status===413?'too_large':'error';throw e}return j};
+ /* almacén con «instantáneas» como antes */
+ const oyentes={media:[],versiones:[],site:[]};let datos={media:[],versiones:[],site:{}},cargado=false;
+ const snap=l=>({metadata:{fromCache:false},size:l.length,docs:l.map(d=>({id:d.id,data:()=>d}))});
+ const emite=()=>{oyentes.media.forEach(f=>f(snap(datos.media)));oyentes.versiones.forEach(f=>f(snap(datos.versiones)));oyentes.site.forEach(f=>f({exists:true,data:()=>datos.site}))};
+ let pend=null;const refresca=()=>pend||(pend=api('GET','/api/estado').then(j=>{datos=j;cargado=true;S.me=j.yo.nombre;fijaRol(j.yo);emite();return j}).finally(()=>pend=null));
+ const tras=p=>p.then(r=>{refresca().catch(()=>{});return r});
+ const col=c=>({orderBy:()=>col(c),limit:()=>col(c),onSnapshot:(f)=>{oyentes[c].push(f);if(cargado)f(snap(datos[c]))},
+  add:d=>tras(api('POST','/api/'+c,d)),doc:id=>({delete:()=>tras(api('DELETE','/api/'+c+'/'+encodeURIComponent(id)))})});
+ const db={collection:col,doc:()=>({set:d=>tras(api('PUT','/api/site',d)),onSnapshot:f=>{oyentes.site.push(f);if(cargado)f({exists:true,data:()=>datos.site})}})};
+ const assets={upload:f=>api('POST','/api/archivo',f,f.type||'application/octet-stream'),delete:id=>api('DELETE','/api/archivo/'+encodeURIComponent(id))};
+ const b64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(b)});
+ const sample=async(prompt,o={})=>{const imagen=o.images?.[0]?await b64(o.images[0]):'';return api('POST','/api/ia',{prompt,imagen})};
+ sample.limits=async()=>({images:true});
+ const user={isOwner:async()=>S.canEdit,id:async()=>S.me,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:i}]))};
+ /* descargas: en iPhone abre «Guardar vídeo / Guardar imagen»; en ordenador, descarga normal */
+ const dl={save:async({filename,data})=>{const file=new File([data],filename,{type:data.type});
+  if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError'){const x=new Error('cancel');x.code='declined';throw x}}}
+  const u=URL.createObjectURL(file),a=Object.assign(document.createElement('a'),{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
+ /* dictado con el reconocimiento de voz del navegador */
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let dict=null;
+ if(SR){let rec=null,fin=()=>{},par=()=>{},est=()=>{};
+  dict={onFinal:f=>fin=f,onPartial:f=>par=f,onState:f=>est=f,
+   start:()=>new Promise((ok,ko)=>{rec=new SR();rec.lang='es-ES';rec.continuous=true;rec.interimResults=true;
+    rec.onstart=()=>{est({state:'listening'});ok()};
+    rec.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin({text:r[0].transcript.trim()});else p+=r[0].transcript}par({text:p})};
+    rec.onerror=e=>{est({state:'idle'});const x=new Error(e.error);x.code=/not-allowed|service-not-allowed/.test(e.error)?'not_granted':'error';ko(x)};
+    rec.onend=()=>{est({state:'idle'});par({text:''})};
+    try{rec.start()}catch(e){ko(e)}}),
+   stop:async()=>{try{rec?.stop()}catch{}}}}
+ Object.assign(S,{db,user,assets,sample,dict,dl});
+ if(!dict)document.body.classList.add('no-mic');
+ if(dict){dict.onFinal(({text})=>{const t=$('#my');t.value=(t.value?t.value.trimEnd()+' ':'')+text;t.placeholder='';});
+  dict.onPartial(({text})=>{$('#my').placeholder=text||'Escuchando…'});
+  dict.onState(({state})=>{listening=state==='listening';mic.classList.toggle('on',listening)})}
+ /* roles y entrada */
+ const fijaRol=yo=>{S.canEdit=yo.rol==='admin';const a=document.body.classList.contains('admin');document.body.classList.toggle('admin',S.canEdit);
+  $('#quien').textContent=(yo.nombre||'')+(S.canEdit?' · gestor':'');$('#nav-est').textContent=S.canEdit?'Modo estudio':'🔒 Estudio';if(a!==S.canEdit)route()};
+ let modo='entrar';
+ const muestraLogin=(m='entrar')=>{modo=m;$('#login').hidden=false;$('#l-err').textContent='';$('#l-pin').value='';
+  $('#l-h').textContent=m==='estudio'?'Modo estudio':'Lazareno Gourmet';
+  $('#l-p').textContent=m==='estudio'?'Solo para el gestor. Introduce la clave del estudio.':'Estudio de contenidos. Entrad con vuestra clave.';
+  $('#l-nombre').hidden=m==='estudio';$('#l-nombre').value=localStorage.getItem('lz-nombre')||'';$('#l-cancel').hidden=m!=='estudio';
+  setTimeout(()=>($('#l-nombre').hidden||$('#l-nombre').value?$('#l-pin'):$('#l-nombre')).focus(),50)};
+ window.pideEstudio=()=>muestraLogin('estudio');
+ $('#l-cancel').onclick=()=>{$('#login').hidden=true};
+ $('#lform').onsubmit=async e=>{e.preventDefault();const pin=$('#l-pin').value.trim(),nombre=$('#l-nombre').value.trim()||S.me||'';if(!pin)return;
+  try{const r=await api('POST','/api/entrar',{pin,nombre});localStorage.setItem('lz-nombre',r.nombre);
+   if(modo==='estudio'&&r.rol!=='admin'){$('#l-err').textContent='Esa clave no abre el Modo estudio.';await refresca();return}
+   $('#login').hidden=true;await refresca();if(r.rol==='admin'&&modo==='estudio')location.hash='#estudio';toast('Hola, '+r.nombre)}
+  catch(err){$('#l-err').textContent=err.message||'No se pudo entrar';$('#l-pin').value=''}};
+ $('#salir').onclick=async()=>{await api('POST','/api/salir').catch(()=>{});location.hash='#inicio';location.reload()};
+ /* arranque */
+ refresca().then(()=>{st.textContent='Biblioteca al día · '+datos.media.filter(m=>m.uso!=='animacion').length+' piezas'}).catch(()=>{st.textContent='Entrad con vuestra clave para ver la biblioteca.'});
+ setInterval(()=>{if(!document.hidden&&$('#login').hidden)refresca().catch(()=>{})},20000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresca().catch(()=>{})});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>

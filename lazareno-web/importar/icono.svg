@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 600" width="512" height="512"><defs>
+ <path id="circ" d="M300,300 m-218,0 a218,218 0 1,1 436,0 a218,218 0 1,1 -436,0"/>
+ <radialGradient id="gold" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#c98b3c"/></radialGradient>
+ <radialGradient id="red" cx=".35" cy=".3"><stop offset="0" stop-color="#ff7d8b"/><stop offset="1" stop-color="#b3192e"/></radialGradient>
+ <g id="emb" fill="none" stroke="#fff"><ellipse cx="375" cy="440" rx="285" ry="365" stroke-width="7"/><ellipse cx="375" cy="440" rx="266" ry="346" stroke-width="4"/><path d="M329 176V300M376 176V292M422 176V300" stroke-width="22"/><path d="M300 296H452V520H300Z" stroke-width="22"/><path d="M300 362H254V560H496V362H452" stroke-width="22"/><path d="M318 320L376 356L434 320M318 382L376 418L434 382M318 444L376 494L434 444" stroke-width="20"/><path d="M376 494V600" stroke-width="22"/><g fill="#fff" stroke="none" font-family="Jost,'Century Gothic',sans-serif" font-weight="600" font-size="54" text-anchor="middle"><text x="375" y="672">panadería</text><text x="375" y="724">pastelería</text></g></g>
+ <g id="seal"><circle cx="300" cy="300" r="258" fill="#f4efe8"/><circle cx="300" cy="300" r="246" fill="none" stroke="#0b0a09" stroke-width="2" stroke-dasharray="2 9"/><circle cx="300" cy="300" r="200" fill="#0b0a09"/></g>
+ <g id="logo"><circle cx="300" cy="300" r="300" fill="#0b0a09"/><use href="#emb" transform="translate(300 300) scale(.68) translate(-375 -440)"/></g>
+</defs><rect width="600" height="600" fill="#0b0a09"/>
+<g transform="translate(300 300) scale(1.08) translate(-300 -300)"><use href="#seal" xlink:href="#seal"/><text font-family="Helvetica,Arial,sans-serif" font-weight="600" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ" xlink:href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text>
+<use href="#emb" xlink:href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>

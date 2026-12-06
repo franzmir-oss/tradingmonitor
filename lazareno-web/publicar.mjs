@@ -1,0 +1,74 @@
+// Publica (o actualiza) la web de Lazareno Gourmet en Cloudflare, en la misma cuenta que Market Report.
+// Uso (en el Mac):  node publicar.mjs
+// - Lee el token de Cloudflare de Market Report sin mostrarlo.
+// - Las claves (PIN) y la llave de las sesiones viven solo en secretos.json, junto a este archivo (no se suben a git).
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import os from "node:os";
+
+const AQUI = import.meta.dirname;
+const MR = path.join(os.homedir(), "Documents/Inversión/web");
+const API = "https://api.cloudflare.com/client/v4";
+const NOMBRE = "lazareno";
+
+const token = fs.readFileSync(path.join(MR, "datos/.cloudflare"), "utf8").trim();
+const cuenta = JSON.parse(fs.readFileSync(path.join(MR, "config.json"), "utf8")).enlace_fijo.cuenta_cloudflare;
+
+const fSec = path.join(AQUI, "secretos.json");
+if (!fs.existsSync(fSec)) { console.error("Falta secretos.json con PIN_ADMIN y PIN_VER."); process.exit(1); }
+const sec = JSON.parse(fs.readFileSync(fSec, "utf8"));
+if (!sec.PIN_ADMIN || !sec.PIN_VER) { console.error("secretos.json necesita PIN_ADMIN y PIN_VER."); process.exit(1); }
+if (!sec.CLAVE) { sec.CLAVE = crypto.randomBytes(32).toString("hex"); fs.writeFileSync(fSec, JSON.stringify(sec, null, 1), { mode: 0o600 }); }
+const fEst = path.join(AQUI, "estado.json");
+const est = fs.existsSync(fEst) ? JSON.parse(fs.readFileSync(fEst, "utf8")) : {};
+
+async function cf(metodo, ruta, cuerpo, tipo = "application/json") {
+  const r = await fetch(API + ruta, { method: metodo, headers: { Authorization: `Bearer ${token}`, ...(tipo ? { "Content-Type": tipo } : {}) }, body: cuerpo });
+  const j = await r.json().catch(() => ({}));
+  if (!j.success) { const e = new Error(`${metodo} ${ruta.replace(cuenta, "…")}: ${JSON.stringify(j.errors || r.status)}`); e.errores = j.errors; throw e; }
+  return j.result;
+}
+
+// 1) Espacio KV para los vídeos y fotos
+if (!est.kv) {
+  const lista = await cf("GET", `/accounts/${cuenta}/storage/kv/namespaces?per_page=100`);
+  let ns = lista.find((n) => n.title === "lazareno-media");
+  if (!ns) ns = await cf("POST", `/accounts/${cuenta}/storage/kv/namespaces`, JSON.stringify({ title: "lazareno-media" }));
+  est.kv = ns.id;
+}
+
+// 2) El Worker con la web dentro
+const P = (f) => path.join(AQUI, "publico", f);
+const partes = [
+  ["worker.js", fs.readFileSync(path.join(AQUI, "worker.js")), "application/javascript+module"],
+  ["index.html", fs.readFileSync(P("index.html")), "text/plain"],
+  ["sw.js.txt", fs.readFileSync(P("sw.js")), "text/plain"],
+  ["manifest.webmanifest", fs.readFileSync(P("manifest.webmanifest")), "text/plain"],
+  ...["icono-180.png", "icono-192.png", "icono-512.png", "icono-maskable-512.png"].map((f) => [f, fs.readFileSync(P(f)), "application/octet-stream"]),
+];
+const bindings = [
+  { type: "kv_namespace", name: "MEDIA", namespace_id: est.kv },
+  { type: "durable_object_namespace", name: "DB", class_name: "Almacen" },
+  { type: "ai", name: "AI" },
+  ...["PIN_ADMIN", "PIN_VER", "CLAVE"].map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
+  ...(sec.ANTHROPIC_API_KEY ? [{ type: "secret_text", name: "ANTHROPIC_API_KEY", text: sec.ANTHROPIC_API_KEY }] : []),
+];
+async function sube(conMigracion) {
+  const meta = { main_module: "worker.js", compatibility_date: "2026-11-01", bindings, ...(conMigracion ? { migrations: { new_tag: "v1", new_sqlite_classes: ["Almacen"] } } : {}) };
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
+  for (const [n, b, t] of partes) form.append(n, new Blob([b], { type: t }), n);
+  return cf("PUT", `/accounts/${cuenta}/workers/scripts/${NOMBRE}`, form, null);
+}
+try { await sube(!est.migrado); }
+catch (e) { if (!est.migrado && /migration|tag/i.test(e.message)) await sube(false); else throw e; }
+est.migrado = true;
+
+// 3) Dirección fija en workers.dev
+const sub = (await cf("GET", `/accounts/${cuenta}/workers/subdomain`)).subdomain;
+await cf("POST", `/accounts/${cuenta}/workers/scripts/${NOMBRE}/subdomain`, JSON.stringify({ enabled: true, previews_enabled: false }));
+est.enlace = `https://${NOMBRE}.${sub}.workers.dev`;
+est.publicado = new Date().toISOString();
+fs.writeFileSync(fEst, JSON.stringify(est, null, 1));
+console.log("Publicado:", est.enlace);
