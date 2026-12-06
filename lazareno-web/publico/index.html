@@ -162,7 +162,14 @@ body.no-ai .ai,body.no-mic .mic{display:none!important}
 .lbox .btn{width:100%;justify-content:center}
 #l-err{color:#e2c07a;min-height:1.4em}
 nav{padding-top:max(10px,env(safe-area-inset-top))}
-footer{background:var(--choc);color:#cfc8bf;text-align:center}
+.crumb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:18px 0}.crumb:empty{display:none}.crumb span{color:var(--soft)}.crumb .on{background:var(--fresa);color:#111;border-color:transparent}
+.fold .thumb img,.fold .thumb video{filter:brightness(.62)}.fname{position:absolute;left:14px;right:14px;bottom:14px;color:#fff;font:600 21px Jost,sans-serif;text-align:left;text-shadow:0 2px 10px #000a}.fempty{position:absolute;inset:0;display:grid;place-items:center;color:#8d857b;font-weight:700}
+.fmw{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:16px}
+.frow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.frow b{flex:1;min-width:120px}.frow small{color:var(--soft)}.frow .sm{min-height:36px;padding:0 10px;font-size:13px}
+.ed label{display:grid;gap:6px;font-weight:700;margin-bottom:12px}
+.sync{border:2px solid var(--fresa)}
+footer{background:var(--choc)
+;color:#cfc8bf;text-align:center}
 @media(max-width:860px){.hero,.det{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.seal{max-width:320px}.phone{position:static}}
 @media(max-width:600px){nav{justify-content:center}nav .brand{width:100%;justify-content:center}nav a.l{padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -237,23 +244,34 @@ footer{background:var(--choc);color:#cfc8bf;text-align:center}
 <!-- VIDEOS -->
 <section class="view band" id="v-videos" hidden><div class="in">
  <div class="head"><div><h2 style="margin:0">Vídeos</h2><p class="lead" style="margin:.3em 0 0">Reels listos para publicar. Tocad uno para ver el texto y crear vuestra versión.</p></div></div>
- <div class="gal" id="g-video"></div>
+ <div class="crumb" id="cr-video" role="navigation" aria-label="Carpetas de vídeos"></div><div class="gal" id="g-video"></div>
 </div></section>
 
 <!-- FOTOS -->
 <section class="view band" id="v-fotos" hidden><div class="in">
  <div class="head"><div><h2 style="margin:0">Fotos</h2><p class="lead" style="margin:.3em 0 0">Fotografías en alta calidad para Instagram, Google y la web.</p></div></div>
- <div class="gal" id="g-foto"></div>
+ <div class="crumb" id="cr-foto" role="navigation" aria-label="Carpetas de fotos"></div><div class="gal" id="g-foto"></div>
 </div></section>
 <!-- ESTUDIO (solo propietario de la página) -->
 <section class="view band" id="v-estudio" hidden><div class="in">
  <h2>Modo estudio</h2>
  <p class="lead">Solo lo ves tú. Arrastra aquí lo que haya en las carpetas de Lazareno (o elígelo desde el iPhone): la IA escribe los textos y lo coloca en su sitio.</p>
- <div class="row" style="margin:18px 0 10px"><label for="s-uso" style="font-weight:700">Qué subes</label><select id="s-uso" style="max-width:360px"><option value="entrega">Vídeos o fotos para publicar (carpetas 1 y 2)</option><option value="animacion">Fondos de portada (carpeta 3)</option></select></div>
+ <div class="panel sync"><h3>Sincronizar con el Mac</h3>
+  <p class="note" style="margin:0 0 12px">Pon fotos o vídeos en las carpetas del Mac (Lazareno Gourmet › Web) y pulsa Actualizar: se publican aquí con su texto. Lo que subas desde esta página se guarda solo en el Mac, en su carpeta.</p>
+  <div class="row"><button class="btn" id="sync">⟳ Actualizar</button></div><p class="note" id="sync-st" style="margin:12px 0 0"></p></div>
+ <h3 style="margin-top:28px">Subir desde aquí</h3>
+ <div class="row" style="margin:10px 0"><label for="s-cf" style="font-weight:700;min-width:140px">Carpeta de fotos</label><select id="s-cf" style="max-width:360px"></select></div>
+ <div class="row" style="margin:10px 0"><label for="s-cv" style="font-weight:700;min-width:140px">Carpeta de vídeos</label><select id="s-cv" style="max-width:360px"></select></div>
+ <div class="row" style="margin:18px 0 10px"><label for="s-uso" style="font-weight:700">Qué subes</label>
+<select id="s-uso" style="max-width:360px"><option value="entrega">Vídeos o fotos para publicar (carpetas 1 y 2)</option><option value="animacion">Fondos de portada (carpeta 3)</option></select></div>
  <label class="ai" style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px"><input type="checkbox" id="s-ai" checked style="width:22px;height:22px">Que la IA mire cada pieza y escriba el texto sugerido</label>
  <label class="drop" id="s-drop">Arrastra aquí uno o varios archivos, o pulsa para elegirlos. Vídeo MP4, fotos JPG, PNG o WebP. Se guarda el original tal cual, en máxima calidad.<input type="file" id="s-file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden></label>
  <div class="queue" id="queue" aria-live="polite"></div>
- <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Fondos de portada</h2><p class="note" style="margin:.3em 0 0">Las marcadas «En portada» se van alternando con un zoom lento. Ábrelas para añadirlas o quitarlas.</p></div></div>
+ <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Carpetas</h2><p class="note" style="margin:.3em 0 0">Organiza fotos y vídeos como quieras: Lifestyle, Colaboradores, Diciembre… Puedes meter carpetas dentro de carpetas. Los propietarios las ven ordenadas en Vídeos y Fotos.</p></div></div>
+ <div class="fmw"><div class="panel"><div class="head"><h3 style="margin:0">Fotos</h3><button class="sm" data-fnew="foto">+ Nueva carpeta</button></div><div id="fm-foto"></div></div>
+  <div class="panel"><div class="head"><h3 style="margin:0">Vídeos</h3><button class="sm" data-fnew="video">+ Nueva carpeta</button></div><div id="fm-video"></div></div></div>
+ <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Fondos de portada</h2>
+<p class="note" style="margin:.3em 0 0">Las marcadas «En portada» se van alternando con un zoom lento. Ábrelas para añadirlas o quitarlas.</p></div></div>
  <div class="gal" id="g-anim"></div>
 </div></section>
 </main>
@@ -293,6 +311,12 @@ footer{background:var(--choc);color:#cfc8bf;text-align:center}
     <div id="opts" aria-live="polite"></div>
    </div>
    <div class="panel"><h3>Versiones guardadas</h3><div id="vers"></div></div>
+   <div class="panel admin-block ed"><h3>Editar pieza (solo estudio)</h3>
+    <label>Título<input type="text" id="e-title"></label><label>Texto sugerido<textarea id="e-cap"></textarea></label>
+    <label>Hashtags<input type="text" id="e-hash"></label><label>Mejor momento para publicar<input type="text" id="e-hora"></label>
+    <label>Carpeta<select id="e-car"></select></label>
+    <div class="row"><button class="btn" id="e-save">Guardar cambios</button></div></div>
+
   </div>
  </div>
 </div></div>
@@ -338,7 +362,7 @@ const card=m=>`<article class="item"><button class="thumb" data-open="${esc(m.id
 const emptyMsg=k=>`<div class="empty"><h3>Muy pronto, aquí</h3><p style="margin:auto">${k==='foto'?'Las fotos':'Los vídeos'} aparecerán en cuanto Franz Mir Studio los termine.</p></div>`;
 const pub=()=>S.media.filter(m=>m.uso!=='animacion');
 const renderGal=()=>{
- for(const k of ['video','foto']){const l=pub().filter(m=>m.kind===k);$('#g-'+k).innerHTML=l.length?l.map(card).join(''):emptyMsg(k)}
+ for(const k of ['video','foto'])S.renderDir?.(k);
  const fotos=pub().filter(m=>m.kind==='foto');$('#g-home').innerHTML=fotos.length?fotos.slice(0,4).map(card).join(''):emptyMsg('foto');
  const an=S.media.filter(m=>m.uso==='animacion');$('#g-anim').innerHTML=an.length?an.map(m=>card(m).replace('</button>',inHero(m)?'<span class="inhero">En portada</span></button>':'</button>')).join(''):'<div class="empty">Aún no hay fondos subidos.</div>';
  renderCine();renderHero();
@@ -397,7 +421,7 @@ const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;
  $('#d-time').textContent=m.hora?'Mejor momento: '+m.hora:'';
  $('#d-media').innerHTML=(m.kind==='video'?`<video src="${esc(blob(m.assetId))}" ${m.posterId?`poster="${esc(blob(m.posterId))}"`:''} controls playsinline loop></video>`:`<img src="${esc(blob(m.assetId))}" alt="${esc(m.title)}">`)+
   `<div class="side" aria-hidden="true"><span>♥<br>Me gusta</span><span>💬<br>Coment.</span><span>➤<br>Enviar</span></div><div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>Lazareno Gourmet</div><div class="cap"></div></div>`;
- prevText(m.caption||'');setHeroBtn();$('#my').value='';$('#opts').innerHTML='';renderVers();
+ prevText(m.caption||'');setHeroBtn();S.fillEdit?.(m);$('#my').value='';$('#opts').innerHTML='';renderVers();
  $('#ov-det').classList.add('on');document.body.style.overflow='hidden';$('#ov-det .x').focus()};
 const closeAll=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));document.body.style.overflow='';$('#d-media').innerHTML='';stopMic()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-dl],[data-close],[data-up]');if(!t)return;
@@ -488,7 +512,7 @@ const qRow=f=>{const d=document.createElement('div');d.innerHTML=`<b>${esc(f.nam
 const upOne=async(f,uso,ai,say)=>{if(f.size>1500*1048576){say(`Pesa ${(f.size/1048576).toFixed(1)} MB: máximo 1,5 GB`);return}
  const kind=f.type.startsWith('video')?'video':'foto';say('Subiendo original…');S.onTrozo=(n,t)=>say(`Subiendo original… ${Math.round(n/t*100)} %`);const a=await S.assets.upload(f);
  let posterId='',img=null;if(kind==='video'){say('Creando portada…');img=await frame(f);if(img){const p=await S.assets.upload(img).catch(()=>null);posterId=p?.id||''}}else img=await small(f);
- const doc={kind,uso,title:nice(f.name)||'Sin título',notes:'',assetId:a.id,posterId,contentType:a.contentType||f.type,size:a.sizeBytes||f.size,createdAt:Date.now(),caption:'',hashtags:'',hora:''};
+ const doc={kind,uso,carpeta:uso==='animacion'?'':$(kind==='video'?'#s-cv':'#s-cf').value,title:nice(f.name)||'Sin título',notes:'',assetId:a.id,posterId,contentType:a.contentType||f.type,size:a.sizeBytes||f.size,createdAt:Date.now(),caption:'',hashtags:'',hora:''};
  if(uso!=='animacion'&&ai&&S.sample){say('La IA escribe el texto…');
   try{const lim=await S.sample.limits?.().catch(()=>null);
    const r=await S.sample(`${BRAND}\n\nVamos a publicar ${kind==='video'?'un reel (te paso un fotograma)':'esta foto'}. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto y bonito de la pieza, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases","hashtags":"8-12 hashtags separados por espacios, mezcla de locales (#Aranjuez) y de producto","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{modelTier:'default',cache:false,...(lim?.images&&img?{images:[img]}:{})});
@@ -510,7 +534,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  const oyentes={media:[],versiones:[],site:[]};let datos={media:[],versiones:[],site:{}},cargado=false;
  const snap=l=>({metadata:{fromCache:false},size:l.length,docs:l.map(d=>({id:d.id,data:()=>d}))});
  const emite=()=>{oyentes.media.forEach(f=>f(snap(datos.media)));oyentes.versiones.forEach(f=>f(snap(datos.versiones)));oyentes.site.forEach(f=>f({exists:true,data:()=>datos.site}))};
- let pend=null;const refresca=()=>pend||(pend=api('GET','/api/estado').then(j=>{datos=j;cargado=true;S.me=j.yo.nombre;fijaRol(j.yo);emite();return j}).finally(()=>pend=null));
+ let pend=null;const refresca=()=>pend||(pend=api('GET','/api/estado').then(j=>{datos=j;cargado=true;S.carpetas=j.carpetas||[];S.sync=j.sync||{};S.ver=j.ver;S.me=j.yo.nombre;fijaRol(j.yo);emite();S.renderFM?.();return j}).finally(()=>pend=null));
  const tras=p=>p.then(r=>{refresca().catch(()=>{});return r});
  const col=c=>({orderBy:()=>col(c),limit:()=>col(c),onSnapshot:(f)=>{oyentes[c].push(f);if(cargado)f(snap(datos[c]))},
   add:d=>tras(api('POST','/api/'+c,d)),doc:id=>({delete:()=>tras(api('DELETE','/api/'+c+'/'+encodeURIComponent(id)))})});
@@ -564,6 +588,50 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  db.collection('media').onSnapshot(s=>{S.media=s.docs.map(d=>({...d.data(),id:d.id}));renderGal();if(S.cur&&!pick(S.cur.id))closeAll()});
  db.collection('versiones').onSnapshot(s=>{S.vers=s.docs.map(d=>({...d.data(),id:d.id}));renderVers()});
  db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};heroKey='';renderHero();renderGal()});
+ /* ── carpetas: galerías ordenadas ── */
+ S.dir={video:'',foto:''};S.carpetas=S.carpetas||[];
+ const dentroDe=(x,b)=>!b||x===b||x.startsWith(b+'/');
+ const nombreDe=r=>r.split('/').pop();
+ const hijas=(k,b)=>{const set=new Set();for(const c of S.carpetas)if(c.kind===k&&c.ruta!==b&&dentroDe(c.ruta,b)){const resto=b?c.ruta.slice(b.length+1):c.ruta;set.add((b?b+'/':'')+resto.split('/')[0])}return [...set].sort((x,y)=>x.localeCompare(y,'es'))};
+ const existe=(k,r)=>!r||S.carpetas.some(c=>c.kind===k&&c.ruta===r);
+ S.renderDir=k=>{if(!existe(k,S.dir[k]))S.dir[k]='';const b=S.dir[k],todas=pub().filter(m=>m.kind===k);
+  const subs=hijas(k,b).map(r=>({r,items:todas.filter(m=>dentroDe(m.carpeta||'',r))})).filter(x=>x.items.length||S.canEdit);
+  const aqui=todas.filter(m=>(m.carpeta||'')===b);
+  const segs=b?b.split('/'):[];
+  $('#cr-'+k).innerHTML=(subs.length||b)?[`<button class="sm${b?'':' on'}" data-dir="${k}|">${k==='video'?'Todos los vídeos':'Todas las fotos'}</button>`,...segs.map((s,i)=>`<span>›</span><button class="sm${i===segs.length-1?' on':''}" data-dir="${esc(k+'|'+segs.slice(0,i+1).join('/'))}">${esc(s)}</button>`)].join(''):'';
+  const fold=x=>`<article class="item fold"><button class="thumb" data-dir="${esc(k+'|'+x.r)}" aria-label="Abrir carpeta ${esc(nombreDe(x.r))}">${x.items[0]?thumbHTML(x.items[0]).replace(/<span class="(play|new)"[\s\S]*?<\/span>/g,''):'<span class="fempty">Vacía</span>'}<span class="fname">📁 ${esc(nombreDe(x.r))}</span></button><div class="meta"><b>${esc(nombreDe(x.r))}</b><small>${x.items.length} ${x.items.length===1?'pieza':'piezas'}</small></div></article>`;
+  $('#g-'+k).innerHTML=(subs.map(fold).join('')+aqui.map(card).join(''))||emptyMsg(k)};
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-dir]');if(!t)return;const i=t.dataset.dir.indexOf('|'),k=t.dataset.dir.slice(0,i);S.dir[k]=t.dataset.dir.slice(i+1);S.renderDir(k);$('#cr-'+k).scrollIntoView({block:'nearest'})});
+ /* ── estudio: gestor de carpetas ── */
+ const opcionesCarpeta=(k,sel)=>[`<option value="">${k==='video'?'Vídeos':'Fotos'} (sin carpeta)</option>`,...S.carpetas.filter(c=>c.kind===k).map(c=>`<option value="${esc(c.ruta)}"${c.ruta===sel?' selected':''}>${'— '.repeat(c.ruta.split('/').length-1)}${esc(nombreDe(c.ruta))}</option>`)].join('');
+ const carpetaAccion=async(o)=>{try{const r=await api('POST','/api/carpetas',o);if(r.error)throw new Error(r.error);await refresca();toast('Carpetas al día')}catch(e){toast(e.message||'No se pudo')}};
+ S.renderFM=()=>{if(!S.canEdit)return;
+  for(const k of ['foto','video']){const l=S.carpetas.filter(c=>c.kind===k),todas=pub().filter(m=>m.kind===k);
+   $('#fm-'+k).innerHTML=(l.length?l.map(c=>{const n=todas.filter(m=>dentroDe(m.carpeta||'',c.ruta)).length,d=c.ruta.split('/').length-1;
+    return `<div class="frow" style="padding-left:${12+d*22}px"><b>📁 ${esc(nombreDe(c.ruta))}</b><small>${n}</small><span class="row"><button class="sm" data-fa="sub" data-k="${k}" data-r="${esc(c.ruta)}">+ Subcarpeta</button><button class="sm" data-fa="ren" data-k="${k}" data-r="${esc(c.ruta)}">Renombrar</button><button class="sm" data-fa="del" data-k="${k}" data-r="${esc(c.ruta)}">Borrar</button></span></div>`}).join(''):'<p class="note">Aún no hay carpetas.</p>')}
+  const cf=$('#s-cf').value,cv=$('#s-cv').value;$('#s-cf').innerHTML=opcionesCarpeta('foto',cf);$('#s-cv').innerHTML=opcionesCarpeta('video',cv);
+  if(S.cur)$('#e-car').innerHTML=opcionesCarpeta(S.cur.kind,S.cur.carpeta||'');
+  S.renderSync()};
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-fa],[data-fnew]');if(!b)return;
+  if(b.dataset.fnew){const k=b.dataset.fnew,n=prompt(`Nombre de la nueva carpeta de ${k==='video'?'vídeos':'fotos'} (ej.: Lifestyle, Colaboradores, Diciembre 2026)`);if(n?.trim())carpetaAccion({accion:'crear',kind:k,ruta:n.trim()});return}
+  const {fa,k,r}=b.dataset;
+  if(fa==='sub'){const n=prompt(`Nueva carpeta dentro de «${nombreDe(r)}»`);if(n?.trim())carpetaAccion({accion:'crear',kind:k,ruta:r+'/'+n.trim()})}
+  if(fa==='ren'){const n=prompt('Nuevo nombre',nombreDe(r));if(n?.trim()&&n.trim()!==nombreDe(r)){const padre=r.includes('/')?r.slice(0,r.lastIndexOf('/'))+'/':'';carpetaAccion({accion:'renombrar',kind:k,ruta:r,nueva:padre+n.trim()})}}
+  if(fa==='del'){if(confirm(`¿Borrar la carpeta «${nombreDe(r)}»? Las fotos y vídeos que tenga no se borran: pasan a la carpeta de arriba.`))carpetaAccion({accion:'borrar',kind:k,ruta:r})}});
+ /* ── estudio: editar una pieza ── */
+ S.fillEdit=m=>{if(!S.canEdit)return;$('#e-title').value=m.title||'';$('#e-cap').value=m.caption||'';$('#e-hash').value=m.hashtags||'';$('#e-hora').value=m.hora||'';$('#e-car').innerHTML=opcionesCarpeta(m.kind,m.carpeta||'');$('#e-car').disabled=m.uso==='animacion'};
+ $('#e-save').onclick=async()=>{const m=S.cur;if(!m)return;const c={title:$('#e-title').value.trim(),caption:$('#e-cap').value.trim(),hashtags:$('#e-hash').value.trim(),hora:$('#e-hora').value.trim()};if(m.uso!=='animacion')c.carpeta=$('#e-car').value;
+  try{await api('PATCH','/api/media/'+encodeURIComponent(m.id),c);await refresca();const n=pick(m.id);if(n)openDet(n.id);toast('Cambios guardados para todos')}catch(e){toast('No se pudo guardar')}};
+ /* ── estudio: sincronizar con el Mac ── */
+ const hace=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?'hace unos segundos':s<3600?`hace ${Math.round(s/60)} min`:new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+ S.renderSync=()=>{const s=S.sync||{},inf=s.informe||{},vivo=s.visto&&Date.now()-s.visto<90e3,st=$('#sync-st');if(!st)return;
+  let t=vivo?'🟢 Mac conectado':'⚪️ El Mac no responde ahora mismo (apagado o dormido). Cuando se encienda, se pone al día solo.';
+  if(s.pedido&&(!inf.at||inf.at<s.pedido))t+=vivo?' · Recibida la señal, actualizando…':' · La actualización queda pendiente.';
+  else if(inf.estado==='trabajando')t+=' · Actualizando…';
+  if(inf.at)t+=`<br>Última actualización: ${hace(inf.at)}${inf.mensaje?' · '+esc(inf.mensaje):''}`;
+  st.innerHTML=t};
+ $('#sync').onclick=async()=>{const b=$('#sync');b.disabled=true;try{S.sync=await api('POST','/api/sync/pedir');S.renderSync();toast('Señal enviada: el Mac sube lo nuevo y guarda lo de la web')}catch{toast('No se pudo enviar la señal')}setTimeout(()=>b.disabled=false,3000)};
+ setInterval(async()=>{if(!S.canEdit||document.hidden||location.hash!=='#estudio')return;try{S.sync=await api('GET','/api/sync');S.renderSync();const v=S.ver;await refresca()}catch{}},6000);
  /* arranque */
  refresca().then(()=>{st.textContent='Biblioteca al día · '+datos.media.filter(m=>m.uso!=='animacion').length+' piezas'}).catch(()=>{st.textContent='No se pudo cargar la biblioteca. Recargad la página.'});
  setInterval(()=>{if(!document.hidden)refresca().catch(()=>{})},20000);

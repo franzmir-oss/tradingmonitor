@@ -150,7 +150,20 @@ export default {
     const admin = s.rol === "admin";
     const yo = { rol: s.rol, nombre: s.nombre };
 
-    if (p === "/api/estado" && metodo === "GET") return json({ ...(await pideDB(env, "leer", {})), yo });
+    if (p === "/api/estado" && metodo === "GET") {
+      const e = await pideDB(env, "leer", {});
+      if (!admin) delete e.sync;
+      return json({ ...e, yo });
+    }
+    // Carpetas (solo gestor)
+    if (p === "/api/carpetas" && metodo === "POST") {
+      if (!admin) return json({ error: "Solo el gestor" }, 403);
+      return json(await pideDB(env, "carpeta", await req.json()));
+    }
+    // Sincronización con el Mac: el botón «Actualizar» deja una señal; el Mac la recoge y responde con un informe.
+    if (p === "/api/sync" && metodo === "GET") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(await pideDB(env, "syncLeer", { latido: url.searchParams.has("latido") })); }
+    if (p === "/api/sync/pedir" && metodo === "POST") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(await pideDB(env, "syncPedir", {})); }
+    if (p === "/api/sync/informe" && metodo === "POST") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(await pideDB(env, "syncInforme", { informe: await req.json() })); }
 
     // Subir un archivo (solo gestor): cuerpo = bytes del archivo.
     if (p === "/api/archivo" && metodo === "POST") {
@@ -220,20 +233,66 @@ export class Almacen {
   constructor(state) { this.st = state.storage; }
   async fetch(req) {
     const d = await req.json(), st = this.st;
-    const lee = async () => ({ media: (await st.get("media")) || [], versiones: (await st.get("versiones")) || [], site: (await st.get("site")) || {} });
+    const lee = async () => ({ media: (await st.get("media")) || [], versiones: (await st.get("versiones")) || [], site: (await st.get("site")) || {},
+      carpetas: (await st.get("carpetas")) || [], ver: (await st.get("ver")) || 0, sync: (await st.get("sync")) || {} });
     const r = (x) => new Response(JSON.stringify(x));
+    const escribe = ["addMedia", "editMedia", "delMedia", "site", "addVer", "delVer", "carpeta"].includes(d.op);
+    if (escribe) await st.put("ver", ((await st.get("ver")) || 0) + 1);   // el Mac mira este número para saber si hay cambios
+    const limpia = (x) => String(x || "").split("/").map((t) => t.replace(/[\\:*?"<>|]/g, "").replace(/^\.+/, "").trim().slice(0, 60)).filter(Boolean).join("/");
     switch (d.op) {
+      case "carpeta": {
+        // { accion: crear|renombrar|borrar, kind: foto|video, ruta, nueva }
+        const kind = d.kind === "video" ? "video" : "foto";
+        let car = (await st.get("carpetas")) || [];
+        const media = (await st.get("media")) || [];
+        const ruta = limpia(d.ruta);
+        const deKind = (c) => c.kind === kind;
+        const dentro = (x, base) => x === base || x.startsWith(base + "/");
+        if (d.accion === "crear") {
+          if (!ruta) return r({ error: "Pon un nombre" });
+          const partes = ruta.split("/");
+          for (let i = 1; i <= partes.length; i++) { const sub = partes.slice(0, i).join("/"); if (!car.some((c) => deKind(c) && c.ruta === sub)) car.push({ kind, ruta: sub, creada: Date.now() }); }
+        } else if (d.accion === "renombrar") {
+          const nueva = limpia(d.nueva);
+          if (!ruta || !nueva) return r({ error: "Falta el nombre" });
+          if (car.some((c) => deKind(c) && c.ruta === nueva)) return r({ error: "Ya existe una carpeta con ese nombre" });
+          car = car.map((c) => deKind(c) && dentro(c.ruta, ruta) ? { ...c, ruta: nueva + c.ruta.slice(ruta.length) } : c);
+          for (const m of media) if (m.kind === kind && m.uso !== "animacion" && dentro(m.carpeta || "", ruta)) m.carpeta = nueva + m.carpeta.slice(ruta.length);
+          await st.put("media", media);
+        } else if (d.accion === "borrar") {
+          // Lo que había dentro pasa a la carpeta de arriba: no se borra ninguna foto ni vídeo.
+          const padre = ruta.includes("/") ? ruta.slice(0, ruta.lastIndexOf("/")) : "";
+          car = car.filter((c) => !(deKind(c) && dentro(c.ruta, ruta)));
+          for (const m of media) if (m.kind === kind && m.uso !== "animacion" && dentro(m.carpeta || "", ruta)) m.carpeta = padre;
+          await st.put("media", media);
+        }
+        car.sort((a, b) => a.ruta.localeCompare(b.ruta, "es"));
+        await st.put("carpetas", car);
+        return r({ ok: true });
+      }
+      case "syncLeer": { const s = (await st.get("sync")) || {}; if (d.latido) { s.visto = Date.now(); await st.put("sync", s); } return r({ ...s, ver: (await st.get("ver")) || 0 }); }
+      case "syncPedir": { const s = (await st.get("sync")) || {}; s.pedido = Date.now(); await st.put("sync", s); return r(s); }
+      case "syncInforme": { const s = (await st.get("sync")) || {}; s.informe = { ...d.informe, at: Date.now() }; s.visto = Date.now(); await st.put("sync", s); return r(s); }
       case "leer": return r(await lee());
       case "addMedia": {
         const media = (await st.get("media")) || [];
         const doc = { ...d.doc, id: d.doc.id || crypto.randomUUID().slice(0, 18), createdAt: d.doc.createdAt || Date.now() };
+        doc.carpeta = limpia(doc.carpeta);
+        if (doc.carpeta && doc.uso !== "animacion") {
+          const car = (await st.get("carpetas")) || [];
+          const partes = doc.carpeta.split("/");
+          for (let i = 1; i <= partes.length; i++) { const sub = partes.slice(0, i).join("/"); if (!car.some((c) => c.kind === doc.kind && c.ruta === sub)) car.push({ kind: doc.kind, ruta: sub, creada: Date.now() }); }
+          car.sort((a, b) => a.ruta.localeCompare(b.ruta, "es")); await st.put("carpetas", car);
+        }
         media.unshift(doc); media.sort((a, b) => b.createdAt - a.createdAt);
         await st.put("media", media); return r({ id: doc.id });
       }
       case "editMedia": {
         const media = (await st.get("media")) || [];
         const m = media.find((x) => x.id === d.id); if (!m) return r({ error: "no existe" });
-        Object.assign(m, d.cambios, { id: m.id }); await st.put("media", media); return r({ ok: true });
+        Object.assign(m, d.cambios, { id: m.id });
+        if ("carpeta" in (d.cambios || {})) m.carpeta = limpia(m.carpeta);
+        await st.put("media", media); return r({ ok: true });
       }
       case "delMedia": {
         const media = ((await st.get("media")) || []).filter((x) => x.id !== d.id);
