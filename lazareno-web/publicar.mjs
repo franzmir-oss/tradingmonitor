@@ -10,7 +10,7 @@ import os from "node:os";
 const AQUI = import.meta.dirname;
 const MR = path.join(os.homedir(), "Documents/Inversión/web");
 const API = "https://api.cloudflare.com/client/v4";
-const NOMBRE = "lazareno";
+const NOMBRE = "redeslazarenogourmetaranjuez";
 
 const token = fs.readFileSync(path.join(MR, "datos/.cloudflare"), "utf8").trim();
 const cuenta = JSON.parse(fs.readFileSync(path.join(MR, "config.json"), "utf8")).enlace_fijo.cuenta_cloudflare;
@@ -61,9 +61,10 @@ async function sube(conMigracion) {
   for (const [n, b, t] of partes) form.append(n, new Blob([b], { type: t }), n);
   return cf("PUT", `/accounts/${cuenta}/workers/scripts/${NOMBRE}`, form, null);
 }
-try { await sube(!est.migrado); }
-catch (e) { if (!est.migrado && /migration|tag/i.test(e.message)) await sube(false); else throw e; }
-est.migrado = true;
+est.migrados ||= {};
+try { await sube(!est.migrados[NOMBRE]); }
+catch (e) { if (!est.migrados[NOMBRE] && /migration|tag/i.test(e.message)) await sube(false); else throw e; }
+est.migrados[NOMBRE] = true;
 
 // 3) Dirección fija en workers.dev
 const sub = (await cf("GET", `/accounts/${cuenta}/workers/subdomain`)).subdomain;
