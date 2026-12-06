@@ -556,6 +556,10 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
    $('#login').hidden=true;await refresca();location.hash='#estudio';toast('Modo estudio abierto')}
   catch(err){$('#l-err').textContent=err.message||'No se pudo entrar';$('#l-pin').value=''}};
  $('#salir').onclick=async()=>{await api('POST','/api/salir').catch(()=>{});location.hash='#inicio';location.reload()};
+ /* la biblioteca alimenta las galerías */
+ db.collection('media').onSnapshot(s=>{S.media=s.docs.map(d=>({...d.data(),id:d.id}));renderGal();if(S.cur&&!pick(S.cur.id))closeAll()});
+ db.collection('versiones').onSnapshot(s=>{S.vers=s.docs.map(d=>({...d.data(),id:d.id}));renderVers()});
+ db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};heroKey='';renderHero();renderGal()});
  /* arranque */
  refresca().then(()=>{st.textContent='Biblioteca al día · '+datos.media.filter(m=>m.uso!=='animacion').length+' piezas'}).catch(()=>{st.textContent='No se pudo cargar la biblioteca. Recargad la página.'});
  setInterval(()=>{if(!document.hidden)refresca().catch(()=>{})},20000);

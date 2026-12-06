@@ -95,6 +95,8 @@ async function sirveArchivo(req, env, id) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname, metodo = req.method;
+    // El enlace bueno es el de Pages (sin el nombre de la cuenta): quien entre por workers.dev va allí.
+    if (url.hostname.endsWith(".workers.dev")) return Response.redirect("https://redeslazarenogourmetaranjuez.pages.dev" + p + url.search, 301);
     if (ESTATICOS[p]) return new Response(ESTATICOS[p][0], { headers: { "content-type": ESTATICOS[p][1], "cache-control": p === "/sw.js" ? "no-cache" : "public, max-age=86400" } });
     if (p === "/" || p === "/index.html") return new Response(INDEX, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex, nofollow", "referrer-policy": "same-origin" } });
     if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
