@@ -38,7 +38,12 @@ nav a.l:hover,nav a.l[aria-current=page]{background:var(--fresa);color:#111}
 .hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;opacity:0;transition:opacity 1.8s ease}
 .hero .bg.on{opacity:.62;animation:kb 10s linear both}
 @keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.15)}}
-.hero.has-bg .fl{display:none}.hero.has-bg .seal{max-width:300px;filter:drop-shadow(0 20px 40px #000c)}
+.hero.has-bg .fl{display:none}
+.hero.has-bg .bg{left:auto;right:0;width:62%;object-position:70% 50%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%);mask-image:linear-gradient(90deg,transparent 0,#000 45%)}
+.hero.has-bg .bg.on{opacity:.92}
+.hero.has-bg::after{background:linear-gradient(90deg,#0b0a09 0,#0b0a09cc 30%,transparent 60%),linear-gradient(0deg,#0b0a0999,transparent 35%)}
+.hero.has-bg .seal{position:absolute;right:max(4vw,16px);top:28px;width:clamp(110px,13vw,170px);filter:drop-shadow(0 14px 30px #000c)}
+@media(max-width:860px){.hero.has-bg{min-height:780px;align-items:end}.hero.has-bg .bg{width:100%;height:52%;bottom:auto;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 55%);mask-image:linear-gradient(0deg,transparent 0,#000 55%);object-position:70% 40%}.hero.has-bg::after{background:linear-gradient(0deg,#0b0a09 0,#0b0a09 48%,transparent 62%)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0a09ee 0,#0b0a0999 55%,#0b0a0933)}
 .hero>*{position:relative;z-index:1}
 .hero h1{font-size:clamp(46px,7.4vw,96px);margin:.1em 0 .2em}
