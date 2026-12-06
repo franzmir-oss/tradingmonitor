@@ -181,6 +181,7 @@ async function macAWeb(E) {
       if (id) {
         const m = web.get(id);
         if (!m) continue;                                    // se borró en la web: lo aparta webAMac
+        if (est.items[id].ruta !== r && fs.existsSync(path.join(WEB, est.items[id].ruta))) continue;   // copia repetida: se ignora
         if (est.items[id].ruta !== r) {                      // movida o renombrada en el Mac
           const dir = path.relative(raiz, path.dirname(abs)).split(path.sep).join("/");
           const carpeta = clave === "portada" || DIR[m.kind] !== DIR[clave] ? m.carpeta : dir;
