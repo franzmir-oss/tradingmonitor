@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Franz Mir Studio</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Franz Mir Studio">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icono-180.png">
+<link rel="icon" href="/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#f4f4f2;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+
+/* ── Escena 3D ── */
+#escena{position:fixed;inset:0;perspective:1100px;perspective-origin:50% 45%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#1b1b1b 0%,#070707 55%,#000 100%)}
+#mundo{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.suelo{position:absolute;left:-60%;right:-60%;top:62%;height:120%;transform:rotateX(78deg);transform-origin:50% 0;
+  background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:70px 70px;
+  -webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%);animation:avanza 6s linear infinite}
+@keyframes avanza{to{background-position:0 70px}}
+.obj{position:absolute;transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 30px 40px rgba(0,0,0,.7))}
+.obj svg{display:block;width:100%;height:auto;overflow:visible}
+.gira{animation:gira var(--t,18s) ease-in-out infinite alternate}
+@keyframes gira{0%{transform:translate3d(0,0,var(--z,0)) rotateX(var(--rx0,8deg)) rotateY(var(--ry0,-28deg)) rotateZ(var(--rz0,-4deg))}
+ 50%{transform:translate3d(var(--dx,20px),var(--dy,-26px),calc(var(--z,0px) + 60px)) rotateX(var(--rx1,-6deg)) rotateY(var(--ry1,18deg)) rotateZ(var(--rz1,3deg))}
+ 100%{transform:translate3d(calc(var(--dx,20px) * -1),var(--dy2,14px),var(--z,0)) rotateX(var(--rx0,8deg)) rotateY(var(--ry2,30deg)) rotateZ(var(--rz0,-4deg))}}
+
+/* Teléfono con un feed de redes */
+.tel{width:230px;height:470px;border-radius:38px;background:linear-gradient(145deg,#2a2a2a,#0c0c0c);padding:10px;box-shadow:inset 0 0 0 1.5px #555,inset 0 0 0 4px #111}
+.pant{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:#0a0a0a}
+.isla{position:absolute;top:9px;left:50%;width:74px;height:20px;margin-left:-37px;border-radius:12px;background:#000;z-index:3}
+.app{position:absolute;inset:0;padding:38px 0 0}
+.cab{position:relative;z-index:2;background:#0a0a0a;display:flex;align-items:center;gap:7px;padding:0 12px 8px;font-size:10px;font-weight:600;letter-spacing:.02em}
+.cab i{width:22px;height:22px;border-radius:50%;background:conic-gradient(#fff,#777,#fff,#999,#fff);padding:2px}
+.cab i:after{content:"";display:block;width:100%;height:100%;border-radius:50%;background:#333;border:2px solid #0a0a0a}
+.cab b{margin-left:auto;font-weight:400;opacity:.6}
+.feed{position:absolute;top:70px;z-index:1;left:0;right:0;animation:feed 14s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes feed{0%,18%{transform:translateY(0)}25%,43%{transform:translateY(-260px)}50%,68%{transform:translateY(-520px)}75%,93%{transform:translateY(-780px)}100%{transform:translateY(-1040px)}}
+.post{height:260px;padding:0 0 10px}
+.foto{height:190px;background:#222;position:relative;overflow:hidden}
+.foto:before{content:"";position:absolute;inset:0;background:var(--g)}
+.foto em{position:absolute;right:8px;top:8px;font-style:normal;font-size:9px;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:8px}
+.acc{display:flex;gap:10px;padding:8px 12px 0;font-size:13px}
+.acc span:last-child{margin-left:auto}
+.lk{padding:4px 12px 0;font-size:9.5px;font-weight:600}
+.corazon{position:absolute;left:50%;top:50%;font-size:58px;transform:translate(-50%,-50%) scale(0);animation:late 3.5s ease-out infinite;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+@keyframes late{0%,60%{transform:translate(-50%,-50%) scale(0);opacity:0}66%{transform:translate(-50%,-50%) scale(1.15);opacity:1}74%{transform:translate(-50%,-50%) scale(.95)}86%{opacity:1}96%,100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.barra{position:absolute;bottom:0;left:0;right:0;height:42px;background:#0a0a0a;border-top:1px solid #222;display:flex;justify-content:space-around;align-items:center;font-size:14px;opacity:.85}
+
+/* Tarjetas de estadísticas */
+.stat{position:absolute;padding:14px 16px;border-radius:18px;background:rgba(18,18,18,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-width:170px}
+.stat small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.55}
+.stat strong{display:block;font-family:'Bodoni Moda',serif;font-size:30px;font-weight:400;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .sube{font-size:11px;opacity:.75}
+.barras{display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:8px}
+.barras i{flex:1;background:#fff;border-radius:2px;transform-origin:bottom;animation:barra 3.2s ease-in-out infinite;animation-delay:calc(var(--n) * -.35s)}
+@keyframes barra{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.linea path{stroke-dasharray:420;stroke-dashoffset:420;animation:traza 5s ease-out infinite}
+@keyframes traza{0%{stroke-dashoffset:420}60%,100%{stroke-dashoffset:0}}
+
+/* Iconos de editores (estilizados, no logotipos oficiales) */
+.app3d{width:86px;height:86px;border-radius:22px;display:grid;place-items:center;font-weight:600;font-size:34px;letter-spacing:-.03em;background:linear-gradient(145deg,#232323,#050505);border:1.5px solid #6a6a6a;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.app3d small{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;font-weight:400}
+
+/* Línea de tiempo de montaje */
+.tl{width:420px;padding:10px;border-radius:14px;background:rgba(14,14,14,.8);border:1px solid rgba(255,255,255,.12)}
+.pista{position:relative;height:22px;margin:6px 0;border-radius:4px;background:#161616;overflow:hidden}
+.pista i{position:absolute;top:2px;bottom:2px;border-radius:3px;background:#d9d9d9}
+.pista.v i{background:repeating-linear-gradient(90deg,#bbb 0 18px,#8a8a8a 18px 20px)}
+.pista.a i{background:#5a5a5a;-webkit-mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 3px);mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 3px)}
+.cabezal{position:absolute;top:4px;bottom:4px;width:2px;background:#fff;box-shadow:0 0 12px #fff;animation:cabezal 7s linear infinite}
+@keyframes cabezal{from{left:10px}to{left:410px}}
+.rec{position:absolute;display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.2em}
+.rec:before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;animation:parp 1.2s steps(2) infinite}
+@keyframes parp{50%{opacity:.15}}
+
+/* Partículas / grano */
+.grano{position:fixed;inset:-50%;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grano 1s steps(4) infinite}
+@keyframes grano{25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-6%)}}
+.velo{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.25) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.92) 100%)}
+
+/* ── Acceso ── */
+main{position:relative;z-index:5;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
+.marca{text-align:center;margin-bottom:34px;animation:entra 1.4s cubic-bezier(.2,.7,.2,1) both}
+.marca .sello{width:64px;height:64px;margin:0 auto 18px;border:1px solid rgba(255,255,255,.6);border-radius:50%;display:grid;place-items:center;font-family:'Bodoni Moda',serif;font-size:24px;letter-spacing:-.04em}
+.marca h1{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(42px,9vw,86px);line-height:.95;letter-spacing:-.02em}
+.marca h1 em{font-style:italic}
+.marca p{margin-top:14px;font-size:11px;letter-spacing:.42em;text-transform:uppercase;opacity:.62}
+@keyframes entra{from{opacity:0;transform:translateY(24px);filter:blur(8px)}}
+.caja{width:min(380px,100%);padding:28px 26px 24px;border-radius:24px;background:rgba(10,10,10,.58);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);box-shadow:0 40px 80px rgba(0,0,0,.55);animation:entra 1.4s .25s cubic-bezier(.2,.7,.2,1) both}
+.campo{position:relative;margin-bottom:14px}
+.campo label{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin:0 0 7px 2px}
+.campo input{width:100%;height:50px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);outline:none;font-size:16px;transition:border-color .2s,background .2s}
+.campo input:focus{border-color:#fff;background:rgba(255,255,255,.08)}
+.ojo{position:absolute;right:8px;bottom:8px;height:34px;padding:0 10px;border:0;background:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;cursor:pointer}
+.entrar{width:100%;height:52px;margin-top:8px;border:0;border-radius:14px;background:#f4f4f2;color:#000;font-weight:600;font-size:14px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:transform .15s,opacity .2s}
+.entrar:active{transform:scale(.98)}.entrar[disabled]{opacity:.5}
+#error{min-height:18px;margin-top:12px;text-align:center;font-size:13px;color:#ff8c8c}
+.pie{margin-top:26px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.4;text-align:center}
+.lista{display:grid;gap:10px}
+.lista a{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.18);text-decoration:none;color:inherit;font-family:'Bodoni Moda',serif;font-size:21px;transition:background .2s}
+.lista a:hover{background:rgba(255,255,255,.08)}
+.lista a span{font-family:Inter,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.5}
+.salir{display:block;margin:16px auto 0;border:0;background:none;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.55;cursor:pointer}
+.hola{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:14px;text-align:center}
+@media (max-width:700px){.lejos{display:none}#mundo{transform:scale(.62)}.marca{margin-bottom:24px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="escena" aria-hidden="true"><div id="mundo">
+  <div class="suelo"></div>
+
+  <!-- Teléfono con feed -->
+  <div class="obj gira" style="left:7%;top:14%;--t:16s;--z:40px;--ry0:24deg;--ry1:-10deg;--ry2:34deg">
+    <div class="tel"><div class="pant"><div class="isla"></div><div class="app">
+      <div class="cab"><i></i>franzmir.studio<b>•••</b></div>
+      <div class="feed">
+        <div class="post"><div class="foto" style="--g:linear-gradient(160deg,#9a9a9a,#2b2b2b 70%)"><em>1/6</em><div class="corazon">♥</div></div><div class="acc"><span>♡</span><span>💬</span><span>➤</span><span>⌑</span></div><div class="lk">3.218 Me gusta</div></div>
+        <div class="post"><div class="foto" style="--g:radial-gradient(circle at 30% 40%,#e6e6e6,#444 45%,#111)"><em>▶ Reel</em></div><div class="acc"><span>♡</span><span>💬</span><span>➤</span><span>⌑</span></div><div class="lk">48,7 mil reproducciones</div></div>
+        <div class="post"><div class="foto" style="--g:linear-gradient(20deg,#111,#777 50%,#ddd)"><em>1/4</em></div><div class="acc"><span>♡</span><span>💬</span><span>➤</span><span>⌑</span></div><div class="lk">1.904 Me gusta</div></div>
+        <div class="post"><div class="foto" style="--g:conic-gradient(from 40deg at 60% 60%,#222,#bbb,#333,#888,#222)"><em>▶ Reel</em></div><div class="acc"><span>♡</span><span>💬</span><span>➤</span><span>⌑</span></div><div class="lk">12,4 mil reproducciones</div></div>
+        <div class="post"><div class="foto" style="--g:linear-gradient(160deg,#9a9a9a,#2b2b2b 70%)"><em>1/6</em></div><div class="acc"><span>♡</span><span>💬</span><span>➤</span><span>⌑</span></div><div class="lk">3.218 Me gusta</div></div>
+      </div>
+      <div class="barra"><span>⌂</span><span>⌕</span><span>⊕</span><span>▶</span><span>○</span></div>
+    </div></div></div>
+  </div>
+
+  <!-- Cámara sin espejo (estilo α7 IV) -->
+  <div class="obj gira" style="right:6%;top:9%;width:330px;--t:20s;--z:-40px;--ry0:-30deg;--ry1:12deg;--ry2:-14deg;--rz0:5deg">
+    <svg viewBox="0 0 340 230"><defs>
+      <linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient>
+      <radialGradient id="cr" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#7d7d7d"/><stop offset=".25" stop-color="#1d1d1d"/><stop offset=".7" stop-color="#050505"/><stop offset="1" stop-color="#222"/></radialGradient></defs>
+      <path d="M40 70h70l14-34h70l14 34h92q20 0 20 20v104q0 20-20 20H40q-22 0-22-20V90q0-20 22-20z" fill="url(#cb)" stroke="#6f6f6f" stroke-width="1.5"/>
+      <path d="M18 92h52v122H40q-22 0-22-20z" fill="#111" stroke="#555"/>
+      <rect x="136" y="44" width="46" height="18" rx="3" fill="#050505" stroke="#555"/>
+      <circle cx="252" cy="54" r="11" fill="#181818" stroke="#777"/><circle cx="286" cy="58" r="9" fill="#181818" stroke="#777"/>
+      <circle cx="300" cy="84" r="5" fill="#fff" opacity=".85"/>
+      <circle cx="176" cy="146" r="66" fill="#141414" stroke="#888" stroke-width="2"/>
+      <circle cx="176" cy="146" r="56" fill="none" stroke="#3a3a3a" stroke-width="7" stroke-dasharray="2 4"/>
+      <circle cx="176" cy="146" r="44" fill="url(#cr)" stroke="#555"/>
+      <circle cx="160" cy="130" r="10" fill="#fff" opacity=".18"/>
+      <text x="292" y="200" fill="#bdbdbd" font-family="Inter,sans-serif" font-size="13" font-weight="600" text-anchor="end">α7 IV</text>
+    </svg>
+  </div>
+
+  <!-- Cámara de vídeo -->
+  <div class="obj gira lejos" style="right:24%;bottom:6%;width:290px;--t:22s;--z:-140px;--ry0:20deg;--ry1:-24deg;--ry2:8deg">
+    <svg viewBox="0 0 300 170"><rect x="40" y="50" width="170" height="96" rx="14" fill="url(#cb)" stroke="#6f6f6f" stroke-width="1.5"/>
+      <path d="M210 74l62-26v100l-62-26z" fill="#151515" stroke="#777"/>
+      <rect x="60" y="22" width="80" height="28" rx="6" fill="#121212" stroke="#555"/>
+      <circle cx="80" cy="36" r="5" fill="#fff" style="animation:parp 1.2s steps(2) infinite"/>
+      <rect x="20" y="64" width="20" height="40" rx="4" fill="#0d0d0d" stroke="#555"/>
+      <circle cx="96" cy="98" r="22" fill="none" stroke="#3c3c3c" stroke-width="6"/><circle cx="160" cy="98" r="22" fill="none" stroke="#3c3c3c" stroke-width="6"/>
+    </svg>
+  </div>
+
+  <!-- Claqueta -->
+  <div class="obj gira" style="left:28%;bottom:8%;width:210px;--t:15s;--z:-60px;--ry0:-26deg;--ry1:20deg;--ry2:-6deg;--rz0:-8deg">
+    <svg viewBox="0 0 220 190"><g style="transform-origin:14px 62px;animation:claq 4s ease-in-out infinite">
+      <path d="M14 38l196-26 6 30-196 26z" fill="#f2f2f2"/><path d="M40 34l24 30M88 28l24 30M136 21l24 30M184 15l24 30" stroke="#000" stroke-width="16"/></g>
+      <rect x="14" y="66" width="196" height="112" rx="6" fill="#111" stroke="#777"/>
+      <rect x="14" y="66" width="196" height="22" fill="#f2f2f2"/><path d="M40 66l20 22M88 66l20 22M136 66l20 22M184 66l20 22" stroke="#000" stroke-width="14"/>
+      <g font-family="Inter,sans-serif" fill="#ddd" font-size="11" letter-spacing="1.5"><text x="26" y="110">ESCENA 12</text><text x="120" y="110">TOMA 3</text><text x="26" y="140">FRANZ MIR STUDIO</text><text x="26" y="164" opacity=".6">REEL · 4K · 25 FPS</text></g>
+      <style>@keyframes claq{0%,70%,100%{transform:rotate(-16deg)}78%{transform:rotate(0)}}</style>
+    </svg>
+  </div>
+
+  <!-- Iconos de edición -->
+  <div class="obj gira" style="left:40%;top:4%;--t:12s;--z:-200px;--ry0:30deg;--ry1:-30deg;--ry2:10deg"><div class="app3d">Pr<small>Montaje</small></div></div>
+  <div class="obj gira lejos" style="right:22%;top:50%;--t:14s;--z:-320px;--ry0:-20deg;--ry1:28deg;--ry2:-30deg"><div class="app3d"><svg viewBox="0 0 60 60" width="50"><g fill="none" stroke="#eee" stroke-width="5"><circle cx="30" cy="18" r="11"/><circle cx="19" cy="38" r="11"/><circle cx="41" cy="38" r="11"/></g></svg><small>Color</small></div></div>
+  <div class="obj gira" style="left:23%;top:6%;--t:17s;--z:-260px;--ry0:-18deg;--ry1:26deg;--ry2:-24deg"><div class="app3d"><svg viewBox="0 0 60 60" width="48"><path d="M12 18h28l-12 12 12 12H12V18z" fill="none" stroke="#eee" stroke-width="5" stroke-linejoin="round"/><path d="M40 18h8v24h-8" fill="none" stroke="#eee" stroke-width="5"/></svg><small>Edición móvil</small></div></div>
+  <div class="obj gira lejos" style="right:4%;bottom:30%;--t:13s;--z:-280px;--ry0:22deg;--ry1:-18deg;--ry2:30deg"><div class="app3d" style="font-size:30px">Ae<small>Motion</small></div></div>
+
+  <!-- Estadísticas -->
+  <div class="obj gira" style="right:30%;top:16%;--t:19s;--z:-120px;--ry0:-22deg;--ry1:14deg;--ry2:-6deg"><div class="stat"><small>Seguidores</small><strong data-cuenta="12480">0</strong><span class="sube">▲ 18,2 % este mes</span></div></div>
+  <div class="obj gira lejos" style="left:2%;bottom:7%;--t:21s;--z:-90px;--ry0:26deg;--ry1:-8deg;--ry2:16deg"><div class="stat"><small>Alcance semanal</small><strong data-cuenta="214" data-suf=" %">0</strong>
+    <div class="barras"><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i></div></div></div>
+  <div class="obj gira" style="right:8%;bottom:9%;--t:18s;--z:20px;--ry0:-28deg;--ry1:6deg;--ry2:-18deg"><div class="stat"><small>Reproducciones del reel</small><strong data-cuenta="48700">0</strong>
+    <svg class="linea" viewBox="0 0 180 50" width="180"><path d="M2 46C30 44 40 30 60 32S90 14 110 18 150 4 178 2" fill="none" stroke="#fff" stroke-width="2"/></svg></div></div>
+  <div class="obj gira lejos" style="left:47%;bottom:22%;--t:16s;--z:-380px;--ry0:12deg;--ry1:-20deg;--ry2:24deg"><div class="stat"><small>Interacción</small><strong data-cuenta="9" data-dec="1" data-suf=" %">0</strong><span class="sube">♥ 3.218 · 💬 146 · ➤ 402</span></div></div>
+
+  <!-- Línea de tiempo -->
+  <div class="obj gira lejos" style="left:33%;top:50%;--t:24s;--z:-460px;--ry0:-12deg;--ry1:12deg;--ry2:-4deg;--rx0:30deg;--rx1:22deg"><div class="tl">
+    <div class="pista v"><i style="left:4px;width:120px"></i><i style="left:128px;width:90px"></i><i style="left:222px;width:150px"></i></div>
+    <div class="pista v"><i style="left:60px;width:70px;opacity:.6"></i><i style="left:250px;width:60px;opacity:.6"></i></div>
+    <div class="pista a"><i style="left:4px;width:390px"></i></div><div class="cabezal"></div></div></div>
+  <div class="rec" style="left:4%;top:5%">REC · 00:00:<span id="seg">00</span></div>
+</div></div>
+<div class="velo"></div><div class="grano"></div>
+
+<main>
+  <div class="marca"><div class="sello">FM</div><h1>Franz Mir <em>Studio</em></h1><p>Contenido · Redes · Producción</p></div>
+  <div class="caja" id="caja">
+    <form id="f" autocomplete="on">
+      <div class="campo"><label for="u">Usuario</label><input id="u" name="username" autocomplete="username" autocapitalize="words" spellcheck="false" required></div>
+      <div class="campo"><label for="c">Contraseña</label><input id="c" name="password" type="password" autocomplete="current-password" required><button type="button" class="ojo" id="ojo">Ver</button></div>
+      <button class="entrar" id="b">Entrar</button>
+      <div id="error" role="alert"></div>
+    </form>
+  </div>
+  <div class="pie">© Franz Mir Studio</div>
+</main>
+
+<script>
+const SES = {{SESION_JSON}};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+if (SES && SES.rol === "admin") {
+  $("#caja").innerHTML = '<div class="hola">Hola, ' + esc(SES.nombre) + ' · elige cliente</div><div class="lista">' +
+    SES.clientes.map((c) => '<a href="/c/' + encodeURIComponent(c.id) + '/">' + esc(c.nombre) + '<span>Entrar →</span></a>').join("") +
+    '</div><button class="salir" id="salir">Cerrar sesión</button>';
+  $("#salir").onclick = async () => { await fetch("/api/salir", { method: "POST" }); location.reload(); };
+}
+
+$("#ojo") && ($("#ojo").onclick = () => { const c = $("#c"); c.type = c.type === "password" ? "text" : "password"; $("#ojo").textContent = c.type === "password" ? "Ver" : "Ocultar"; });
+$("#f") && ($("#f").onsubmit = async (e) => {
+  e.preventDefault();
+  const b = $("#b"); b.disabled = true; $("#error").textContent = "";
+  try {
+    const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ usuario: $("#u").value.trim(), clave: $("#c").value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "No se pudo entrar");
+    document.body.style.transition = "opacity .5s"; document.body.style.opacity = "0";
+    setTimeout(() => { location.href = j.destino || "/"; }, 450);
+  } catch (err) { $("#error").textContent = err.message; b.disabled = false; $("#caja").animate([{ transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "translateX(0)" }], { duration: 300 }); }
+});
+
+// Contadores de estadísticas que suben una y otra vez
+document.querySelectorAll("[data-cuenta]").forEach((el, k) => {
+  const fin = +el.dataset.cuenta, dec = +(el.dataset.dec || 0), suf = el.dataset.suf || "";
+  const fmt = (v) => v.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+  const corre = () => { const t0 = performance.now(), d = 2600; const paso = (t) => { const x = Math.min(1, (t - t0) / d), v = fin * (1 - Math.pow(1 - x, 3)); el.textContent = fmt(dec ? v : Math.round(v)); if (x < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); };
+  setTimeout(() => { corre(); setInterval(corre, 9000); }, 600 + k * 400);
+});
+let s = 0; setInterval(() => { s = (s + 1) % 60; $("#seg").textContent = String(s).padStart(2, "0"); }, 1000);
+
+// Parallax: la escena sigue al ratón o la inclinación del móvil
+const mundo = $("#mundo"), base = matchMedia("(max-width:700px)").matches ? " scale(.62)" : "";
+const mueve = (x, y) => { mundo.style.transform = "rotateY(" + (x * 10) + "deg) rotateX(" + (-y * 7) + "deg)" + base; };
+addEventListener("pointermove", (e) => mueve(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5));
+addEventListener("deviceorientation", (e) => { if (e.gamma != null) mueve(Math.max(-1, Math.min(1, e.gamma / 30)) / 2, Math.max(-1, Math.min(1, (e.beta - 45) / 30)) / 2); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>

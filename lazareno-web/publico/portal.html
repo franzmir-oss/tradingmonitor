@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lazareno Gourmet</title>
+<title>{{NOMBRE}} · Franz Mir Studio</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0a09">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -12,15 +12,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lazareno">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-title" content="Franz Mir Studio">
+<link href="https://fonts.googleapis.com/css2?{{FUENTES}}&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cálido, sencillo, de obrador; pensado para propietarios sin tiempo.
    IDEA: el escaparate de la pastelería: cada vídeo o foto es una pieza en vitrina que se lleva "para publicar".
    PICTURE: sello giratorio del logo y vídeo de fondo en portada; móvil con la vista previa del reel.
    COLOUR and TYPE: chocolate, fresa de Aranjuez y mantequilla; Fraunces para titulares, Manrope para todo lo demás.
    LAYOUT: tres páginas (Inicio, Vídeos, Fotos) bajo una barra fija; la ficha de cada pieza se abre encima. */
-:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#0b0a09);--ink:light-dark(#141210,#f4efe8);--soft:light-dark(#5f5a54,#b3aba1);--card:light-dark(#fff,#171513);--line:light-dark(#e6e0d8,#2a2622);--choc:#0b0a09;--fresa:#d4ad62;--fresa2:light-dark(#8a6420,#e2c07a);--butter:#f3e6cc}
+:root{--emb:#fff;--seal1:#f4efe8;--seal2:#0b0a09;--sealtxt:#0b0a09;color-scheme:light dark;--bg:light-dark(#faf8f5,#0b0a09);--ink:light-dark(#141210,#f4efe8);--soft:light-dark(#5f5a54,#b3aba1);--card:light-dark(#fff,#171513);--line:light-dark(#e6e0d8,#2a2622);--choc:#0b0a09;--fresa:#d4ad62;--fresa2:light-dark(#8a6420,#e2c07a);--butter:#f3e6cc}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;overflow-x:clip}
@@ -162,32 +162,54 @@ body.no-ai .ai,body.no-mic .mic{display:none!important}
 .lbox .btn{width:100%;justify-content:center}
 #l-err{color:#e2c07a;min-height:1.4em}
 nav{padding-top:max(10px,env(safe-area-inset-top))}
+@media(max-width:600px){#selbar{gap:6px;padding:8px;border-radius:14px;bottom:10px}#selbar .sm,#selbar .btn{min-height:38px;padding:0 12px;font-size:14px}#selbar select{min-height:38px;max-width:150px}#selbar b{width:100%;text-align:center;font-size:14px}}
+.item.sel .thumb{outline:3px solid var(--fresa2,#c9a24b);outline-offset:-3px}
+body.selmode .gal .item[data-mid] .thumb::after{content:"";position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#0005;z-index:3;box-shadow:0 2px 8px #0006}
+body.selmode .gal .item.sel .thumb::after{content:"✓";background:#fff;color:#000;display:grid;place-items:center;font-weight:800;font-size:15px}
+.item.dropon .thumb,button.dropon{outline:3px dashed var(--fresa2,#c9a24b);outline-offset:-4px}
+.item.dropon .thumb{transform:scale(1.03)}
+#selbar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 20px 50px #0007;width:max-content;max-width:calc(100vw - 20px)}
+#selbar:empty{display:none}#selbar select{width:auto;max-width:230px;min-height:44px}#selbar b{padding:0 6px}
+.item[draggable=true]{cursor:grab}
+body.admin .gal .item img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.selbtn{margin-left:auto}
 .crumb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:18px 0}.crumb:empty{display:none}.crumb span{color:var(--soft)}.crumb .on{background:var(--fresa);color:#111;border-color:transparent}
 .fold .thumb img,.fold .thumb video{filter:brightness(.62)}.fname{position:absolute;left:14px;right:14px;bottom:14px;color:#fff;font:600 21px Jost,sans-serif;text-align:left;text-shadow:0 2px 10px #000a}.fempty{position:absolute;inset:0;display:grid;place-items:center;color:#8d857b;font-weight:700}
 .fmw{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:16px}
 .frow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.frow b{flex:1;min-width:120px}.frow small{color:var(--soft)}.frow .sm{min-height:36px;padding:0 10px;font-size:13px}
 .ed label{display:grid;gap:6px;font-weight:700;margin-bottom:12px}
 .sync{border:2px solid var(--fresa)}
+.chat{display:grid;gap:10px;margin-top:12px;max-height:520px;overflow:auto}.chat:empty{display:none}
+.bub{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
+.bub.yo{justify-self:end;background:var(--fresa);color:#111;border-bottom-right-radius:4px}
+.bub.ia{justify-self:start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub .opt{margin-top:10px;background:var(--card)}
+.ncar{position:absolute;right:12px;top:12px;background:#000a;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+.carr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}.carr::-webkit-scrollbar{display:none}
+.carr img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.carr-dots{position:absolute;left:0;right:0;bottom:130px;display:flex;gap:5px;justify-content:center;z-index:2}.carr-dots i{width:6px;height:6px;border-radius:50%;background:#fff8}.carr-dots i.on{background:#fff}
 footer{background:var(--choc)
+
 ;color:#cfc8bf;text-align:center}
 @media(max-width:860px){.hero,.det{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.seal{max-width:320px}.phone{position:static}}
 @media(max-width:600px){nav{justify-content:center}nav .brand{width:100%;justify-content:center}nav a.l{padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>{{TEMA}}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <path id="circ" d="M300,300 m-218,0 a218,218 0 1,1 436,0 a218,218 0 1,1 -436,0"/>
  <radialGradient id="gold" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#c98b3c"/></radialGradient>
  <radialGradient id="red" cx=".35" cy=".3"><stop offset="0" stop-color="#ff7d8b"/><stop offset="1" stop-color="#b3192e"/></radialGradient>
- <g id="emb" fill="none" stroke="#fff"><ellipse cx="375" cy="440" rx="285" ry="365" stroke-width="7"/><ellipse cx="375" cy="440" rx="266" ry="346" stroke-width="4"/><path d="M329 176V300M376 176V292M422 176V300" stroke-width="22"/><path d="M300 296H452V520H300Z" stroke-width="22"/><path d="M300 362H254V560H496V362H452" stroke-width="22"/><path d="M318 320L376 356L434 320M318 382L376 418L434 382M318 444L376 494L434 444" stroke-width="20"/><path d="M376 494V600" stroke-width="22"/><g fill="#fff" stroke="none" font-family="Jost,'Century Gothic',sans-serif" font-weight="600" font-size="54" text-anchor="middle"><text x="375" y="672">panadería</text><text x="375" y="724">pastelería</text></g></g>
- <g id="seal"><circle cx="300" cy="300" r="258" fill="#f4efe8"/><circle cx="300" cy="300" r="246" fill="none" stroke="#0b0a09" stroke-width="2" stroke-dasharray="2 9"/><circle cx="300" cy="300" r="200" fill="#0b0a09"/></g>
- <g id="logo"><circle cx="300" cy="300" r="300" fill="#0b0a09"/><use href="#emb" transform="translate(300 300) scale(.68) translate(-375 -440)"/></g>
+ {{LOGO}}
+ <g id="seal"><circle cx="300" cy="300" r="258" style="fill:var(--seal1)"/><circle cx="300" cy="300" r="246" fill="none" style="stroke:var(--sealtxt)" stroke-width="2" stroke-dasharray="2 9"/><circle cx="300" cy="300" r="200" style="fill:var(--seal2)"/></g>
+ <g id="logo"><circle cx="300" cy="300" r="300" style="fill:var(--seal2)"/><use href="#emb" transform="translate(300 300) scale(.68) translate(-375 -440)"/></g>
 </defs></svg>
 
 <nav aria-label="Páginas">
- <a class="brand" href="#inicio"><svg class="mini" viewBox="0 0 600 600" aria-hidden="true"><use href="#logo"/></svg>Lazareno Gourmet</a>
- <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Vídeos</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
+ <a class="brand" href="#inicio"><svg class="mini" viewBox="0 0 600 600" aria-hidden="true"><use href="#logo"/></svg>{{NOMBRE}}</a>
+ <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Reels</a><a class="l" href="#carruseles">Carruseles</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
 </nav>
 
 <main>
@@ -197,15 +219,15 @@ footer{background:var(--choc)
   <div>
    <span class="tag">Vuestro estudio de contenidos</span>
    <h1>Todo listo para publicar</h1>
-   <p>Aquí aparece cada vídeo y cada foto que grabamos para Lazareno Gourmet. Descargadlos en alta calidad, copiad el texto sugerido o cread el vuestro, escrito o hablado, y la IA lo deja perfecto.</p>
-   <div class="row" style="margin-top:24px"><a class="btn" href="#videos">Ver vídeos</a><a class="btn o" href="#fotos">Ver fotos</a></div>
+   <p>Aquí aparece cada vídeo y cada foto que grabamos para {{NOMBRE}}. Descargadlos en alta calidad, copiad el texto sugerido o cread el vuestro, escrito o hablado, y la IA lo deja perfecto.</p>
+   <div class="row" style="margin-top:24px"><a class="btn" href="#videos">Ver reels</a><a class="btn o" href="#carruseles">Carruseles</a><a class="btn o" href="#fotos">Fotos</a></div>
   </div>
-  <svg class="seal" viewBox="0 0 600 600" role="img" aria-label="Logo de Lazareno Gourmet girando">
-   <ellipse cx="300" cy="565" rx="190" ry="20" fill="#0006"/>
+  <svg class="seal" viewBox="0 0 600 600" role="img" aria-label="Logo de {{NOMBRE}} girando">
+   <ellipse cx="300" cy="565" rx="190" ry="20" style="fill:var(--sombra,#0006)"/>
    <use href="#seal"/>
-   <g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text></g>
+   <g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" style="fill:var(--sealtxt)"><textPath href="#circ">{{ANILLO}}</textPath></text></g>
    <g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g>
-   <g class="fl"><circle cx="85" cy="110" r="44" fill="url(#gold)"/><path d="M56 104q29-22 58 0" stroke="#7a4a1e" stroke-width="5" fill="none"/></g>
+   {{ADORNO}}
   </svg>
  </header>
  <div class="rib" aria-hidden="true"><div id="rib"></div></div>
@@ -215,7 +237,7 @@ footer{background:var(--choc)
   <div class="steps">
    <div class="card"><div class="num">1</div><h3>Elegid la pieza</h3><p>Entrad en Vídeos o Fotos y tocad la que queráis subir hoy. Veréis cómo queda en el móvil.</p></div>
    <div class="card"><div class="num">2</div><h3>Copiad el texto</h3><p>Cada pieza trae una descripción, hashtags y la mejor hora. Un toque en «Copiar» y a pegarlo en Instagram.</p></div>
-   <div class="card"><div class="num">3</div><h3>O decidlo a vuestra manera</h3><p>Escribid o hablad con vuestras palabras. La IA lo convierte en un texto profesional para Lazareno.</p></div>
+   <div class="card"><div class="num">3</div><h3>O decidlo a vuestra manera</h3><p>Escribid o hablad con vuestras palabras. La IA lo convierte en un texto profesional para {{CORTO}}.</p></div>
   </div>
  </div></section>
  <section class="band cine" id="cine"><div class="in">
@@ -231,20 +253,23 @@ footer{background:var(--choc)
  </div></section>
  <section class="band choc"><div class="in">
   <h2>Cuándo publicar</h2>
-  <p class="lead">Una pastelería se decide justo antes de cada antojo. Estos son los momentos de partida; los ajustaremos con vuestras estadísticas reales.</p>
+  <p class="lead">{{HORAS_INTRO}}</p>
   <div class="times">
-   <div><b>8:30</b>Laborables. Antes del desayuno: pan, bollería y café.</div>
-   <div><b>13:30</b>Martes a jueves. Encargos de tartas y celebraciones.</div>
-   <div><b>20:30</b>Toda la semana. El mejor alcance: «qué compro mañana».</div>
-   <div><b>10:30</b>Sábado y domingo. Desayunos en familia y turistas.</div>
+   {{HORAS}}
   </div>
  </div></section>
 </section>
 
 <!-- VIDEOS -->
 <section class="view band" id="v-videos" hidden><div class="in">
- <div class="head"><div><h2 style="margin:0">Vídeos</h2><p class="lead" style="margin:.3em 0 0">Reels listos para publicar. Tocad uno para ver el texto y crear vuestra versión.</p></div></div>
+ <div class="head"><div><h2 style="margin:0">Reels</h2><p class="lead" style="margin:.3em 0 0">Reels listos para publicar. Tocad uno para ver el texto y crear vuestra versión.</p></div></div>
  <div class="crumb" id="cr-video" role="navigation" aria-label="Carpetas de vídeos"></div><div class="gal" id="g-video"></div>
+</div></section>
+
+<!-- CARRUSELES -->
+<section class="view band" id="v-carruseles" hidden><div class="in">
+ <div class="head"><div><h2 style="margin:0">Carruseles</h2><p class="lead" style="margin:.3em 0 0">Varias fotos que se publican juntas. Deslizad para verlas y descargadlas todas de una vez.</p></div></div>
+ <div class="crumb" id="cr-carrusel" role="navigation" aria-label="Carpetas de carruseles"></div><div class="gal" id="g-carrusel"></div>
 </div></section>
 
 <!-- FOTOS -->
@@ -255,21 +280,25 @@ footer{background:var(--choc)
 <!-- ESTUDIO (solo propietario de la página) -->
 <section class="view band" id="v-estudio" hidden><div class="in">
  <h2>Modo estudio</h2>
- <p class="lead">Solo lo ves tú. Arrastra aquí lo que haya en las carpetas de Lazareno (o elígelo desde el iPhone): la IA escribe los textos y lo coloca en su sitio.</p>
+ <p class="lead">Solo lo ves tú. Arrastra aquí lo que haya en las carpetas de {{CORTO}} (o elígelo desde el iPhone): la IA escribe los textos y lo coloca en su sitio.</p>
  <div class="panel sync"><h3>Sincronizar con el Mac</h3>
-  <p class="note" style="margin:0 0 12px">Pon fotos o vídeos en las carpetas del Mac (Lazareno Gourmet › Web) y pulsa Actualizar: se publican aquí con su texto. Lo que subas desde esta página se guarda solo en el Mac, en su carpeta.</p>
+  <p class="note" style="margin:0 0 12px">Pon fotos o vídeos en las carpetas del Mac ({{NOMBRE}} › Web) y pulsa Actualizar: se publican aquí con su texto. Lo que subas desde esta página se guarda solo en el Mac, en su carpeta.</p>
   <div class="row"><button class="btn" id="sync">⟳ Actualizar</button></div><p class="note" id="sync-st" style="margin:12px 0 0"></p></div>
+ <div class="panel"><h3>Lo que la IA debe saber</h3><p class="note" style="margin:0 0 10px">Nombres de productos, cómo se llaman las cosas, lo que nunca debe decir… La IA lo tiene en cuenta en todos los textos y en la conversación con los propietarios.</p>
+  <textarea id="k-txt" placeholder="Ej.: El hojaldre de crema con almendra no es «milhojas»: se llama …"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="k-save">Guardar</button></div></div>
  <h3 style="margin-top:28px">Subir desde aquí</h3>
  <div class="row" style="margin:10px 0"><label for="s-cf" style="font-weight:700;min-width:140px">Carpeta de fotos</label><select id="s-cf" style="max-width:360px"></select></div>
- <div class="row" style="margin:10px 0"><label for="s-cv" style="font-weight:700;min-width:140px">Carpeta de vídeos</label><select id="s-cv" style="max-width:360px"></select></div>
+ <div class="row" style="margin:10px 0"><label for="s-cv" style="font-weight:700;min-width:140px">Carpeta de reels</label><select id="s-cv" style="max-width:360px"></select></div>
+ <div class="row" style="margin:10px 0"><label for="s-cc" style="font-weight:700;min-width:140px">Carpeta de carruseles</label><select id="s-cc" style="max-width:360px"></select></div>
  <div class="row" style="margin:18px 0 10px"><label for="s-uso" style="font-weight:700">Qué subes</label>
-<select id="s-uso" style="max-width:360px"><option value="entrega">Vídeos o fotos para publicar (carpetas 1 y 2)</option><option value="animacion">Fondos de portada (carpeta 3)</option></select></div>
+<select id="s-uso" style="max-width:360px"><option value="entrega">Reels o fotos sueltas</option><option value="carrusel">Un carrusel (todas las fotos elegidas, juntas)</option><option value="animacion">Fondos de portada</option></select></div>
  <label class="ai" style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px"><input type="checkbox" id="s-ai" checked style="width:22px;height:22px">Que la IA mire cada pieza y escriba el texto sugerido</label>
  <label class="drop" id="s-drop">Arrastra aquí uno o varios archivos, o pulsa para elegirlos. Vídeo MP4, fotos JPG, PNG o WebP. Se guarda el original tal cual, en máxima calidad.<input type="file" id="s-file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden></label>
  <div class="queue" id="queue" aria-live="polite"></div>
  <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Carpetas</h2><p class="note" style="margin:.3em 0 0">Organiza fotos y vídeos como quieras: Lifestyle, Colaboradores, Diciembre… Puedes meter carpetas dentro de carpetas. Los propietarios las ven ordenadas en Vídeos y Fotos.</p></div></div>
  <div class="fmw"><div class="panel"><div class="head"><h3 style="margin:0">Fotos</h3><button class="sm" data-fnew="foto">+ Nueva carpeta</button></div><div id="fm-foto"></div></div>
-  <div class="panel"><div class="head"><h3 style="margin:0">Vídeos</h3><button class="sm" data-fnew="video">+ Nueva carpeta</button></div><div id="fm-video"></div></div></div>
+  <div class="panel"><div class="head"><h3 style="margin:0">Reels</h3><button class="sm" data-fnew="video">+ Nueva carpeta</button></div><div id="fm-video"></div></div>
+  <div class="panel"><div class="head"><h3 style="margin:0">Carruseles</h3><button class="sm" data-fnew="carrusel">+ Nueva carpeta</button></div><div id="fm-carrusel"></div></div></div>
  <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Fondos de portada</h2>
 <p class="note" style="margin:.3em 0 0">Las marcadas «En portada» se van alternando con un zoom lento. Ábrelas para añadirlas o quitarlas.</p></div></div>
  <div class="gal" id="g-anim"></div>
@@ -277,8 +306,8 @@ footer{background:var(--choc)
 </main>
 
 <footer class="band">
- <svg viewBox="0 0 600 600" width="96" height="96" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
- <p style="margin:12px auto">Franz Mir Studio × Lazareno Gourmet · Aranjuez</p>
+ <svg viewBox="0 0 600 600" width="96" height="96" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" style="fill:var(--sealtxt)"><textPath href="#circ">{{ANILLO}}</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
+ <p style="margin:12px auto">Franz Mir Studio × {{NOMBRE}} · {{LUGAR}}</p>
  <p class="note" id="status" style="color:#8d857b;margin:auto">Conectando con la biblioteca…</p>
  <p class="note" style="margin:10px auto 0"><span id="quien"></span> <button class="sm" id="salir" hidden style="padding:6px 12px">Salir del estudio</button></p>
 </footer>
@@ -302,12 +331,13 @@ footer{background:var(--choc)
     <div class="row"><button class="sm" data-copy="all">Copiar todo</button><button class="sm" data-copy="cap">Solo texto</button><button class="sm" data-copy="hash">Solo hashtags</button><button class="sm" data-prev="sug">Ver en el móvil</button></div>
    </div>
    <div class="panel">
-    <h3>Vuestra versión</h3>
-    <p class="note" style="margin:0">Escribid o pulsad el micrófono y contad qué queréis decir: una oferta, una anécdota, cómo os sale. La IA lo mejora.</p>
-    <div class="row" style="align-items:flex-start;margin-top:10px;flex-wrap:nowrap"><textarea id="my" placeholder="Ej.: queremos decir que el roscón de este año lleva nata de verdad y que se puede encargar por mensaje"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <h3>Habla con la IA</h3>
+    <p class="note" style="margin:0">Contadle qué queréis publicar, como si fuera un mensaje: escrito o con el micrófono. Os entiende, os pregunta si le falta algo y os da el texto listo para copiar.</p>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="row" style="align-items:flex-start;margin-top:10px;flex-wrap:nowrap"><textarea id="my" placeholder="{{EJEMPLO}}"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
     <div class="chips" id="plat" aria-label="Red social"><button aria-pressed="true">Instagram</button><button aria-pressed="false">TikTok</button><button aria-pressed="false">Facebook</button><button aria-pressed="false">Google</button></div>
     <div class="chips" id="tone" aria-label="Tono"><button aria-pressed="true">Cercano</button><button aria-pressed="false">Elegante</button><button aria-pressed="false">Divertido</button><button aria-pressed="false">Promoción</button></div>
-    <div class="row"><button class="btn ai" id="improve">Mejorar con IA</button><button class="sm" id="save-mine">Guardar tal cual</button></div>
+    <div class="row"><button class="btn ai" id="improve">Enviar</button><button class="sm" id="chat-new">Empezar de nuevo</button><button class="sm" id="save-mine">Guardar lo escrito tal cual</button></div>
     <div id="opts" aria-live="polite"></div>
    </div>
    <div class="panel"><h3>Versiones guardadas</h3><div id="vers"></div></div>
@@ -323,8 +353,8 @@ footer{background:var(--choc)
 
 <div class="toast" id="toast" role="status"></div>
 <div class="login" id="login" hidden><form class="lbox" id="lform" autocomplete="off">
- <svg viewBox="0 0 600 600" width="150" height="150" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
- <h1 id="l-h">Lazareno Gourmet</h1>
+ <svg viewBox="0 0 600 600" width="150" height="150" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" style="fill:var(--sealtxt)"><textPath href="#circ">{{ANILLO}}</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
+ <h1 id="l-h">{{NOMBRE}}</h1>
  <p id="l-p">Solo para el gestor. Introduce el PIN del estudio.</p>
  <input id="l-nombre" placeholder="Vuestro nombre" maxlength="40" autocomplete="name">
  <input id="l-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" type="password" autocomplete="current-password" aria-label="PIN">
@@ -340,14 +370,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
 const S={media:[],vers:[],site:{},names:{},cur:null,canEdit:false,me:null};
 const blob=id=>'/m/'+encodeURIComponent(id);
-const BRAND='Eres el community manager de Lazareno Gourmet, panadería, pastelería y cafetería artesana familiar de Aranjuez (Madrid), abierta desde 1927 y hoy en su cuarta generación. Escribes en español de España, con un tono cálido, orgulloso de la tradición y cercano al vecino de Aranjuez y al turista que visita el Palacio Real. Primera línea con gancho, frases cortas, emojis con moderación y una llamada a la acción clara (venir, encargar por mensaje, guardar el post). Nunca inventes precios, fechas, ofertas ni datos que no te den.';
+const BRAND={{MARCA_JSON}};
 
 /* marquee */
-const rib=['Pan artesano','Pastelería','Desde 1927','Cafetería','Aranjuez','Hecho a mano'];
+const rib={{CINTA_JSON}};
 $('#rib').innerHTML=rib.concat(rib,rib).map(t=>`<span>${t}</span>`).join('');
 
 /* routing: three pages */
-const route=()=>{const h=location.hash.slice(1);if(h==='estudio'&&!document.body.classList.contains('admin')&&window.pideEstudio){window.pideEstudio();history.replaceState(null,'','#inicio')}const v=['inicio','videos','fotos'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
+const route=()=>{const h=location.hash.slice(1);if(h==='estudio'&&!document.body.classList.contains('admin')&&window.pideEstudio){window.pideEstudio();history.replaceState(null,'','#inicio')}const v=['inicio','videos','carruseles','fotos'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('nav a.l').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)};
@@ -357,12 +387,12 @@ addEventListener('hashchange',route);route();
 const fmtDate=t=>t?new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'}):'';
 const isNew=t=>t&&Date.now()-t<7*864e5;
 const thumbHTML=m=>{const src=m.posterId?blob(m.posterId):(m.kind==='foto'?blob(m.assetId):'');
- return (src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<video src="${esc(blob(m.assetId))}#t=1" muted preload="metadata" playsinline></video>`)+(m.kind==='video'?'<span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span>':'')+(isNew(m.createdAt)?'<span class="new">Nuevo</span>':'')};
-const card=m=>`<article class="item"><button class="thumb" data-open="${esc(m.id)}" aria-label="Abrir ${esc(m.title)}">${thumbHTML(m)}</button><div class="meta"><b>${esc(m.title||'Sin título')}</b><small>${esc(m.kind==='video'?'Vídeo':'Foto')} · ${esc(fmtDate(m.createdAt))}</small><div class="row" style="margin-top:auto"><button class="sm" data-open="${esc(m.id)}">Texto y versiones</button><button class="sm" data-dl="${esc(m.id)}">Descargar</button></div></div></article>`;
+ return (src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<video src="${esc(blob(m.assetId))}#t=1" muted preload="metadata" playsinline></video>`)+(m.kind==='video'?'<span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span>':'')+(isNew(m.createdAt)?'<span class="new">Nuevo</span>':'')+(m.kind==='carrusel'?`<span class="ncar">❐ ${m.assets?.length||1}</span>`:'')};
+const card=m=>`<article class="item"><button class="thumb" data-open="${esc(m.id)}" aria-label="Abrir ${esc(m.title)}">${thumbHTML(m)}</button><div class="meta"><b>${esc(m.title||'Sin título')}</b><small>${esc(m.kind==='video'?'Reel':m.kind==='carrusel'?'Carrusel · '+(m.assets?.length||1)+' fotos':'Foto')} · ${esc(fmtDate(m.createdAt))}</small><div class="row" style="margin-top:auto"><button class="sm" data-open="${esc(m.id)}">Texto y versiones</button><button class="sm" data-dl="${esc(m.id)}">Descargar</button></div></div></article>`;
 const emptyMsg=k=>`<div class="empty"><h3>Muy pronto, aquí</h3><p style="margin:auto">${k==='foto'?'Las fotos':'Los vídeos'} aparecerán en cuanto Franz Mir Studio los termine.</p></div>`;
 const pub=()=>S.media.filter(m=>m.uso!=='animacion');
 const renderGal=()=>{
- for(const k of ['video','foto'])S.renderDir?.(k);
+ for(const k of ['video','carrusel','foto'])S.renderDir?.(k);
  const fotos=pub().filter(m=>m.kind==='foto');$('#g-home').innerHTML=fotos.length?fotos.slice(0,4).map(card).join(''):emptyMsg('foto');
  const an=S.media.filter(m=>m.uso==='animacion');$('#g-anim').innerHTML=an.length?an.map(m=>card(m).replace('</button>',inHero(m)?'<span class="inhero">En portada</span></button>':'</button>')).join(''):'<div class="empty">Aún no hay fondos subidos.</div>';
  renderCine();renderHero();
@@ -394,7 +424,7 @@ const spin=(quiet)=>{const n=cList.length;if(!n)return;const r=+$('#ring').datas
  const m=cList[a];$('#c-h').textContent=a===0?'El estreno de la semana':'Vídeos anteriores';
  $('#cinfo').dataset.id=m.id;
  $('#cinfo').innerHTML=`<div class="swap"><h3 style="font-size:28px">${esc(m.title||'Sin título')}</h3><p class="note" style="color:#a9a198">${esc(fmtDate(m.createdAt))}${m.hora?' · Mejor momento: '+esc(m.hora):''}</p><div class="panel"><div class="txt">${esc(m.caption||'Texto en preparación.')}</div><div class="hash">${esc(m.hashtags||'')}</div><div class="row" style="margin-top:12px"><button class="btn" data-dl="${esc(m.id)}">Descargar vídeo</button><button class="sm" data-cc="all">Copiar texto y hashtags</button><button class="sm" data-open="${esc(m.id)}">Crear nuestra versión</button></div></div></div>
- <div class="swap"><div class="phone"><div class="scr">${m.posterId?`<img src="${esc(blob(m.posterId))}" alt="">`:`<video src="${esc(blob(m.assetId))}#t=1" muted playsinline preload="metadata"></video>`}<div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>Lazareno Gourmet</div><div class="cap">${esc(m.caption||'')}</div></div></div></div><p class="note" style="text-align:center;color:#a9a198">Así quedará en Instagram</p></div>`};
+ <div class="swap"><div class="phone"><div class="scr">${m.posterId?`<img src="${esc(blob(m.posterId))}" alt="">`:`<video src="${esc(blob(m.assetId))}#t=1" muted playsinline preload="metadata"></video>`}<div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>{{NOMBRE}}</div><div class="cap">${esc(m.caption||'')}</div></div></div></div><p class="note" style="text-align:center;color:#a9a198">Así quedará en Instagram</p></div>`};
 const go=d=>{if(cList.length<2)return;cIdx+=d;spin()};
 $('#c-prev').onclick=()=>go(-1);$('#c-next').onclick=()=>go(1);
 $('#stage').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
@@ -420,8 +450,8 @@ const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;
  $('#d-hash').textContent=m.hashtags||'';
  $('#d-time').textContent=m.hora?'Mejor momento: '+m.hora:'';
  $('#d-media').innerHTML=(m.kind==='video'?`<video src="${esc(blob(m.assetId))}" ${m.posterId?`poster="${esc(blob(m.posterId))}"`:''} controls playsinline loop></video>`:`<img src="${esc(blob(m.assetId))}" alt="${esc(m.title)}">`)+
-  `<div class="side" aria-hidden="true"><span>♥<br>Me gusta</span><span>💬<br>Coment.</span><span>➤<br>Enviar</span></div><div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>Lazareno Gourmet</div><div class="cap"></div></div>`;
- prevText(m.caption||'');setHeroBtn();S.fillEdit?.(m);$('#my').value='';$('#opts').innerHTML='';renderVers();
+  `<div class="side" aria-hidden="true"><span>♥<br>Me gusta</span><span>💬<br>Coment.</span><span>➤<br>Enviar</span></div><div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>{{NOMBRE}}</div><div class="cap"></div></div>`;
+ prevText(m.caption||'');setHeroBtn();S.fillEdit?.(m);S.resetChat?.(m);S.carrDet?.(m);$('#my').value='';$('#opts').innerHTML='';renderVers();
  $('#ov-det').classList.add('on');document.body.style.overflow='hidden';$('#ov-det .x').focus()};
 const closeAll=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));document.body.style.overflow='';$('#d-media').innerHTML='';stopMic()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-dl],[data-close],[data-up]');if(!t)return;
@@ -439,7 +469,7 @@ document.querySelector('#ov-det').addEventListener('click',e=>{const b=e.target.
 
 /* download in high quality */
 const ext=m=>{const ct=m.originalType||m.contentType||'';return ct.includes('png')?'png':ct.includes('webp')?'webp':ct.includes('webm')?'webm':ct.includes('jpeg')||ct.includes('jpg')?'jpg':m.kind==='video'?'mp4':'jpg'};
-const download=async m=>{if(!m)return;const name=`lazareno-${(m.title||m.kind).normalize('NFD').replace(/[^\w]+/g,'-').toLowerCase()}.${ext(m)}`;
+const download=async m=>{if(!m)return;const name=`{{ID}}-${(m.title||m.kind).normalize('NFD').replace(/[^\w]+/g,'-').toLowerCase()}.${ext(m)}`;
  if(!S.dl){toast('La descarga no está disponible en esta vista');return}
  toast(m.originalId||(m.size>20e6)?'Descargando el original en máxima calidad… puede tardar un poco':'Preparando el archivo original…');
  try{const r=await fetch(blob(m.originalId||m.assetId));if(!r.ok)throw 0;const b=await r.blob();await S.dl.save({filename:name,data:b});toast('Descargado')}
@@ -461,7 +491,7 @@ mic.onclick=()=>{if(!S.dict)return;if(listening){stopMic();return}
 /* IA */
 const parseJSON=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('formato');return JSON.parse(t.slice(a,b+1))};
 const thinking='<p class="note"><span class="think"><i></i><i></i><i></i></span> La IA está escribiendo…</p>';
-$('#improve').onclick=async()=>{const m=S.cur,draft=$('#my').value.trim();if(!S.sample||!m)return;
+$('#improve').onclickViejo=async()=>{const m=S.cur,draft=$('#my').value.trim();if(!S.sample||!m)return;
  const plat=chip('#plat'),tone=chip('#tone'),btn=$('#improve');btn.disabled=true;$('#opts').innerHTML=thinking;
  const prompt=`${BRAND}
 
@@ -497,7 +527,7 @@ const setHeroBtn=()=>{const m=S.cur;if(m)$('#d-hero').textContent=inHero(m)?'Qui
 $('#d-hero').onclick=async()=>{const m=S.cur;if(!m)return;let l=heroList().filter(x=>x.id!==m.assetId);if(!inHero(m))l=[...l,{id:m.assetId,kind:m.kind}];
  try{await S.db.doc('config/site').set({hero:l,updatedAt:Date.now()});toast(inHero(m)?'Quitada de la portada':'Añadida a la portada');setTimeout(setHeroBtn,300)}catch{toast('No se pudo cambiar la portada')}};
 $('#d-del').onclick=async e=>{const b=e.currentTarget,m=S.cur;if(!m)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Eliminar para todos? Pulsa otra vez';return}
- try{await S.db.collection('media').doc(m.id).delete();for(const id of [m.assetId,m.posterId,m.originalId])if(id)await S.assets?.delete(id).catch(()=>{});closeAll();toast('Eliminado')}catch{toast('No se pudo eliminar')}
+ try{await S.db.collection('media').doc(m.id).delete();for(const id of [...new Set([m.assetId,m.posterId,m.originalId,...(m.assets||[]).flatMap(a=>[a.assetId,a.originalId])])])if(id)await S.assets?.delete(id).catch(()=>{});closeAll();toast('Eliminado')}catch{toast('No se pudo eliminar')}
  delete b.dataset.sure;b.textContent='Eliminar'};
 
 /* studio uploads */
@@ -526,15 +556,15 @@ const addFiles=fs=>{if(!S.assets||!S.db){toast('Solo el propietario puede subir 
 $('#s-file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventDefault();addFiles([...e.dataTransfer.files])};
 
-/* conexión con el servidor de Lazareno (Cloudflare) */
-(()=>{const st=$('#status');
- const api=async(metodo,ruta,cuerpo,tipo)=>{const r=await fetch(ruta,{method:metodo,credentials:'same-origin',headers:cuerpo===undefined?{}:{'content-type':tipo||'application/json'},body:cuerpo===undefined?undefined:(tipo?cuerpo:JSON.stringify(cuerpo))});
-  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'error');e.code=r.status===429?'rate_limited':r.status===403?'invalid_argument':r.status===413?'too_large':'error';throw e}return j};
+/* conexión con el servidor (Franz Mir Studio · Cloudflare) */
+(()=>{const st=$('#status');const CLI={{CLIENTE_JSON}};
+ const api=async(metodo,ruta,cuerpo,tipo)=>{if(/^\/api\//.test(ruta)&&!/^\/api\/(entrar|salir|archivo)/.test(ruta))ruta='/api/c/'+CLI.id+ruta.slice(4);const r=await fetch(ruta,{method:metodo,credentials:'same-origin',headers:cuerpo===undefined?{}:{'content-type':tipo||'application/json'},body:cuerpo===undefined?undefined:(tipo?cuerpo:JSON.stringify(cuerpo))});
+  const j=await r.json().catch(()=>({}));if(r.status===401&&!/entrar/.test(ruta)){location.href='/';return new Promise(()=>{})}if(!r.ok){const e=new Error(j.error||'error');e.code=r.status===429?'rate_limited':r.status===403?'invalid_argument':r.status===413?'too_large':'error';throw e}return j};
  /* almacén con «instantáneas» como antes */
  const oyentes={media:[],versiones:[],site:[]};let datos={media:[],versiones:[],site:{}},cargado=false;
  const snap=l=>({metadata:{fromCache:false},size:l.length,docs:l.map(d=>({id:d.id,data:()=>d}))});
  const emite=()=>{oyentes.media.forEach(f=>f(snap(datos.media)));oyentes.versiones.forEach(f=>f(snap(datos.versiones)));oyentes.site.forEach(f=>f({exists:true,data:()=>datos.site}))};
- let pend=null;const refresca=()=>pend||(pend=api('GET','/api/estado').then(j=>{datos=j;cargado=true;S.carpetas=j.carpetas||[];S.sync=j.sync||{};S.ver=j.ver;S.me=j.yo.nombre;fijaRol(j.yo);emite();S.renderFM?.();return j}).finally(()=>pend=null));
+ let pend=null;const refresca=()=>pend||(pend=api('GET','/api/estado').then(j=>{datos=j;cargado=true;S.carpetas=j.carpetas||[];S.sync=j.sync||{};S.ver=j.ver;if(S.canEdit!==undefined&&$('#k-txt')&&document.activeElement!==$('#k-txt'))$('#k-txt').value=j.site?.conocimiento||'';S.me=j.yo.nombre;fijaRol(j.yo);emite();S.renderFM?.();return j}).finally(()=>pend=null));
  const tras=p=>p.then(r=>{refresca().catch(()=>{});return r});
  const col=c=>({orderBy:()=>col(c),limit:()=>col(c),onSnapshot:(f)=>{oyentes[c].push(f);if(cargado)f(snap(datos[c]))},
   add:d=>tras(api('POST','/api/'+c,d)),doc:id=>({delete:()=>tras(api('DELETE','/api/'+c+'/'+encodeURIComponent(id)))})});
@@ -570,10 +600,10 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   dict.onState(({state})=>{listening=state==='listening';mic.classList.toggle('on',listening)})}
  /* roles y entrada */
  const fijaRol=yo=>{S.canEdit=yo.rol==='admin';const a=document.body.classList.contains('admin');document.body.classList.toggle('admin',S.canEdit);
-  $('#quien').textContent=S.canEdit?'Modo estudio abierto':'';$('#salir').hidden=!S.canEdit;$('#nav-est').textContent=S.canEdit?'Modo estudio':'🔒 Estudio';if(a!==S.canEdit)route()};
+  $('#quien').textContent=S.canEdit?'Franz · gestor':(yo.nombre||'');$('#salir').hidden=false;$('#salir').textContent=S.canEdit?'← Todos los clientes':'Cerrar sesión';$('#nav-est').textContent=S.canEdit?'Modo estudio':'🔒 Estudio';if(a!==S.canEdit)route()};
  let modo='entrar';
  const muestraLogin=(m='estudio')=>{modo=m;$('#login').hidden=false;$('#l-err').textContent='';$('#l-pin').value='';
-  $('#l-h').textContent=m==='estudio'?'Modo estudio':'Lazareno Gourmet';
+  $('#l-h').textContent=m==='estudio'?'Modo estudio':'{{NOMBRE}}';
   $('#l-p').textContent=m==='estudio'?'Solo para el gestor. Introduce el PIN del estudio.':'Estudio de contenidos. Entrad con vuestra clave.';
   $('#l-nombre').hidden=true;$('#l-nombre').value=localStorage.getItem('lz-nombre')||'';$('#l-cancel').hidden=m!=='estudio';
   setTimeout(()=>($('#l-nombre').hidden||$('#l-nombre').value?$('#l-pin'):$('#l-nombre')).focus(),50)};
@@ -591,34 +621,74 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  /* ── carpetas: galerías ordenadas ── */
  S.dir={video:'',foto:''};S.carpetas=S.carpetas||[];
  const dentroDe=(x,b)=>!b||x===b||x.startsWith(b+'/');
- const nombreDe=r=>r.split('/').pop();
+ const nombreDe=r=>r.split('/').pop();const NK={video:'Reels',foto:'Fotos',carrusel:'Carruseles'};
  const hijas=(k,b)=>{const set=new Set();for(const c of S.carpetas)if(c.kind===k&&c.ruta!==b&&dentroDe(c.ruta,b)){const resto=b?c.ruta.slice(b.length+1):c.ruta;set.add((b?b+'/':'')+resto.split('/')[0])}return [...set].sort((x,y)=>x.localeCompare(y,'es'))};
  const existe=(k,r)=>!r||S.carpetas.some(c=>c.kind===k&&c.ruta===r);
  S.renderDir=k=>{if(!existe(k,S.dir[k]))S.dir[k]='';const b=S.dir[k],todas=pub().filter(m=>m.kind===k);
   const subs=hijas(k,b).map(r=>({r,items:todas.filter(m=>dentroDe(m.carpeta||'',r))})).filter(x=>x.items.length||S.canEdit);
   const aqui=todas.filter(m=>(m.carpeta||'')===b);
   const segs=b?b.split('/'):[];
-  $('#cr-'+k).innerHTML=(subs.length||b)?[`<button class="sm${b?'':' on'}" data-dir="${k}|">${k==='video'?'Todos los vídeos':'Todas las fotos'}</button>`,...segs.map((s,i)=>`<span>›</span><button class="sm${i===segs.length-1?' on':''}" data-dir="${esc(k+'|'+segs.slice(0,i+1).join('/'))}">${esc(s)}</button>`)].join(''):'';
-  const fold=x=>`<article class="item fold"><button class="thumb" data-dir="${esc(k+'|'+x.r)}" aria-label="Abrir carpeta ${esc(nombreDe(x.r))}">${x.items[0]?thumbHTML(x.items[0]).replace(/<span class="(play|new)"[\s\S]*?<\/span>/g,''):'<span class="fempty">Vacía</span>'}<span class="fname">📁 ${esc(nombreDe(x.r))}</span></button><div class="meta"><b>${esc(nombreDe(x.r))}</b><small>${x.items.length} ${x.items.length===1?'pieza':'piezas'}</small></div></article>`;
+  $('#cr-'+k).innerHTML=(subs.length||b)?[`<button class="sm${b?'':' on'}" data-dir="${k}|">${k==='video'?'Todos los reels':k==='carrusel'?'Todos los carruseles':'Todas las fotos'}</button>`,...segs.map((s,i)=>`<span>›</span><button class="sm${i===segs.length-1?' on':''}" data-dir="${esc(k+'|'+segs.slice(0,i+1).join('/'))}">${esc(s)}</button>`)].join(''):'';
+  const fold=x=>`<article class="item fold"><button class="thumb" data-dir="${esc(k+'|'+x.r)}" aria-label="Abrir carpeta ${esc(nombreDe(x.r))}">${x.items[0]?thumbHTML(x.items[0]).replace(/<span class="(play|new|ncar)"[\s\S]*?<\/span>/g,''):'<span class="fempty">Vacía</span>'}<span class="fname">📁 ${esc(nombreDe(x.r))}</span></button><div class="meta"><b>${esc(nombreDe(x.r))}</b><small>${x.items.length} ${x.items.length===1?'pieza':'piezas'}</small></div></article>`;
   $('#g-'+k).innerHTML=(subs.map(fold).join('')+aqui.map(card).join(''))||emptyMsg(k)};
  document.addEventListener('click',e=>{const t=e.target.closest('[data-dir]');if(!t)return;const i=t.dataset.dir.indexOf('|'),k=t.dataset.dir.slice(0,i);S.dir[k]=t.dataset.dir.slice(i+1);S.renderDir(k);$('#cr-'+k).scrollIntoView({block:'nearest'})});
  /* ── estudio: gestor de carpetas ── */
- const opcionesCarpeta=(k,sel)=>[`<option value="">${k==='video'?'Vídeos':'Fotos'} (sin carpeta)</option>`,...S.carpetas.filter(c=>c.kind===k).map(c=>`<option value="${esc(c.ruta)}"${c.ruta===sel?' selected':''}>${'— '.repeat(c.ruta.split('/').length-1)}${esc(nombreDe(c.ruta))}</option>`)].join('');
+ const opcionesCarpeta=(k,sel)=>[`<option value="">${NK[k]} (sin carpeta)</option>`,...S.carpetas.filter(c=>c.kind===k).map(c=>`<option value="${esc(c.ruta)}"${c.ruta===sel?' selected':''}>${'— '.repeat(c.ruta.split('/').length-1)}${esc(nombreDe(c.ruta))}</option>`)].join('');
  const carpetaAccion=async(o)=>{try{const r=await api('POST','/api/carpetas',o);if(r.error)throw new Error(r.error);await refresca();toast('Carpetas al día')}catch(e){toast(e.message||'No se pudo')}};
  S.renderFM=()=>{if(!S.canEdit)return;
-  for(const k of ['foto','video']){const l=S.carpetas.filter(c=>c.kind===k),todas=pub().filter(m=>m.kind===k);
+  for(const k of ['foto','video','carrusel']){const l=S.carpetas.filter(c=>c.kind===k),todas=pub().filter(m=>m.kind===k);
    $('#fm-'+k).innerHTML=(l.length?l.map(c=>{const n=todas.filter(m=>dentroDe(m.carpeta||'',c.ruta)).length,d=c.ruta.split('/').length-1;
     return `<div class="frow" style="padding-left:${12+d*22}px"><b>📁 ${esc(nombreDe(c.ruta))}</b><small>${n}</small><span class="row"><button class="sm" data-fa="sub" data-k="${k}" data-r="${esc(c.ruta)}">+ Subcarpeta</button><button class="sm" data-fa="ren" data-k="${k}" data-r="${esc(c.ruta)}">Renombrar</button><button class="sm" data-fa="del" data-k="${k}" data-r="${esc(c.ruta)}">Borrar</button></span></div>`}).join(''):'<p class="note">Aún no hay carpetas.</p>')}
-  const cf=$('#s-cf').value,cv=$('#s-cv').value;$('#s-cf').innerHTML=opcionesCarpeta('foto',cf);$('#s-cv').innerHTML=opcionesCarpeta('video',cv);
+  const cf=$('#s-cf').value,cv=$('#s-cv').value,cc=$('#s-cc').value;$('#s-cf').innerHTML=opcionesCarpeta('foto',cf);$('#s-cv').innerHTML=opcionesCarpeta('video',cv);$('#s-cc').innerHTML=opcionesCarpeta('carrusel',cc);
   if(S.cur)$('#e-car').innerHTML=opcionesCarpeta(S.cur.kind,S.cur.carpeta||'');
   S.renderSync()};
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-fa],[data-fnew]');if(!b)return;
-  if(b.dataset.fnew){const k=b.dataset.fnew,n=prompt(`Nombre de la nueva carpeta de ${k==='video'?'vídeos':'fotos'} (ej.: Lifestyle, Colaboradores, Diciembre 2026)`);if(n?.trim())carpetaAccion({accion:'crear',kind:k,ruta:n.trim()});return}
+  if(b.dataset.fnew){const k=b.dataset.fnew,n=prompt(`Nombre de la nueva carpeta de ${NK[k].toLowerCase()} (ej.: Lifestyle, Colaboradores, Diciembre 2026)`);if(n?.trim())carpetaAccion({accion:'crear',kind:k,ruta:n.trim()});return}
   const {fa,k,r}=b.dataset;
   if(fa==='sub'){const n=prompt(`Nueva carpeta dentro de «${nombreDe(r)}»`);if(n?.trim())carpetaAccion({accion:'crear',kind:k,ruta:r+'/'+n.trim()})}
   if(fa==='ren'){const n=prompt('Nuevo nombre',nombreDe(r));if(n?.trim()&&n.trim()!==nombreDe(r)){const padre=r.includes('/')?r.slice(0,r.lastIndexOf('/'))+'/':'';carpetaAccion({accion:'renombrar',kind:k,ruta:r,nueva:padre+n.trim()})}}
   if(fa==='del'){if(confirm(`¿Borrar la carpeta «${nombreDe(r)}»? Las fotos y vídeos que tenga no se borran: pasan a la carpeta de arriba.`))carpetaAccion({accion:'borrar',kind:k,ruta:r})}});
  /* ── estudio: editar una pieza ── */
+
+ /* ── galería como la del móvil: seleccionar, arrastrar y mover ── */
+ S.sel={k:null,ids:new Set()};
+ const barraSel=document.createElement('div');barraSel.id='selbar';document.body.appendChild(barraSel);
+ const KS=['foto','video','carrusel'],galDe=el=>KS.find(k=>el.closest('#g-'+k));
+ const pintaSel=()=>{const {k,ids}=S.sel;document.body.classList.toggle('selmode',!!k);
+  document.querySelectorAll('.gal .item[data-mid]').forEach(el=>el.classList.toggle('sel',ids.has(el.dataset.mid)));
+  if(!k){barraSel.innerHTML='';return}
+  barraSel.innerHTML=`<b>${ids.size} ${ids.size===1?'seleccionada':'seleccionadas'}</b><button class="sm" data-sa="todo">Todo</button><select id="sel-dest" aria-label="Mover a">${opcionesCarpeta(k,S.dir[k])}</select><button class="btn" data-sa="mover"${ids.size?'':' disabled'}>Mover</button><button class="sm" data-sa="nueva">+ Carpeta nueva</button><button class="sm" data-sa="fin">Hecho</button>`};
+ const _rd=S.renderDir;S.renderDir=k=>{_rd(k);if(!S.canEdit){S.sel={k:null,ids:new Set()};pintaSel();return}
+  const cr=$('#cr-'+k),g=$('#g-'+k);
+  if(!cr.querySelector('[data-dir]'))cr.innerHTML=`<button class="sm on" data-dir="${k}|">${NK[k]==='Reels'?'Todos los reels':NK[k]==='Carruseles'?'Todos los carruseles':'Todas las fotos'}</button>`;
+  cr.insertAdjacentHTML('beforeend',`<button class="sm selbtn" data-sel="${k}">${S.sel.k===k?'Hecho':'Seleccionar'}</button>`);
+  cr.querySelectorAll('[data-dir]').forEach(b=>b.dataset.drop=b.dataset.dir);
+  g.querySelectorAll('.item').forEach(el=>{const d=el.querySelector('[data-dir]');if(el.classList.contains('fold')&&d){el.dataset.drop=d.dataset.dir;return}const o=el.querySelector('[data-open]');if(o){el.dataset.mid=o.dataset.open;el.draggable=true}});
+  pintaSel()};
+ const mover=async(k,ids,r)=>{if(!ids.length)return;try{for(const id of ids){const x=await api('PATCH','/api/media/'+encodeURIComponent(id),{carpeta:r});if(x?.error)throw new Error(x.error)}
+  S.sel.ids.clear();await refresca();S.renderDir(k);toast(`${ids.length} ${ids.length===1?'pieza movida':'piezas movidas'} a ${r?'«'+nombreDe(r)+'»':NK[k]}`)}catch(e){toast(e.message||'No se pudo mover')}};
+ let lp=null,lpHecho=false;
+ document.addEventListener('click',e=>{
+  if(lpHecho){lpHecho=false;e.preventDefault();e.stopPropagation();return}
+  const sb=e.target.closest('[data-sel]');if(sb){e.stopPropagation();const k=sb.dataset.sel;S.sel=S.sel.k===k?{k:null,ids:new Set()}:{k,ids:new Set()};S.renderDir(k);return}
+  if(!S.sel.k)return;const it=e.target.closest('.item[data-mid]');
+  if(it&&galDe(it)===S.sel.k){e.preventDefault();e.stopPropagation();const id=it.dataset.mid;S.sel.ids.has(id)?S.sel.ids.delete(id):S.sel.ids.add(id);pintaSel()}},true);
+ barraSel.addEventListener('click',async e=>{const a=e.target.closest('[data-sa]')?.dataset.sa;if(!a)return;const k=S.sel.k;
+  if(a==='fin'){S.sel={k:null,ids:new Set()};S.renderDir(k);return}
+  if(a==='todo'){const ids=[...document.querySelectorAll('#g-'+k+' .item[data-mid]')].map(x=>x.dataset.mid);const all=ids.length&&ids.every(i=>S.sel.ids.has(i));ids.forEach(i=>all?S.sel.ids.delete(i):S.sel.ids.add(i));pintaSel();return}
+  if(a==='nueva'){const b=S.dir[k],n=prompt('Nombre de la carpeta nueva'+(b?` (dentro de «${nombreDe(b)}»)`:''));if(!n?.trim())return;const r=(b?b+'/':'')+n.trim().replace(/\//g,'-');await carpetaAccion({accion:'crear',kind:k,ruta:r});if(S.sel.ids.size)await mover(k,[...S.sel.ids],r);else S.renderDir(k);return}
+  if(a==='mover')await mover(k,[...S.sel.ids],$('#sel-dest').value)});
+ // Ratón: arrastra una pieza (o todas las seleccionadas) encima de una carpeta o de la ruta de arriba.
+ let arr=null;
+ document.addEventListener('dragstart',e=>{const it=S.canEdit&&e.target.closest?.('.item[data-mid]');const k=it&&galDe(it);if(!k)return;const id=it.dataset.mid;const ids=S.sel.k===k&&S.sel.ids.has(id)?[...S.sel.ids]:[id];arr={k,ids};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',ids.join(','))});
+ const limpiaDrop=()=>document.querySelectorAll('.dropon').forEach(x=>x.classList.remove('dropon'));
+ document.addEventListener('dragend',()=>{arr=null;limpiaDrop()});
+ document.addEventListener('dragover',e=>{const t=arr&&e.target.closest?.('[data-drop]');if(!t||!t.dataset.drop.startsWith(arr.k+'|'))return;e.preventDefault();if(!t.classList.contains('dropon')){limpiaDrop();t.classList.add('dropon')}});
+ document.addEventListener('drop',e=>{const t=arr&&e.target.closest?.('[data-drop]');if(!t||!t.dataset.drop.startsWith(arr.k+'|'))return;e.preventDefault();const d=t.dataset.drop;const {k,ids}=arr;arr=null;limpiaDrop();mover(k,ids,d.slice(d.indexOf('|')+1))});
+ // Móvil: mantén pulsada una foto para empezar a seleccionar, como en la galería del teléfono.
+ document.addEventListener('touchstart',e=>{const it=S.canEdit&&e.target.closest('.item[data-mid]');const k=it&&galDe(it);if(!k)return;const id=it.dataset.mid;lpHecho=false;clearTimeout(lp);
+  lp=setTimeout(()=>{lpHecho=true;if(S.sel.k!==k){S.sel={k,ids:new Set()};S.renderDir(k)}S.sel.ids.add(id);pintaSel();navigator.vibrate?.(15)},480)},{passive:true});
+ ['touchend','touchmove','touchcancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lp),{passive:true}));
  S.fillEdit=m=>{if(!S.canEdit)return;$('#e-title').value=m.title||'';$('#e-cap').value=m.caption||'';$('#e-hash').value=m.hashtags||'';$('#e-hora').value=m.hora||'';$('#e-car').innerHTML=opcionesCarpeta(m.kind,m.carpeta||'');$('#e-car').disabled=m.uso==='animacion'};
  $('#e-save').onclick=async()=>{const m=S.cur;if(!m)return;const c={title:$('#e-title').value.trim(),caption:$('#e-cap').value.trim(),hashtags:$('#e-hash').value.trim(),hora:$('#e-hora').value.trim()};if(m.uso!=='animacion')c.carpeta=$('#e-car').value;
   try{await api('PATCH','/api/media/'+encodeURIComponent(m.id),c);await refresca();const n=pick(m.id);if(n)openDet(n.id);toast('Cambios guardados para todos')}catch(e){toast('No se pudo guardar')}};
@@ -632,6 +702,58 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   st.innerHTML=t};
  $('#sync').onclick=async()=>{const b=$('#sync');b.disabled=true;try{S.sync=await api('POST','/api/sync/pedir');S.renderSync();toast('Señal enviada: el Mac sube lo nuevo y guarda lo de la web')}catch{toast('No se pudo enviar la señal')}setTimeout(()=>b.disabled=false,3000)};
  setInterval(async()=>{if(!S.canEdit||document.hidden||location.hash!=='#estudio')return;try{S.sync=await api('GET','/api/sync');S.renderSync();const v=S.ver;await refresca()}catch{}},6000);
+ /* ── lo que la IA debe saber ── */
+ $('#k-save').onclick=async()=>{try{await api('PUT','/api/site',{conocimiento:$('#k-txt').value.trim()});await refresca();toast('Guardado: la IA ya lo sabe')}catch{toast('No se pudo guardar')}};
+ /* ── conversación con la IA ── */
+ S.chat=[];
+ const pintaChat=()=>{const opts=[];$('#chat').innerHTML=S.chat.map(m=>{if(m.role==='user')return `<div class="bub yo">${esc(m.content)}</div>`;
+   let h=`<div class="bub ia">${esc(m.respuesta||'')}`;if(m.texto){const i=opts.push({texto:m.texto,hashtags:m.hashtags||''})-1;h+=`<div class="opt"><div class="txt">${esc(m.texto)}</div>${m.hashtags?`<div class="hash">${esc(m.hashtags)}</div>`:''}<div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-op="${i}">Ver en el móvil</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`}
+   return h+'</div>'}).join('');S.opts=opts;$('#chat').scrollTop=1e9};
+ S.resetChat=()=>{S.chat=[];$('#chat').innerHTML='';$('#opts').innerHTML=''};
+ $('#chat-new').onclick=()=>S.resetChat();
+ const pideJSON=t=>{try{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw 0;return JSON.parse(t.slice(a,b+1))}catch{return {respuesta:t.trim()}}};
+ const enviar=async()=>{const m=S.cur,txt=$('#my').value.trim();if(!m)return;if(!txt&&S.chat.length){$('#my').focus();return}
+  const plat=chip('#plat'),tone=chip('#tone'),btn=$('#improve');
+  S.chat.push({role:'user',content:txt||'Escríbenos tú un texto para esta pieza.'});$('#my').value='';pintaChat();
+  $('#chat').insertAdjacentHTML('beforeend','<div class="bub ia"><span class="think"><i></i><i></i><i></i></span></div>');$('#chat').scrollTop=1e9;btn.disabled=true;
+  const sistema=`Estás conversando con los propietarios del negocio, como un compañero creativo en un chat. Pieza: ${m.kind==='video'?'reel de vídeo':m.kind==='carrusel'?'carrusel de fotos':'foto'} titulada «${m.title||''}».
+Texto sugerido actual: ${m.caption||'ninguno'}. Hashtags actuales: ${m.hashtags||'ninguno'}.
+Red social elegida: ${plat}. Tono elegido: ${tone}. ${plat==='TikTok'?'TikTok: corto, directo y con gancho.':plat==='Google'?'Google Business: sin hashtags, 2-3 frases.':plat==='Facebook'?'Facebook: algo más narrativo, pocos hashtags.':'Instagram: 2-4 frases y 8-12 hashtags.'}
+Cómo conversar: entiende lo que quieren aunque lo digan dictado, con muletillas o a medias. Usa SUS palabras y SUS nombres de productos (si dicen cómo se llama algo, ese es el nombre). Si les falta algo esencial, pregunta UNA sola cosa breve; si no, dales ya el texto listo para copiar y pegar. Si piden cambios, rehaz el texto. No inventes precios, fechas ni datos.
+Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","texto":"el post completo listo para copiar, o vacío si aún preguntas","hashtags":"hashtags o vacío"}`;
+  try{const r=await api('POST','/api/ia',{sistema,messages:S.chat.map(x=>({role:x.role,content:x.role==='user'?x.content:[x.respuesta,x.texto,x.hashtags].filter(Boolean).join('\n\n')}))});
+   const j=pideJSON(r.text);S.chat.push({role:'assistant',respuesta:String(j.respuesta||''),texto:String(j.texto||''),hashtags:String(j.hashtags||'')});
+   if(j.texto)prevText(String(j.texto))}
+  catch(e){S.chat.push({role:'assistant',respuesta:'No me ha llegado bien. ¿Me lo repetís?'})}
+  btn.disabled=false;pintaChat()};
+ $('#improve').onclick=enviar;
+ $('#my').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();enviar()}});
+ /* ── carruseles ── */
+ S.carrDet=m=>{if(m.kind!=='carrusel')return;const l=m.assets?.length?m.assets:[{assetId:m.assetId}];
+  const sc=$('#d-media');const ui=sc.querySelector('.ui'),side=sc.querySelector('.side');
+  sc.innerHTML=`<div class="carr">${l.map(a=>`<img src="${esc(blob(a.assetId))}" alt="">`).join('')}</div><div class="carr-dots">${l.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;if(side)sc.append(side);if(ui)sc.append(ui);
+  const c=sc.querySelector('.carr');c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/c.clientWidth);sc.querySelectorAll('.carr-dots i').forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
+  $('#d-info').textContent=`Carrusel · ${l.length} fotos · ${fmtDate(m.createdAt)}`;prevText(m.caption||'')};
+ const extDeTipo=t=>t.includes('png')?'png':t.includes('webp')?'webp':t.includes('heic')?'heic':'jpg';
+ const descargaCarrusel=async m=>{const l=m.assets||[];toast(`Preparando ${l.length} fotos en máxima calidad…`);
+  try{const files=[];let i=1;for(const a of l){const r=await fetch(blob(a.originalId||a.assetId));const b=await r.blob();files.push(new File([b],`${CLI.id}-${(m.title||'carrusel').normalize('NFD').replace(/[^\w]+/g,'-').toLowerCase()}-${String(i++).padStart(2,'0')}.${extDeTipo(a.originalType||a.contentType||'')}`,{type:b.type}))}
+   if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare?.({files})){await navigator.share({files});return}
+   for(const f of files){const u=URL.createObjectURL(f),a=Object.assign(document.createElement('a'),{href:u,download:f.name});document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400));setTimeout(()=>URL.revokeObjectURL(u),60000)}toast('Descargadas')}
+  catch(e){if(e?.name!=='AbortError')toast('No se pudo descargar')}};
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-dl]');if(!t)return;const m=pick(t.dataset.dl);if(m?.kind==='carrusel'){e.stopImmediatePropagation();descargaCarrusel(m)}},true);
+ $('#d-dl').addEventListener('click',e=>{if(S.cur?.kind==='carrusel'){e.stopImmediatePropagation();descargaCarrusel(S.cur)}},true);
+ const subeCarrusel=async fs=>{const fotos=fs.filter(f=>f.type.startsWith('image/'));if(fotos.length<2){toast('Un carrusel necesita al menos 2 fotos');return}
+  const say=qRow({name:`Carrusel de ${fotos.length} fotos`});try{const assets=[];let n=0;
+   for(const f of fotos){say(`Subiendo foto ${++n} de ${fotos.length}…`);const a=await S.assets.upload(f);assets.push({assetId:a.id,contentType:a.contentType||f.type,size:a.sizeBytes||f.size})}
+   const doc={kind:'carrusel',uso:'entrega',carpeta:$('#s-cc').value,title:nice(fotos[0].name)||'Carrusel',notes:'',assetId:assets[0].assetId,posterId:'',assets,contentType:assets[0].contentType,size:assets.reduce((x,a)=>x+a.size,0),createdAt:Date.now(),caption:'',hashtags:'',hora:''};
+   if($('#s-ai').checked){say('La IA escribe el texto…');try{const img=await small(fotos[0]);const r=await S.sample(`Vamos a publicar un carrusel de ${fotos.length} fotos; te paso la primera. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases, invitando a deslizar","hashtags":"8-12 hashtags","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{images:img?[img]:[]});
+    const j=parseJSON(r.text);Object.assign(doc,{title:String(j.title||doc.title).slice(0,80),caption:String(j.caption||''),hashtags:String(j.hashtags||''),hora:String(j.hora||'')})}catch{}}
+   await S.db.collection('media').add(doc);say('Listo · carrusel publicado');toast('Carrusel publicado')}catch(e){say('Error al subir: prueba otra vez')}};
+ const addFiles2=fs=>{if($('#s-uso').value==='carrusel')subeCarrusel(fs);else addFiles(fs)};
+ $('#s-file').onchange=e=>{addFiles2([...e.target.files]);e.target.value=''};
+ $('#s-drop').ondrop=e=>{e.preventDefault();addFiles2([...e.dataTransfer.files])};
+ /* ── volver / salir ── */
+ $('#salir').onclick=async()=>{if(S.canEdit){location.href='/';return}await api('POST','/api/salir').catch(()=>{});location.href='/'};
  /* arranque */
  refresca().then(()=>{st.textContent='Biblioteca al día · '+datos.media.filter(m=>m.uso!=='animacion').length+' piezas'}).catch(()=>{st.textContent='No se pudo cargar la biblioteca. Recargad la página.'});
  setInterval(()=>{if(!document.hidden)refresca().catch(()=>{})},20000);

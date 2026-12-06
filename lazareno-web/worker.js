@@ -1,16 +1,18 @@
-// Lazareno Gourmet · portal de contenidos en Cloudflare (Worker + Durable Object + KV + Workers AI).
-// - La web, el manifiesto, el service worker y los iconos van dentro del propio Worker (módulos).
-// - Los vídeos y fotos se guardan en Workers KV (máx. 25 MiB por archivo).
-// - La biblioteca (piezas, versiones, portada) vive en un Durable Object: un único sitio, siempre al día.
-// - La web se ve sin clave. Solo el Modo estudio (subir, borrar, portada) pide el PIN del gestor.
-//   El PIN nunca está en el código: llega como secreto al publicar (PIN_ADMIN, CLAVE).
-import INDEX from "./index.html";
+// Franz Mir Studio · portal de contenidos para clientes en Cloudflare (Worker + Durable Objects + KV + IA).
+// - Entrada con usuario y contraseña. Cada cliente ve solo su portal (mismo sistema, su propio estilo).
+// - Franz (gestor) entra con su usuario y su PIN y ve todos los clientes; el Modo estudio es solo suyo.
+// - Archivos en Workers KV (trozos de 24 MB para los grandes); biblioteca de cada cliente en su Durable Object.
+// - Claves fuera del código: PIN_ADMIN, CLAVE (firma de sesiones), CLAVES_CLIENTES y ANTHROPIC_API_KEY son secretos.
+import PORTAL from "./portal.html";
+import ENTRADA from "./entrada.html";
 import SW from "./sw.js.txt";
 import MANIFEST from "./manifest.webmanifest";
 import I180 from "./icono-180.png";
 import I192 from "./icono-192.png";
 import I512 from "./icono-512.png";
 import IMASK from "./icono-maskable-512.png";
+import { CLIENTES, clientePorUsuario, normaliza } from "./clientes.js";
+const DOMINIO = "https://franzmirstudio.pages.dev";
 
 const ESTATICOS = {
   "/manifest.webmanifest": [MANIFEST, "application/manifest+json"],
@@ -48,30 +50,43 @@ async function cookie(env, s) {
   return `lz=${encodeURIComponent(datos + "~" + (await firma(env.CLAVE, datos)))}; Path=/; Max-Age=${DIAS * 86400}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-const almacen = (env) => env.DB.get(env.DB.idFromName("lazareno"));
-const pideDB = (env, op, datos) => almacen(env).fetch("https://db/", { method: "POST", body: JSON.stringify({ op, ...datos }) }).then((r) => r.json());
+const almacen = (env, cliente) => env.DB.get(env.DB.idFromName(cliente));
+const pideEn = (env, cliente, op, datos) => almacen(env, cliente).fetch("https://db/", { method: "POST", body: JSON.stringify({ op, ...datos }) }).then((r) => r.json());
+const escHTML = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// El portal es una plantilla: se rellena con los datos y el estilo de cada cliente.
+function portalDe(id) {
+  const c = CLIENTES[id];
+  const v = { ID: id, NOMBRE: escHTML(c.nombre), CORTO: escHTML(c.corto), LUGAR: escHTML(c.lugar), FUENTES: c.fuentes, LOGO: c.logo, ADORNO: c.adorno,
+    ANILLO: escHTML(c.anillo), EJEMPLO: escHTML(c.ejemplo), HORAS_INTRO: escHTML(c.horasIntro), TEMA: c.tema || "",
+    HORAS: c.horas.map(([h, t]) => `<div><b>${escHTML(h)}</b>${escHTML(t)}</div>`).join("\n   "),
+    CINTA_JSON: JSON.stringify(c.cinta), MARCA_JSON: JSON.stringify(c.marca), CLIENTE_JSON: JSON.stringify({ id, nombre: c.nombre, corto: c.corto }) };
+  return PORTAL.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in v ? v[k] : m));
+}
 const nuevoId = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
 
 // ── IA: Claude si hay clave ANTHROPIC_API_KEY; si no, Workers AI (gratis en la cuenta) ──
-async function ia(env, prompt, imagen) {
+async function ia(env, { system = "", messages, imagen = null }) {
   if (env.ANTHROPIC_API_KEY) {
-    const content = imagen ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: imagen } }, { type: "text", text: prompt }] : prompt;
+    const msgs = messages.map((m, i) => (i === 0 && imagen && m.role === "user") ? { role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: imagen } }, { type: "text", text: m.content }] } : m);
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: env.MODELO || "claude-sonnet-5-5", max_tokens: 1500, messages: [{ role: "user", content }] }) });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j?.error?.message || "ia");
-    return j.content.map((b) => b.text || "").join("");
+      body: JSON.stringify({ model: env.MODELO || "claude-sonnet-5-5", max_tokens: 2000, ...(system ? { system } : {}), messages: msgs }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return j.content.map((b) => b.text || "").join("");
+    // Sin saldo, clave mal o servicio caído: sigue con la IA gratuita de Cloudflare.
+    if (![401, 402, 403, 429].includes(r.status) && r.status < 500) throw new Error(j?.error?.message || "ia");
   }
-  if (imagen) {
+  const sis = (system ? system + "\n\n" : "") + "Respondes siempre en español de España.";
+  if (imagen && messages.length === 1) {
     try {
       const bytes = [...Uint8Array.from(atob(imagen), (c) => c.charCodeAt(0))];
+      const prompt = sis + "\n\n" + messages[0].content;
       const pide = () => env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt, image: bytes, max_tokens: 900 });
       let r;
       try { r = await pide(); } catch (e) { if (!/agree/i.test(String(e))) throw e; await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt: "agree" }); r = await pide(); }
       if (r?.response) return r.response;
     } catch {}
   }
-  const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: "Respondes siempre en español de España y solo con el JSON que se pide." }, { role: "user", content: prompt }], max_tokens: 1500 });
+  const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sis }, ...messages], max_tokens: 1500 });
   return typeof r.response === "string" ? r.response : JSON.stringify(r.response);
 }
 
@@ -119,53 +134,53 @@ async function sirveArchivo(req, env, id) {
   return new Response(value, { headers: { ...base, "content-length": String(total) } });
 }
 
+const HTML = (t) => new Response(t, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex, nofollow", "referrer-policy": "same-origin" } });
+const ir = (a) => new Response(null, { status: 302, headers: { location: a } });
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname, metodo = req.method;
-    // El enlace bueno es el de Pages (sin el nombre de la cuenta): quien entre por workers.dev va allí.
-    if (url.hostname.endsWith(".workers.dev")) return Response.redirect("https://redeslazarenogourmetaranjuez.pages.dev" + p + url.search, 301);
+    // Enlaces antiguos (workers.dev y la web de Lazareno) → Franz Mir Studio
+    if (url.hostname.endsWith(".workers.dev") || url.hostname.startsWith("redeslazarenogourmetaranjuez.")) return Response.redirect(DOMINIO + (p.startsWith("/m/") ? p : "/"), 301);
     if (ESTATICOS[p]) return new Response(ESTATICOS[p][0], { headers: { "content-type": ESTATICOS[p][1], "cache-control": p === "/sw.js" ? "no-cache" : "public, max-age=86400" } });
-    if (p === "/" || p === "/index.html") return new Response(INDEX, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex, nofollow", "referrer-policy": "same-origin" } });
     if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
+    const s = await sesion(req, env);
+    const admin = s?.rol === "admin";
+    const claves = (() => { try { return JSON.parse(env.CLAVES_CLIENTES || "{}"); } catch { return {}; } })();
 
-    // ── Entrar con clave ──
-    if (p === "/api/entrar" && metodo === "POST") {
+    // ── Página de entrada (usuario y contraseña) ──
+    if (p === "/" || p === "/index.html") {
+      if (s?.rol === "cliente" && CLIENTES[s.cliente]) return ir("/c/" + s.cliente + "/");
+      return HTML(ENTRADA.replace("{{SESION_JSON}}", JSON.stringify(admin ? { rol: "admin", nombre: s.nombre, clientes: Object.entries(CLIENTES).map(([id, c]) => ({ id, nombre: c.nombre })) } : null)));
+    }
+    if (p === "/api/login" && metodo === "POST") {
       const ip = req.headers.get("cf-connecting-ip") || "?";
-      const freno = await pideDB(env, "freno", { ip });
-      if (freno.bloqueado) return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
-      const { pin = "", nombre = "" } = await req.json().catch(() => ({}));
-      const actual = await sesion(req, env);
-      const rol = "admin";
-      if (!igual(String(pin), String(env.PIN_ADMIN))) { await pideDB(env, "fallo", { ip }); return json({ error: "PIN incorrecto" }, 401); }
-      await pideDB(env, "acierto", { ip });
-      const quien = String(nombre || actual?.nombre || "").trim().slice(0, 40) || (rol === "admin" ? "Franz" : "Lazareno");
-      const s = { rol, nombre: quien, exp: Date.now() + DIAS * 864e5 };
-      return json({ rol, nombre: quien }, 200, { "set-cookie": await cookie(env, s) });
+      if ((await pideEn(env, "_studio", "freno", { ip })).bloqueado) return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
+      const { usuario = "", clave = "" } = await req.json().catch(() => ({}));
+      const u = normaliza(usuario);
+      let ses = null;
+      if (["franz", "franzmir", "franzmirstudio", "fran", "franmira", "franmirastudio"].includes(u) && igual(String(clave), String(env.PIN_ADMIN))) ses = { rol: "admin", nombre: "Franz" };
+      else { const id = clientePorUsuario(usuario); if (id && claves[id] && igual(String(clave), String(claves[id]))) ses = { rol: "cliente", cliente: id, nombre: CLIENTES[id].corto }; }
+      if (!ses) { await pideEn(env, "_studio", "fallo", { ip }); return json({ error: "Usuario o contraseña incorrectos" }, 401); }
+      await pideEn(env, "_studio", "acierto", { ip });
+      ses.exp = Date.now() + DIAS * 864e5;
+      return json({ rol: ses.rol, destino: ses.rol === "cliente" ? "/c/" + ses.cliente + "/" : "/" }, 200, { "set-cookie": await cookie(env, ses) });
     }
     if (p === "/api/salir") return json({ ok: true }, 200, { "set-cookie": "lz=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" });
 
-    const s = (await sesion(req, env)) || { rol: "ver", nombre: "Equipo Lazareno" };
-    if (p.startsWith("/m/")) return sirveArchivo(req, env, p.slice(3));
-    if (!p.startsWith("/api/")) return Response.redirect(url.origin + "/", 302);
-    const admin = s.rol === "admin";
-    const yo = { rol: s.rol, nombre: s.nombre };
-
-    if (p === "/api/estado" && metodo === "GET") {
-      const e = await pideDB(env, "leer", {});
-      if (!admin) delete e.sync;
-      return json({ ...e, yo });
+    // ── Portal de cada cliente ──
+    const mc = p.match(/^\/c\/([a-z0-9-]+)\/?$/);
+    if (mc) {
+      if (!CLIENTES[mc[1]]) return ir("/");
+      if (!s || (!admin && s.cliente !== mc[1])) return ir("/");
+      if (!p.endsWith("/")) return ir(p + "/");
+      return HTML(portalDe(mc[1]));
     }
-    // Carpetas (solo gestor)
-    if (p === "/api/carpetas" && metodo === "POST") {
-      if (!admin) return json({ error: "Solo el gestor" }, 403);
-      return json(await pideDB(env, "carpeta", await req.json()));
-    }
-    // Sincronización con el Mac: el botón «Actualizar» deja una señal; el Mac la recoge y responde con un informe.
-    if (p === "/api/sync" && metodo === "GET") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(await pideDB(env, "syncLeer", { latido: url.searchParams.has("latido") })); }
-    if (p === "/api/sync/pedir" && metodo === "POST") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(await pideDB(env, "syncPedir", {})); }
-    if (p === "/api/sync/informe" && metodo === "POST") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(await pideDB(env, "syncInforme", { informe: await req.json() })); }
+    if (p.startsWith("/m/")) { if (!s) return new Response("Sin acceso", { status: 401 }); return sirveArchivo(req, env, p.slice(3)); }
+    if (!p.startsWith("/api/")) return ir("/");
+    if (!s) return json({ error: "Entra con tu usuario" }, 401);
 
-    // Subir un archivo (solo gestor): cuerpo = bytes del archivo.
+    // ── Archivos (comunes; solo el gestor sube o borra) ──
     if (p === "/api/archivo" && metodo === "POST") {
       if (!admin) return json({ error: "Solo el gestor" }, 403);
       const tipo = req.headers.get("content-type") || "application/octet-stream";
@@ -175,7 +190,6 @@ export default {
       await env.MEDIA.put("m:" + id, datos, { metadata: { tipo, tam: datos.byteLength } });
       return json({ id, contentType: tipo, sizeBytes: datos.byteLength });
     }
-    // Archivo grande (vídeo original 4K…): se abre, se suben los trozos de 24 MB y queda listo.
     if (p === "/api/archivo-grande" && metodo === "POST") {
       if (!admin) return json({ error: "Solo el gestor" }, 403);
       const { tipo = "application/octet-stream", tam = 0 } = await req.json();
@@ -200,28 +214,59 @@ export default {
       await env.MEDIA.delete("m:" + id);
       return json({ ok: true });
     }
-
-    // Biblioteca
-    if (p === "/api/media" && metodo === "POST") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(await pideDB(env, "addMedia", { doc: await req.json() })); }
-    if (p.startsWith("/api/media/") && (metodo === "DELETE" || metodo === "PATCH")) {
-      if (!admin) return json({ error: "Solo el gestor" }, 403);
-      const id = decodeURIComponent(p.split("/").pop());
-      return json(await pideDB(env, metodo === "DELETE" ? "delMedia" : "editMedia", { id, cambios: metodo === "PATCH" ? await req.json() : null }));
+    // Studio PIN dentro de un portal: convierte la sesión en la del gestor.
+    if (p === "/api/entrar" && metodo === "POST") {
+      const ip = req.headers.get("cf-connecting-ip") || "?";
+      if ((await pideEn(env, "_studio", "freno", { ip })).bloqueado) return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
+      const { pin = "" } = await req.json().catch(() => ({}));
+      if (!igual(String(pin), String(env.PIN_ADMIN))) { await pideEn(env, "_studio", "fallo", { ip }); return json({ error: "PIN incorrecto" }, 401); }
+      await pideEn(env, "_studio", "acierto", { ip });
+      return json({ rol: "admin", nombre: "Franz" }, 200, { "set-cookie": await cookie(env, { rol: "admin", nombre: "Franz", exp: Date.now() + DIAS * 864e5 }) });
     }
-    if (p === "/api/site" && metodo === "PUT") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(await pideDB(env, "site", { site: await req.json() })); }
-    if (p === "/api/versiones" && metodo === "POST") {
+    if (p === "/api/clientes" && metodo === "GET") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(Object.entries(CLIENTES).map(([id, c]) => ({ id, nombre: c.nombre, corto: c.corto, marca: c.marca }))); }
+
+    // ── API de cada cliente: /api/c/<cliente>/… ──
+    const ma = p.match(/^\/api\/c\/([a-z0-9-]+)(\/.*)$/);
+    if (!ma || !CLIENTES[ma[1]]) return json({ error: "No existe" }, 404);
+    const cli = ma[1], r = ma[2];
+    if (!admin && s.cliente !== cli) return json({ error: "Sin acceso" }, 403);
+    const pideDB = (op, datos) => pideEn(env, cli, op, datos);
+    const yo = { rol: admin ? "admin" : "ver", nombre: s.nombre };
+    const soloGestor = () => json({ error: "Solo el gestor" }, 403);
+
+    if (r === "/estado" && metodo === "GET") { const e = await pideDB("leer", {}); if (!admin) delete e.sync; return json({ ...e, yo, cliente: { id: cli, nombre: CLIENTES[cli].nombre } }); }
+    if (r === "/info" && metodo === "GET") { const e = await pideDB("leer", {}); return json({ id: cli, nombre: CLIENTES[cli].nombre, marca: CLIENTES[cli].marca, conocimiento: e.site?.conocimiento || "" }); }
+    if (r === "/carpetas" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("carpeta", await req.json())); }
+    if (r === "/sync" && metodo === "GET") { if (!admin) return soloGestor(); return json(await pideDB("syncLeer", { latido: url.searchParams.has("latido") })); }
+    if (r === "/sync/pedir" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("syncPedir", {})); }
+    if (r === "/sync/informe" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("syncInforme", { informe: await req.json() })); }
+    if (r === "/media" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("addMedia", { doc: await req.json() })); }
+    if (r.startsWith("/media/") && (metodo === "DELETE" || metodo === "PATCH")) {
+      if (!admin) return soloGestor();
+      return json(await pideDB(metodo === "DELETE" ? "delMedia" : "editMedia", { id: decodeURIComponent(r.split("/").pop()), cambios: metodo === "PATCH" ? await req.json() : null }));
+    }
+    if (r === "/site" && metodo === "PUT") {
+      if (!admin) return soloGestor();
+      const actual = (await pideDB("leer", {})).site || {};
+      return json(await pideDB("site", { site: { ...actual, ...(await req.json()) } }));
+    }
+    if (r === "/versiones" && metodo === "POST") {
       const v = await req.json();
       const doc = { mediaId: String(v.mediaId || ""), text: String(v.text || "").slice(0, 5000), hashtags: String(v.hashtags || "").slice(0, 1000), platform: String(v.platform || "").slice(0, 30), author: s.nombre, createdAt: Date.now() };
       if (!doc.mediaId || !doc.text) return json({ error: "Falta el texto" }, 400);
-      return json(await pideDB(env, "addVer", { doc }));
+      return json(await pideDB("addVer", { doc }));
     }
-    if (p.startsWith("/api/versiones/") && metodo === "DELETE") return json(await pideDB(env, "delVer", { id: decodeURIComponent(p.split("/").pop()), quien: s.nombre, admin }));
+    if (r.startsWith("/versiones/") && metodo === "DELETE") return json(await pideDB("delVer", { id: decodeURIComponent(r.split("/").pop()), quien: s.nombre, admin }));
 
-    // IA
-    if (p === "/api/ia" && metodo === "POST") {
-      const { prompt = "", imagen = "" } = await req.json().catch(() => ({}));
-      if (!prompt || prompt.length > 12000) return json({ error: "Pregunta vacía" }, 400);
-      try { return json({ text: await ia(env, prompt, imagen || null) }); }
+    // IA: conversación con la marca del cliente y lo que el gestor le ha enseñado.
+    if (r === "/ia" && metodo === "POST") {
+      const { prompt = "", messages = null, imagen = "", sistema = "" } = await req.json().catch(() => ({}));
+      const msgs = Array.isArray(messages) && messages.length ? messages.slice(-24).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "").slice(0, 6000) })) : [{ role: "user", content: String(prompt) }];
+      if (!msgs[0].content || JSON.stringify(msgs).length > 40000) return json({ error: "Pregunta vacía o demasiado larga" }, 400);
+      while (msgs.length && msgs[0].role !== "user") msgs.shift();
+      const site = (await pideDB("leer", {})).site || {};
+      const system = [CLIENTES[cli].marca, site.conocimiento ? "Lo que debes saber de este negocio (manda sobre todo lo demás):\n" + site.conocimiento : "", String(sistema).slice(0, 4000)].filter(Boolean).join("\n\n");
+      try { return json({ text: await ia(env, { system, messages: msgs, imagen: imagen || null }) }); }
       catch (e) { return json({ error: "La IA no respondió: " + String(e.message || e).slice(0, 200) }, 502); }
     }
     return json({ error: "No existe" }, 404);
@@ -242,7 +287,7 @@ export class Almacen {
     switch (d.op) {
       case "carpeta": {
         // { accion: crear|renombrar|borrar, kind: foto|video, ruta, nueva }
-        const kind = d.kind === "video" ? "video" : "foto";
+        const kind = ["video", "carrusel"].includes(d.kind) ? d.kind : "foto";
         let car = (await st.get("carpetas")) || [];
         const media = (await st.get("media")) || [];
         const ruta = limpia(d.ruta);
