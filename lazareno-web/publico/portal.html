@@ -162,17 +162,21 @@ body.no-ai .ai,body.no-mic .mic{display:none!important}
 .lbox .btn{width:100%;justify-content:center}
 #l-err{color:#e2c07a;min-height:1.4em}
 nav{padding-top:max(10px,env(safe-area-inset-top))}
-@media(max-width:600px){#selbar{gap:6px;padding:8px;border-radius:14px;bottom:10px}#selbar .sm,#selbar .btn{min-height:38px;padding:0 12px;font-size:14px}#selbar select{min-height:38px;max-width:150px}#selbar b{width:100%;text-align:center;font-size:14px}}
-.item.sel .thumb{outline:3px solid var(--fresa2,#c9a24b);outline-offset:-3px}
-body.selmode .gal .item[data-mid] .thumb::after{content:"";position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#0005;z-index:3;box-shadow:0 2px 8px #0006}
-body.selmode .gal .item.sel .thumb::after{content:"✓";background:#fff;color:#000;display:grid;place-items:center;font-weight:800;font-size:15px}
-.item.dropon .thumb,button.dropon{outline:3px dashed var(--fresa2,#c9a24b);outline-offset:-4px}
-.item.dropon .thumb{transform:scale(1.03)}
-#selbar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 20px 50px #0007;width:max-content;max-width:calc(100vw - 20px)}
-#selbar:empty{display:none}#selbar select{width:auto;max-width:230px;min-height:44px}#selbar b{padding:0 6px}
-.item[draggable=true]{cursor:grab}
-body.admin .gal .item img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.selbtn{margin-left:auto}
+#org-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;max-height:70vh;overflow:auto;padding:4px}
+.oi{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:14px;padding:6px;transition:background .15s}
+.oi:hover{background:var(--line)}
+.oi b{display:block;font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oi small{font-size:11px;color:var(--soft)}
+.ot{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--choc)}
+.ot img,.ot video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.of .ot img,.of .ot video{filter:brightness(.55)}
+.ofn{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
+.ock{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#0004;box-shadow:0 1px 6px #0007}
+.oi.sel .ot{outline:3px solid var(--fresa2,#c9a24b);outline-offset:-3px}
+.oi.sel .ock{background:#fff}.oi.sel .ock::after{content:"✓";display:grid;place-items:center;height:100%;color:#000;font-weight:800;font-size:13px}
+#orgw .dropon{outline:3px dashed var(--fresa2,#c9a24b);outline-offset:-2px;background:var(--line)}
+#org-bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:12px 0 0;border-top:1px solid var(--line);background:var(--card)}
+#org-bar b{font-weight:600;font-size:14px;margin-right:auto}#org-bar select{width:auto;max-width:240px}
+@media(max-width:600px){#org-g{grid-template-columns:repeat(3,1fr);gap:6px}.oi{padding:2px}.oi b{font-size:11px}#org-bar b{width:100%}#org-bar .sm,#org-bar .btn{min-height:38px;padding:0 12px;font-size:13px}#org-bar select{min-height:38px;font-size:14px}#org-bar label{font-size:13px}}
 .crumb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:18px 0}.crumb:empty{display:none}.crumb span{color:var(--soft)}.crumb .on{background:var(--fresa);color:#111;border-color:transparent}
 .fold .thumb img,.fold .thumb video{filter:brightness(.62)}.fname{position:absolute;left:14px;right:14px;bottom:14px;color:#fff;font:600 21px Jost,sans-serif;text-align:left;text-shadow:0 2px 10px #000a}.fempty{position:absolute;inset:0;display:grid;place-items:center;color:#8d857b;font-weight:700}
 .fmw{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:16px}
@@ -295,7 +299,9 @@ footer{background:var(--choc)
  <label class="ai" style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px"><input type="checkbox" id="s-ai" checked style="width:22px;height:22px">Que la IA mire cada pieza y escriba el texto sugerido</label>
  <label class="drop" id="s-drop">Arrastra aquí uno o varios archivos, o pulsa para elegirlos. Vídeo MP4, fotos JPG, PNG o WebP. Se guarda el original tal cual, en máxima calidad.<input type="file" id="s-file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden></label>
  <div class="queue" id="queue" aria-live="polite"></div>
- <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Carpetas</h2><p class="note" style="margin:.3em 0 0">Organiza fotos y vídeos como quieras: Lifestyle, Colaboradores, Diciembre… Puedes meter carpetas dentro de carpetas. Los propietarios las ven ordenadas en Vídeos y Fotos.</p></div></div>
+ <div class="head" style="margin-top:48px" id="orgw-h"><div><h2 style="margin:0;font-size:32px">Organizar</h2><p class="note" style="margin:.3em 0 0">Todo lo publicado, por carpetas, como la galería del móvil. Toca las piezas para seleccionarlas y muévelas a la carpeta que quieras (en el ordenador también puedes arrastrarlas encima de una carpeta). Solo tú ves esto; los cambios se guardan al momento y el Mac los copia.</p></div></div>
+ <div class="panel" id="orgw"><div class="row" id="org-tabs" style="gap:8px;flex-wrap:wrap"></div><div class="row" id="org-cr" role="navigation" aria-label="Carpetas" style="gap:6px;flex-wrap:wrap;margin:14px 0"></div><div id="org-g"></div><div id="org-bar"></div><div id="org"></div></div>
+<div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Carpetas</h2><p class="note" style="margin:.3em 0 0">Organiza fotos y vídeos como quieras: Lifestyle, Colaboradores, Diciembre… Puedes meter carpetas dentro de carpetas. Los propietarios las ven ordenadas en Vídeos y Fotos.</p></div></div>
  <div class="fmw"><div class="panel"><div class="head"><h3 style="margin:0">Fotos</h3><button class="sm" data-fnew="foto">+ Nueva carpeta</button></div><div id="fm-foto"></div></div>
   <div class="panel"><div class="head"><h3 style="margin:0">Reels</h3><button class="sm" data-fnew="video">+ Nueva carpeta</button></div><div id="fm-video"></div></div>
   <div class="panel"><div class="head"><h3 style="margin:0">Carruseles</h3><button class="sm" data-fnew="carrusel">+ Nueva carpeta</button></div><div id="fm-carrusel"></div></div></div>
@@ -650,45 +656,38 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   if(fa==='del'){if(confirm(`¿Borrar la carpeta «${nombreDe(r)}»? Las fotos y vídeos que tenga no se borran: pasan a la carpeta de arriba.`))carpetaAccion({accion:'borrar',kind:k,ruta:r})}});
  /* ── estudio: editar una pieza ── */
 
- /* ── galería como la del móvil: seleccionar, arrastrar y mover ── */
- S.sel={k:null,ids:new Set()};
- const barraSel=document.createElement('div');barraSel.id='selbar';document.body.appendChild(barraSel);
- const KS=['foto','video','carrusel'],galDe=el=>KS.find(k=>el.closest('#g-'+k));
- const pintaSel=()=>{const {k,ids}=S.sel;document.body.classList.toggle('selmode',!!k);
-  document.querySelectorAll('.gal .item[data-mid]').forEach(el=>el.classList.toggle('sel',ids.has(el.dataset.mid)));
-  if(!k){barraSel.innerHTML='';return}
-  barraSel.innerHTML=`<b>${ids.size} ${ids.size===1?'seleccionada':'seleccionadas'}</b><button class="sm" data-sa="todo">Todo</button><select id="sel-dest" aria-label="Mover a">${opcionesCarpeta(k,S.dir[k])}</select><button class="btn" data-sa="mover"${ids.size?'':' disabled'}>Mover</button><button class="sm" data-sa="nueva">+ Carpeta nueva</button><button class="sm" data-sa="fin">Hecho</button>`};
- const _rd=S.renderDir;S.renderDir=k=>{_rd(k);if(!S.canEdit){S.sel={k:null,ids:new Set()};pintaSel();return}
-  const cr=$('#cr-'+k),g=$('#g-'+k);
-  if(!cr.querySelector('[data-dir]'))cr.innerHTML=`<button class="sm on" data-dir="${k}|">${NK[k]==='Reels'?'Todos los reels':NK[k]==='Carruseles'?'Todos los carruseles':'Todas las fotos'}</button>`;
-  cr.insertAdjacentHTML('beforeend',`<button class="sm selbtn" data-sel="${k}">${S.sel.k===k?'Hecho':'Seleccionar'}</button>`);
-  cr.querySelectorAll('[data-dir]').forEach(b=>b.dataset.drop=b.dataset.dir);
-  g.querySelectorAll('.item').forEach(el=>{const d=el.querySelector('[data-dir]');if(el.classList.contains('fold')&&d){el.dataset.drop=d.dataset.dir;return}const o=el.querySelector('[data-open]');if(o){el.dataset.mid=o.dataset.open;el.draggable=true}});
-  pintaSel()};
- const mover=async(k,ids,r)=>{if(!ids.length)return;try{for(const id of ids){const x=await api('PATCH','/api/media/'+encodeURIComponent(id),{carpeta:r});if(x?.error)throw new Error(x.error)}
-  S.sel.ids.clear();await refresca();S.renderDir(k);toast(`${ids.length} ${ids.length===1?'pieza movida':'piezas movidas'} a ${r?'«'+nombreDe(r)+'»':NK[k]}`)}catch(e){toast(e.message||'No se pudo mover')}};
- let lp=null,lpHecho=false;
- document.addEventListener('click',e=>{
-  if(lpHecho){lpHecho=false;e.preventDefault();e.stopPropagation();return}
-  const sb=e.target.closest('[data-sel]');if(sb){e.stopPropagation();const k=sb.dataset.sel;S.sel=S.sel.k===k?{k:null,ids:new Set()}:{k,ids:new Set()};S.renderDir(k);return}
-  if(!S.sel.k)return;const it=e.target.closest('.item[data-mid]');
-  if(it&&galDe(it)===S.sel.k){e.preventDefault();e.stopPropagation();const id=it.dataset.mid;S.sel.ids.has(id)?S.sel.ids.delete(id):S.sel.ids.add(id);pintaSel()}},true);
- barraSel.addEventListener('click',async e=>{const a=e.target.closest('[data-sa]')?.dataset.sa;if(!a)return;const k=S.sel.k;
-  if(a==='fin'){S.sel={k:null,ids:new Set()};S.renderDir(k);return}
-  if(a==='todo'){const ids=[...document.querySelectorAll('#g-'+k+' .item[data-mid]')].map(x=>x.dataset.mid);const all=ids.length&&ids.every(i=>S.sel.ids.has(i));ids.forEach(i=>all?S.sel.ids.delete(i):S.sel.ids.add(i));pintaSel();return}
-  if(a==='nueva'){const b=S.dir[k],n=prompt('Nombre de la carpeta nueva'+(b?` (dentro de «${nombreDe(b)}»)`:''));if(!n?.trim())return;const r=(b?b+'/':'')+n.trim().replace(/\//g,'-');await carpetaAccion({accion:'crear',kind:k,ruta:r});if(S.sel.ids.size)await mover(k,[...S.sel.ids],r);else S.renderDir(k);return}
-  if(a==='mover')await mover(k,[...S.sel.ids],$('#sel-dest').value)});
- // Ratón: arrastra una pieza (o todas las seleccionadas) encima de una carpeta o de la ruta de arriba.
- let arr=null;
- document.addEventListener('dragstart',e=>{const it=S.canEdit&&e.target.closest?.('.item[data-mid]');const k=it&&galDe(it);if(!k)return;const id=it.dataset.mid;const ids=S.sel.k===k&&S.sel.ids.has(id)?[...S.sel.ids]:[id];arr={k,ids};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',ids.join(','))});
- const limpiaDrop=()=>document.querySelectorAll('.dropon').forEach(x=>x.classList.remove('dropon'));
+
+ /* ── Modo estudio · Organizar: galería completa para mover todo (solo el gestor) ── */
+ S.org={k:'foto',dir:'',ids:new Set()};
+ const KS=['foto','video','carrusel'],TIT={foto:'Fotos',video:'Reels',carrusel:'Carruseles'};
+ S.renderOrg=()=>{const box=$('#org');if(!box||!S.canEdit)return;const {k,ids}=S.org;if(!existe(k,S.org.dir))S.org.dir='';const b=S.org.dir;
+  const todas=pub().filter(m=>m.kind===k),vivos=new Set(todas.map(m=>m.id));for(const id of [...ids])if(!vivos.has(id))ids.delete(id);
+  const subs=hijas(k,b),aqui=todas.filter(m=>(m.carpeta||'')===b),segs=b?b.split('/'):[];
+  $('#org-tabs').innerHTML=KS.map(x=>`<button class="sm${x===k?' on':''}" data-ok="${x}">${TIT[x]} <small>${pub().filter(m=>m.kind===x).length}</small></button>`).join('');
+  $('#org-cr').innerHTML=[`<button class="sm${b?'':' on'}" data-od="" data-odrop="">${TIT[k]} (sueltas)</button>`,...segs.map((x,i)=>`<span>›</span><button class="sm${i===segs.length-1?' on':''}" data-od="${esc(segs.slice(0,i+1).join('/'))}" data-odrop="${esc(segs.slice(0,i+1).join('/'))}">${esc(x)}</button>`)].join('');
+  const fold=r=>{const n=todas.filter(m=>dentroDe(m.carpeta||'',r)),p=n[0];return `<div class="oi of" data-od="${esc(r)}" data-odrop="${esc(r)}" title="Abrir ${esc(nombreDe(r))}"><div class="ot">${p?thumbHTML(p).replace(/<span class="(play|new|ncar)"[\s\S]*?<\/span>/g,''):''}<span class="ofn">📁</span></div><b>${esc(nombreDe(r))}</b><small>${n.length} ${n.length===1?'pieza':'piezas'}</small></div>`};
+  const pieza=m=>`<div class="oi${ids.has(m.id)?' sel':''}" data-oid="${esc(m.id)}" draggable="true"><div class="ot">${thumbHTML(m).replace(/<span class="new"[\s\S]*?<\/span>/g,'')}<i class="ock"></i></div><b>${esc(m.title||'Sin título')}</b><small>${m.kind==='carrusel'?(m.assets?.length||1)+' fotos':m.kind==='video'?'Reel':'Foto'}</small></div>`;
+  $('#org-g').innerHTML=(subs.map(fold).join('')+aqui.map(pieza).join(''))||`<p class="note" style="grid-column:1/-1">Esta carpeta está vacía. Selecciona piezas en otra carpeta y muévelas aquí.</p>`;
+  $('#org-bar').innerHTML=`<b>${ids.size?ids.size+(ids.size===1?' seleccionada':' seleccionadas'):'Toca para seleccionar · arrastra a una carpeta'}</b><button class="sm" data-oa="todo">${aqui.length&&aqui.every(m=>ids.has(m.id))?'Quitar todo':'Seleccionar todo'}</button><label class="row" style="gap:6px">Mover a <select id="org-dest">${opcionesCarpeta(k,b)}</select></label><button class="btn" data-oa="mover"${ids.size?'':' disabled'}>Mover</button><button class="sm" data-oa="nueva">+ Carpeta nueva aquí</button>${ids.size?'<button class="sm" data-oa="limpia">Cancelar</button>':''}`};
+ const _fm=S.renderFM;S.renderFM=()=>{_fm();S.renderOrg()};
+ const mover=async(ids,r)=>{const k=S.org.k;if(!ids.length)return;try{for(const id of ids){const x=await api('PATCH','/api/media/'+encodeURIComponent(id),{carpeta:r});if(x?.error)throw new Error(x.error)}
+  S.org.ids.clear();await refresca();S.renderOrg();toast(`${ids.length} ${ids.length===1?'pieza movida':'piezas movidas'} a ${r?'«'+nombreDe(r)+'»':TIT[k]+' (sueltas)'}`)}catch(e){toast(e.message||'No se pudo mover')}};
+ document.addEventListener('click',async e=>{if(!e.target.closest('#orgw'))return;
+  const t=e.target.closest('[data-ok],[data-od],[data-oid],[data-oa]');if(!t)return;
+  if(t.dataset.ok){S.org={k:t.dataset.ok,dir:'',ids:new Set()};S.renderOrg();return}
+  if(t.dataset.od!==undefined){S.org.dir=t.dataset.od;S.renderOrg();return}
+  if(t.dataset.oid){const id=t.dataset.oid;S.org.ids.has(id)?S.org.ids.delete(id):S.org.ids.add(id);S.renderOrg();return}
+  const a=t.dataset.oa,{k,dir}=S.org,aqui=pub().filter(m=>m.kind===k&&(m.carpeta||'')===dir);
+  if(a==='todo'){const all=aqui.length&&aqui.every(m=>S.org.ids.has(m.id));aqui.forEach(m=>all?S.org.ids.delete(m.id):S.org.ids.add(m.id));S.renderOrg()}
+  if(a==='limpia'){S.org.ids.clear();S.renderOrg()}
+  if(a==='mover')await mover([...S.org.ids],$('#org-dest').value);
+  if(a==='nueva'){const n=prompt('Nombre de la carpeta nueva'+(dir?` (dentro de «${nombreDe(dir)}»)`:''));if(!n?.trim())return;const r=(dir?dir+'/':'')+n.trim().replace(/\//g,'-');await carpetaAccion({accion:'crear',kind:k,ruta:r});if(S.org.ids.size)await mover([...S.org.ids],r);else S.renderOrg()}});
+ // Arrastrar (ordenador): una pieza, o todas las seleccionadas, encima de una carpeta o de la ruta de arriba.
+ let arr=null;const limpiaDrop=()=>document.querySelectorAll('#orgw .dropon').forEach(x=>x.classList.remove('dropon'));
+ document.addEventListener('dragstart',e=>{const it=e.target.closest?.('#orgw [data-oid]');if(!it)return;const id=it.dataset.oid;arr=S.org.ids.has(id)?[...S.org.ids]:[id];e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',arr.join(','))});
  document.addEventListener('dragend',()=>{arr=null;limpiaDrop()});
- document.addEventListener('dragover',e=>{const t=arr&&e.target.closest?.('[data-drop]');if(!t||!t.dataset.drop.startsWith(arr.k+'|'))return;e.preventDefault();if(!t.classList.contains('dropon')){limpiaDrop();t.classList.add('dropon')}});
- document.addEventListener('drop',e=>{const t=arr&&e.target.closest?.('[data-drop]');if(!t||!t.dataset.drop.startsWith(arr.k+'|'))return;e.preventDefault();const d=t.dataset.drop;const {k,ids}=arr;arr=null;limpiaDrop();mover(k,ids,d.slice(d.indexOf('|')+1))});
- // Móvil: mantén pulsada una foto para empezar a seleccionar, como en la galería del teléfono.
- document.addEventListener('touchstart',e=>{const it=S.canEdit&&e.target.closest('.item[data-mid]');const k=it&&galDe(it);if(!k)return;const id=it.dataset.mid;lpHecho=false;clearTimeout(lp);
-  lp=setTimeout(()=>{lpHecho=true;if(S.sel.k!==k){S.sel={k,ids:new Set()};S.renderDir(k)}S.sel.ids.add(id);pintaSel();navigator.vibrate?.(15)},480)},{passive:true});
- ['touchend','touchmove','touchcancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lp),{passive:true}));
+ document.addEventListener('dragover',e=>{const t=arr&&e.target.closest?.('#orgw [data-odrop]');if(!t)return;e.preventDefault();if(!t.classList.contains('dropon')){limpiaDrop();t.classList.add('dropon')}});
+ document.addEventListener('drop',e=>{const t=arr&&e.target.closest?.('#orgw [data-odrop]');if(!t)return;e.preventDefault();const ids=arr;arr=null;limpiaDrop();mover(ids,t.dataset.odrop)});
  S.fillEdit=m=>{if(!S.canEdit)return;$('#e-title').value=m.title||'';$('#e-cap').value=m.caption||'';$('#e-hash').value=m.hashtags||'';$('#e-hora').value=m.hora||'';$('#e-car').innerHTML=opcionesCarpeta(m.kind,m.carpeta||'');$('#e-car').disabled=m.uso==='animacion'};
  $('#e-save').onclick=async()=>{const m=S.cur;if(!m)return;const c={title:$('#e-title').value.trim(),caption:$('#e-cap').value.trim(),hashtags:$('#e-hash').value.trim(),hora:$('#e-hora').value.trim()};if(m.uso!=='animacion')c.carpeta=$('#e-car').value;
   try{await api('PATCH','/api/media/'+encodeURIComponent(m.id),c);await refresca();const n=pick(m.id);if(n)openDet(n.id);toast('Cambios guardados para todos')}catch(e){toast('No se pudo guardar')}};
