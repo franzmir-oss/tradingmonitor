@@ -132,7 +132,7 @@ async function textoIA(kind, imagen, nombre) {
   try {
     const prompt = `${await marca()}\n\nVamos a publicar ${kind === "video" ? "un reel (te paso un fotograma)" : kind === "carrusel" ? "un carrusel (te paso la primera foto)" : "esta foto"}. El archivo se llama «${nombre}». Mírala bien.\nResponde SOLO con JSON: {"title":"título corto y bonito de la pieza, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases","hashtags":"8-12 hashtags separados por espacios, mezcla de locales y del sector","hora":"mejor día y hora para publicarlo y por qué, una frase"}`;
     const r = await api("POST", "/api/ia", { prompt, imagen: fs.readFileSync(imagen).toString("base64") });
-    const t = r.text, a = t.indexOf("{"), b = t.lastIndexOf("}");
+    const t = typeof r.text === "string" ? r.text : JSON.stringify(r.text), a = t.indexOf("{"), b = t.lastIndexOf("}");
     return JSON.parse(t.slice(a, b + 1));
   } catch (e) { log("sin texto de la IA:", e.message); return {}; }
 }

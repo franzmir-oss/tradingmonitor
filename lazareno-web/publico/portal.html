@@ -403,7 +403,7 @@ const renderGal=()=>{
  const an=S.media.filter(m=>m.uso==='animacion');$('#g-anim').innerHTML=an.length?an.map(m=>card(m).replace('</button>',inHero(m)?'<span class="inhero">En portada</span></button>':'</button>')).join(''):'<div class="empty">Aún no hay fondos subidos.</div>';
  renderCine();renderHero();
  document.querySelectorAll('.thumb video').forEach(v=>{const p=v.closest('.item');p.onmouseenter=()=>v.play().catch(()=>{});p.onmouseleave=()=>v.pause()})};
-const heroList=()=>{const s=S.site;if(Array.isArray(s.hero)&&s.hero.length)return s.hero;if(s.heroId)return [{id:s.heroId,kind:s.heroKind}];const a=S.media.find(m=>m.uso==='animacion');return a?[{id:a.assetId,kind:a.kind}]:[]};
+const heroList=()=>{const s=S.site;if(Array.isArray(s.hero)&&s.hero.length)return s.hero;if(s.heroId)return [{id:s.heroId,kind:s.heroKind}];const a=S.media.find(m=>m.uso==='animacion');if(a)return [{id:a.assetId,kind:a.kind}];return pub().filter(m=>m.kind==='video').slice(0,4).map(m=>({id:m.assetId,kind:'video'}))};
 let heroT=null,heroKey='';
 const renderHero=()=>{const h=$('#hero'),list=heroList(),key=list.map(x=>x.id).join();if(key===heroKey)return;heroKey=key;
  h.querySelectorAll('.bg').forEach(e=>e.remove());clearInterval(heroT);h.classList.toggle('has-bg',list.length>0);if(!list.length)return;
@@ -505,7 +505,7 @@ Pieza: ${m.kind==='video'?'reel de vídeo':'foto'} titulada «${m.title||''}». 
 Texto sugerido actual: ${m.caption||'ninguno'}
 Borrador de los propietarios (puede venir dictado, con muletillas): ${draft||'(sin borrador: propón tú a partir de la pieza)'}
 Red social: ${plat}. Tono pedido: ${tone}.
-${plat==='TikTok'?'En TikTok: más corto, directo y con gancho en las primeras palabras.':plat==='Google'?'Para una publicación de Google Business: sin hashtags, 2-3 frases, menciona Aranjuez de forma natural.':plat==='Facebook'?'Facebook: algo más largo y narrativo, pocos hashtags.':'Instagram: 2-4 frases y 8-12 hashtags locales y de producto.'}
+${plat==='TikTok'?'En TikTok: más corto, directo y con gancho en las primeras palabras.':plat==='Google'?'Para una publicación de Google Business: sin hashtags, 2-3 frases, menciona la localidad o el barrio del negocio de forma natural si la conoces.':plat==='Facebook'?'Facebook: algo más largo y narrativo, pocos hashtags.':'Instagram: 2-4 frases y 8-12 hashtags locales y de producto.'}
 Mantén la idea y los datos del borrador; mejora la redacción, no añadas datos nuevos.
 Responde SOLO con JSON: {"opciones":[{"angulo":"en 3 palabras","texto":"...","hashtags":"#... #..."}],"consejo":"una frase sobre cuándo o cómo publicarlo"} con exactamente 3 opciones distintas.`;
  try{const r=await S.sample(prompt,{modelTier:'default',cache:false});const j=parseJSON(r.text);S.opts=(j.opciones||[]).slice(0,3);
@@ -551,7 +551,7 @@ const upOne=async(f,uso,ai,say)=>{if(f.size>1500*1048576){say(`Pesa ${(f.size/10
  const doc={kind,uso,carpeta:uso==='animacion'?'':$(kind==='video'?'#s-cv':'#s-cf').value,title:nice(f.name)||'Sin título',notes:'',assetId:a.id,posterId,contentType:a.contentType||f.type,size:a.sizeBytes||f.size,createdAt:Date.now(),caption:'',hashtags:'',hora:''};
  if(uso!=='animacion'&&ai&&S.sample){say('La IA escribe el texto…');
   try{const lim=await S.sample.limits?.().catch(()=>null);
-   const r=await S.sample(`${BRAND}\n\nVamos a publicar ${kind==='video'?'un reel (te paso un fotograma)':'esta foto'}. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto y bonito de la pieza, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases","hashtags":"8-12 hashtags separados por espacios, mezcla de locales (#Aranjuez) y de producto","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{modelTier:'default',cache:false,...(lim?.images&&img?{images:[img]}:{})});
+   const r=await S.sample(`${BRAND}\n\nVamos a publicar ${kind==='video'?'un reel (te paso un fotograma)':'esta foto'}. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto y bonito de la pieza, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases","hashtags":"8-12 hashtags separados por espacios, mezcla de locales y del sector","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{modelTier:'default',cache:false,...(lim?.images&&img?{images:[img]}:{})});
    const j=parseJSON(r.text);Object.assign(doc,{title:String(j.title||doc.title).slice(0,80),caption:String(j.caption||''),hashtags:String(j.hashtags||''),hora:String(j.hora||'')})}catch{say('Sin texto de la IA, se guarda igual…')}}
  await S.db.collection('media').add(doc);
  if(uso==='animacion'){const hero=[...(Array.isArray(S.site.hero)?S.site.hero:[]),{id:a.id,kind}];S.site={...S.site,hero};await S.db.doc('config/site').set({hero,updatedAt:Date.now()}).catch(()=>{})}

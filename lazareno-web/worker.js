@@ -83,7 +83,7 @@ async function ia(env, { system = "", messages, imagen = null }) {
       const pide = () => env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt, image: bytes, max_tokens: 900 });
       let r;
       try { r = await pide(); } catch (e) { if (!/agree/i.test(String(e))) throw e; await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt: "agree" }); r = await pide(); }
-      if (r?.response) return r.response;
+      if (r?.response) return typeof r.response === "string" ? r.response : JSON.stringify(r.response);
     } catch {}
   }
   const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sis }, ...messages], max_tokens: 1500 });
