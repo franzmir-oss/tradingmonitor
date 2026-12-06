@@ -8,4 +8,4 @@ No depende del Mac: la web, los vídeos y las fotos viven en Cloudflare.
 - `publicar.mjs` — publica o actualiza la web (`node publicar.mjs`).
 - `importar.mjs` + `importar/biblioteca.json` — sube piezas con sus textos.
 
-Las claves viven solo en `secretos.json` junto a los scripts (fuera de git).
+El PIN del Modo estudio vive solo en `secretos.json` junto a los scripts (fuera de git).

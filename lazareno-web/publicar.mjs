@@ -16,9 +16,9 @@ const token = fs.readFileSync(path.join(MR, "datos/.cloudflare"), "utf8").trim()
 const cuenta = JSON.parse(fs.readFileSync(path.join(MR, "config.json"), "utf8")).enlace_fijo.cuenta_cloudflare;
 
 const fSec = path.join(AQUI, "secretos.json");
-if (!fs.existsSync(fSec)) { console.error("Falta secretos.json con PIN_ADMIN y PIN_VER."); process.exit(1); }
+if (!fs.existsSync(fSec)) { console.error("Falta secretos.json con PIN_ADMIN."); process.exit(1); }
 const sec = JSON.parse(fs.readFileSync(fSec, "utf8"));
-if (!sec.PIN_ADMIN || !sec.PIN_VER) { console.error("secretos.json necesita PIN_ADMIN y PIN_VER."); process.exit(1); }
+if (!sec.PIN_ADMIN) { console.error("secretos.json necesita PIN_ADMIN."); process.exit(1); }
 if (!sec.CLAVE) { sec.CLAVE = crypto.randomBytes(32).toString("hex"); fs.writeFileSync(fSec, JSON.stringify(sec, null, 1), { mode: 0o600 }); }
 const fEst = path.join(AQUI, "estado.json");
 const est = fs.existsSync(fEst) ? JSON.parse(fs.readFileSync(fEst, "utf8")) : {};
@@ -51,7 +51,7 @@ const bindings = [
   { type: "kv_namespace", name: "MEDIA", namespace_id: est.kv },
   { type: "durable_object_namespace", name: "DB", class_name: "Almacen" },
   { type: "ai", name: "AI" },
-  ...["PIN_ADMIN", "PIN_VER", "CLAVE"].map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
+  ...["PIN_ADMIN", "CLAVE"].map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
   ...(sec.ANTHROPIC_API_KEY ? [{ type: "secret_text", name: "ANTHROPIC_API_KEY", text: sec.ANTHROPIC_API_KEY }] : []),
 ];
 async function sube(conMigracion) {

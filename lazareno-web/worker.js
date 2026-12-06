@@ -2,8 +2,8 @@
 // - La web, el manifiesto, el service worker y los iconos van dentro del propio Worker (módulos).
 // - Los vídeos y fotos se guardan en Workers KV (máx. 25 MiB por archivo).
 // - La biblioteca (piezas, versiones, portada) vive en un Durable Object: un único sitio, siempre al día.
-// - Dos claves: una para mirar (propietarios) y otra para el Modo estudio (gestor). Nunca están en el código:
-//   llegan como secretos al publicar (PIN_VER, PIN_ADMIN, CLAVE).
+// - La web se ve sin clave. Solo el Modo estudio (subir, borrar, portada) pide el PIN del gestor.
+//   El PIN nunca está en el código: llega como secreto al publicar (PIN_ADMIN, CLAVE).
 import INDEX from "./index.html";
 import SW from "./sw.js.txt";
 import MANIFEST from "./manifest.webmanifest";
@@ -80,7 +80,7 @@ async function sirveArchivo(req, env, id) {
   const { value, metadata } = await env.MEDIA.getWithMetadata("m:" + id, { type: "arrayBuffer", cacheTtl: 86400 });
   if (!value) return new Response("No encontrado", { status: 404 });
   const tipo = metadata?.tipo || "application/octet-stream", total = value.byteLength;
-  const base = { "content-type": tipo, "accept-ranges": "bytes", "cache-control": "private, max-age=31536000, immutable" };
+  const base = { "content-type": tipo, "accept-ranges": "bytes", "cache-control": "public, max-age=31536000, immutable" };
   const m = (req.headers.get("range") || "").match(/bytes=(\d*)-(\d*)/);
   if (m) {
     let ini = m[1] === "" ? total - Number(m[2]) : Number(m[1]);
@@ -106,10 +106,8 @@ export default {
       if (freno.bloqueado) return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
       const { pin = "", nombre = "" } = await req.json().catch(() => ({}));
       const actual = await sesion(req, env);
-      let rol = null;
-      if (igual(String(pin), String(env.PIN_ADMIN))) rol = "admin";
-      else if (igual(String(pin), String(env.PIN_VER))) rol = "ver";
-      if (!rol) { await pideDB(env, "fallo", { ip }); return json({ error: "Clave incorrecta" }, 401); }
+      const rol = "admin";
+      if (!igual(String(pin), String(env.PIN_ADMIN))) { await pideDB(env, "fallo", { ip }); return json({ error: "PIN incorrecto" }, 401); }
       await pideDB(env, "acierto", { ip });
       const quien = String(nombre || actual?.nombre || "").trim().slice(0, 40) || (rol === "admin" ? "Franz" : "Lazareno");
       const s = { rol, nombre: quien, exp: Date.now() + DIAS * 864e5 };
@@ -117,10 +115,9 @@ export default {
     }
     if (p === "/api/salir") return json({ ok: true }, 200, { "set-cookie": "lz=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" });
 
-    const s = await sesion(req, env);
-    if (p.startsWith("/m/")) { if (!s) return new Response("Sin acceso", { status: 401 }); return sirveArchivo(req, env, p.slice(3)); }
+    const s = (await sesion(req, env)) || { rol: "ver", nombre: "Equipo Lazareno" };
+    if (p.startsWith("/m/")) return sirveArchivo(req, env, p.slice(3));
     if (!p.startsWith("/api/")) return Response.redirect(url.origin + "/", 302);
-    if (!s) return json({ error: "Entra con tu clave" }, 401);
     const admin = s.rol === "admin";
     const yo = { rol: s.rol, nombre: s.nombre };
 

@@ -262,7 +262,7 @@ footer{background:var(--choc);color:#cfc8bf;text-align:center}
  <svg viewBox="0 0 600 600" width="96" height="96" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
  <p style="margin:12px auto">Franz Mir Studio × Lazareno Gourmet · Aranjuez</p>
  <p class="note" id="status" style="color:#8d857b;margin:auto">Conectando con la biblioteca…</p>
- <p class="note" style="margin:10px auto 0"><span id="quien"></span> · <button class="sm" id="salir" style="padding:6px 12px">Salir</button></p>
+ <p class="note" style="margin:10px auto 0"><span id="quien"></span> <button class="sm" id="salir" hidden style="padding:6px 12px">Salir del estudio</button></p>
 </footer>
 
 <!-- DETAIL -->
@@ -301,10 +301,10 @@ footer{background:var(--choc);color:#cfc8bf;text-align:center}
 <div class="login" id="login" hidden><form class="lbox" id="lform" autocomplete="off">
  <svg viewBox="0 0 600 600" width="150" height="150" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" fill="#0b0a09"><textPath href="#circ">LAZARENO GOURMET · DESDE 1927 · ARANJUEZ · PAN ARTESANO ·</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
  <h1 id="l-h">Lazareno Gourmet</h1>
- <p id="l-p">Estudio de contenidos. Entrad con vuestra clave.</p>
+ <p id="l-p">Solo para el gestor. Introduce el PIN del estudio.</p>
  <input id="l-nombre" placeholder="Vuestro nombre" maxlength="40" autocomplete="name">
- <input id="l-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Clave" type="password" autocomplete="current-password" aria-label="Clave">
- <button class="btn" type="submit">Entrar</button>
+ <input id="l-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" type="password" autocomplete="current-password" aria-label="PIN">
+ <button class="btn" type="submit">Abrir el estudio</button>
  <p class="note" id="l-err" role="alert"></p>
  <button type="button" class="sm" id="l-cancel" hidden>Cancelar</button>
 </form></div>
@@ -505,7 +505,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
 /* conexión con el servidor de Lazareno (Cloudflare) */
 (()=>{const st=$('#status');
  const api=async(metodo,ruta,cuerpo,tipo)=>{const r=await fetch(ruta,{method:metodo,credentials:'same-origin',headers:cuerpo===undefined?{}:{'content-type':tipo||'application/json'},body:cuerpo===undefined?undefined:(tipo?cuerpo:JSON.stringify(cuerpo))});
-  const j=await r.json().catch(()=>({}));if(r.status===401&&ruta!=='/api/entrar'){muestraLogin();}if(!r.ok){const e=new Error(j.error||'error');e.code=r.status===429?'rate_limited':r.status===403?'invalid_argument':r.status===413?'too_large':'error';throw e}return j};
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'error');e.code=r.status===429?'rate_limited':r.status===403?'invalid_argument':r.status===413?'too_large':'error';throw e}return j};
  /* almacén con «instantáneas» como antes */
  const oyentes={media:[],versiones:[],site:[]};let datos={media:[],versiones:[],site:{}},cargado=false;
  const snap=l=>({metadata:{fromCache:false},size:l.length,docs:l.map(d=>({id:d.id,data:()=>d}))});
@@ -542,24 +542,23 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   dict.onState(({state})=>{listening=state==='listening';mic.classList.toggle('on',listening)})}
  /* roles y entrada */
  const fijaRol=yo=>{S.canEdit=yo.rol==='admin';const a=document.body.classList.contains('admin');document.body.classList.toggle('admin',S.canEdit);
-  $('#quien').textContent=(yo.nombre||'')+(S.canEdit?' · gestor':'');$('#nav-est').textContent=S.canEdit?'Modo estudio':'🔒 Estudio';if(a!==S.canEdit)route()};
+  $('#quien').textContent=S.canEdit?'Modo estudio abierto':'';$('#salir').hidden=!S.canEdit;$('#nav-est').textContent=S.canEdit?'Modo estudio':'🔒 Estudio';if(a!==S.canEdit)route()};
  let modo='entrar';
- const muestraLogin=(m='entrar')=>{modo=m;$('#login').hidden=false;$('#l-err').textContent='';$('#l-pin').value='';
+ const muestraLogin=(m='estudio')=>{modo=m;$('#login').hidden=false;$('#l-err').textContent='';$('#l-pin').value='';
   $('#l-h').textContent=m==='estudio'?'Modo estudio':'Lazareno Gourmet';
-  $('#l-p').textContent=m==='estudio'?'Solo para el gestor. Introduce la clave del estudio.':'Estudio de contenidos. Entrad con vuestra clave.';
-  $('#l-nombre').hidden=m==='estudio';$('#l-nombre').value=localStorage.getItem('lz-nombre')||'';$('#l-cancel').hidden=m!=='estudio';
+  $('#l-p').textContent=m==='estudio'?'Solo para el gestor. Introduce el PIN del estudio.':'Estudio de contenidos. Entrad con vuestra clave.';
+  $('#l-nombre').hidden=true;$('#l-nombre').value=localStorage.getItem('lz-nombre')||'';$('#l-cancel').hidden=m!=='estudio';
   setTimeout(()=>($('#l-nombre').hidden||$('#l-nombre').value?$('#l-pin'):$('#l-nombre')).focus(),50)};
  window.pideEstudio=()=>muestraLogin('estudio');
  $('#l-cancel').onclick=()=>{$('#login').hidden=true};
- $('#lform').onsubmit=async e=>{e.preventDefault();const pin=$('#l-pin').value.trim(),nombre=$('#l-nombre').value.trim()||S.me||'';if(!pin)return;
+ $('#lform').onsubmit=async e=>{e.preventDefault();const pin=$('#l-pin').value.trim(),nombre='Franz';if(!pin)return;
   try{const r=await api('POST','/api/entrar',{pin,nombre});localStorage.setItem('lz-nombre',r.nombre);
-   if(modo==='estudio'&&r.rol!=='admin'){$('#l-err').textContent='Esa clave no abre el Modo estudio.';await refresca();return}
-   $('#login').hidden=true;await refresca();if(r.rol==='admin'&&modo==='estudio')location.hash='#estudio';toast('Hola, '+r.nombre)}
+   $('#login').hidden=true;await refresca();location.hash='#estudio';toast('Modo estudio abierto')}
   catch(err){$('#l-err').textContent=err.message||'No se pudo entrar';$('#l-pin').value=''}};
  $('#salir').onclick=async()=>{await api('POST','/api/salir').catch(()=>{});location.hash='#inicio';location.reload()};
  /* arranque */
- refresca().then(()=>{st.textContent='Biblioteca al día · '+datos.media.filter(m=>m.uso!=='animacion').length+' piezas'}).catch(()=>{st.textContent='Entrad con vuestra clave para ver la biblioteca.'});
- setInterval(()=>{if(!document.hidden&&$('#login').hidden)refresca().catch(()=>{})},20000);
+ refresca().then(()=>{st.textContent='Biblioteca al día · '+datos.media.filter(m=>m.uso!=='animacion').length+' piezas'}).catch(()=>{st.textContent='No se pudo cargar la biblioteca. Recargad la página.'});
+ setInterval(()=>{if(!document.hidden)refresca().catch(()=>{})},20000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresca().catch(()=>{})});
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
