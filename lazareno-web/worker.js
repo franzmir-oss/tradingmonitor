@@ -76,9 +76,36 @@ async function ia(env, prompt, imagen) {
 }
 
 // ── Archivos: lectura con soporte de Range (Safari lo necesita para reproducir vídeo) ──
+const TROZO = 24 * 1024 * 1024;                   // archivos grandes: trozos de 24 MB (m:id:0, m:id:1…)
+async function sirveGrande(req, env, id, meta) {
+  const total = meta.tam, tr = meta.trozo, base = { "content-type": meta.tipo, "accept-ranges": "bytes", "cache-control": "public, max-age=31536000, immutable" };
+  const m = (req.headers.get("range") || "").match(/bytes=(\d*)-(\d*)/);
+  let ini = 0, fin = total - 1, estado = 200;
+  if (m) {
+    ini = m[1] === "" ? total - Number(m[2]) : Number(m[1]);
+    fin = m[1] !== "" && m[2] !== "" ? Math.min(Number(m[2]), total - 1) : total - 1;
+    if (ini < 0) ini = 0;
+    if (ini > fin || ini >= total) return new Response(null, { status: 416, headers: { "content-range": `bytes */${total}` } });
+    estado = 206; base["content-range"] = `bytes ${ini}-${fin}/${total}`;
+  }
+  const { readable, writable } = new FixedLengthStream(fin - ini + 1);
+  (async () => {
+    const w = writable.getWriter();
+    try {
+      for (let n = Math.floor(ini / tr); n <= Math.floor(fin / tr); n++) {
+        const buf = await env.MEDIA.get(`m:${id}:${n}`, { type: "arrayBuffer", cacheTtl: 86400 });
+        const desde = Math.max(ini - n * tr, 0), hasta = Math.min(fin - n * tr, buf.byteLength - 1);
+        await w.write(new Uint8Array(buf, desde, hasta - desde + 1));
+      }
+      await w.close();
+    } catch (e) { await w.abort(e); }
+  })();
+  return new Response(readable, { status: estado, headers: { ...base, "content-length": String(fin - ini + 1) } });
+}
 async function sirveArchivo(req, env, id) {
   const { value, metadata } = await env.MEDIA.getWithMetadata("m:" + id, { type: "arrayBuffer", cacheTtl: 86400 });
   if (!value) return new Response("No encontrado", { status: 404 });
+  if (metadata?.partes) return sirveGrande(req, env, id, metadata);
   const tipo = metadata?.tipo || "application/octet-stream", total = value.byteLength;
   const base = { "content-type": tipo, "accept-ranges": "bytes", "cache-control": "public, max-age=31536000, immutable" };
   const m = (req.headers.get("range") || "").match(/bytes=(\d*)-(\d*)/);
@@ -135,9 +162,29 @@ export default {
       await env.MEDIA.put("m:" + id, datos, { metadata: { tipo, tam: datos.byteLength } });
       return json({ id, contentType: tipo, sizeBytes: datos.byteLength });
     }
+    // Archivo grande (vídeo original 4K…): se abre, se suben los trozos de 24 MB y queda listo.
+    if (p === "/api/archivo-grande" && metodo === "POST") {
+      if (!admin) return json({ error: "Solo el gestor" }, 403);
+      const { tipo = "application/octet-stream", tam = 0 } = await req.json();
+      if (!(tam > 0) || tam > 2 * 1024 * 1024 * 1024) return json({ error: "Tamaño no válido" }, 400);
+      const id = nuevoId(), partes = Math.ceil(tam / TROZO);
+      await env.MEDIA.put("m:" + id, "x", { metadata: { tipo, tam, partes, trozo: TROZO, listo: false } });
+      return json({ id, partes, trozo: TROZO, contentType: tipo, sizeBytes: tam });
+    }
+    const mt = p.match(/^\/api\/archivo-grande\/([\w-]+)\/(\d+)$/);
+    if (mt && metodo === "PUT") {
+      if (!admin) return json({ error: "Solo el gestor" }, 403);
+      const datos = await req.arrayBuffer();
+      if (datos.byteLength > TROZO) return json({ error: "Trozo demasiado grande" }, 413);
+      await env.MEDIA.put(`m:${mt[1]}:${mt[2]}`, datos);
+      return json({ ok: true });
+    }
     if (p.startsWith("/api/archivo/") && metodo === "DELETE") {
       if (!admin) return json({ error: "Solo el gestor" }, 403);
-      await env.MEDIA.delete("m:" + p.split("/").pop());
+      const id = p.split("/").pop();
+      const { metadata } = await env.MEDIA.getWithMetadata("m:" + id);
+      for (let n = 0; n < (metadata?.partes || 0); n++) await env.MEDIA.delete(`m:${id}:${n}`);
+      await env.MEDIA.delete("m:" + id);
       return json({ ok: true });
     }
 

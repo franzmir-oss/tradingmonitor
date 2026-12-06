@@ -251,7 +251,7 @@ footer{background:var(--choc);color:#cfc8bf;text-align:center}
  <p class="lead">Solo lo ves tú. Arrastra aquí lo que haya en las carpetas de Lazareno (o elígelo desde el iPhone): la IA escribe los textos y lo coloca en su sitio.</p>
  <div class="row" style="margin:18px 0 10px"><label for="s-uso" style="font-weight:700">Qué subes</label><select id="s-uso" style="max-width:360px"><option value="entrega">Vídeos o fotos para publicar (carpetas 1 y 2)</option><option value="animacion">Fondos de portada (carpeta 3)</option></select></div>
  <label class="ai" style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px"><input type="checkbox" id="s-ai" checked style="width:22px;height:22px">Que la IA mire cada pieza y escriba el texto sugerido</label>
- <label class="drop" id="s-drop">Arrastra aquí uno o varios archivos, o pulsa para elegirlos. Vídeo MP4, fotos JPG, PNG o WebP. Máximo 25 MB cada uno.<input type="file" id="s-file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden></label>
+ <label class="drop" id="s-drop">Arrastra aquí uno o varios archivos, o pulsa para elegirlos. Vídeo MP4, fotos JPG, PNG o WebP. Se guarda el original tal cual, en máxima calidad.<input type="file" id="s-file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden></label>
  <div class="queue" id="queue" aria-live="polite"></div>
  <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Fondos de portada</h2><p class="note" style="margin:.3em 0 0">Las marcadas «En portada» se van alternando con un zoom lento. Ábrelas para añadirlas o quitarlas.</p></div></div>
  <div class="gal" id="g-anim"></div>
@@ -391,7 +391,7 @@ const pick=id=>S.media.find(m=>m.id===id);
 const prevText=t=>{const c=$('#d-media .cap');if(c)c.textContent=t};
 const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;
  $('#d-title').textContent=m.title||'Sin título';
- $('#d-info').textContent=`${m.kind==='video'?'Vídeo':'Foto'} · ${fmtDate(m.createdAt)}${m.size?' · '+(m.size/1048576).toFixed(1)+' MB':''}`;
+ $('#d-info').textContent=`${m.kind==='video'?'Vídeo':'Foto'} · ${fmtDate(m.createdAt)}${(m.originalSize||m.size)?' · '+((m.originalSize||m.size)/1048576).toFixed(1)+' MB'+(m.originalId?' · original en máxima calidad':''):''}`;
  $('#d-cap').textContent=m.caption||'Aún no hay texto sugerido para esta pieza.';
  $('#d-hash').textContent=m.hashtags||'';
  $('#d-time').textContent=m.hora?'Mejor momento: '+m.hora:'';
@@ -414,11 +414,11 @@ document.querySelector('#ov-det').addEventListener('click',e=>{const b=e.target.
  if(b.dataset.prev==='sug')prevText(m.caption||'')});
 
 /* download in high quality */
-const ext=m=>{const ct=m.contentType||'';return ct.includes('png')?'png':ct.includes('webp')?'webp':ct.includes('webm')?'webm':ct.includes('jpeg')||ct.includes('jpg')?'jpg':m.kind==='video'?'mp4':'jpg'};
+const ext=m=>{const ct=m.originalType||m.contentType||'';return ct.includes('png')?'png':ct.includes('webp')?'webp':ct.includes('webm')?'webm':ct.includes('jpeg')||ct.includes('jpg')?'jpg':m.kind==='video'?'mp4':'jpg'};
 const download=async m=>{if(!m)return;const name=`lazareno-${(m.title||m.kind).normalize('NFD').replace(/[^\w]+/g,'-').toLowerCase()}.${ext(m)}`;
  if(!S.dl){toast('La descarga no está disponible en esta vista');return}
- toast('Preparando el archivo original…');
- try{const r=await fetch(blob(m.assetId));if(!r.ok)throw 0;const b=await r.blob();await S.dl.save({filename:name,data:b});toast('Descargado')}
+ toast(m.originalId||(m.size>20e6)?'Descargando el original en máxima calidad… puede tardar un poco':'Preparando el archivo original…');
+ try{const r=await fetch(blob(m.originalId||m.assetId));if(!r.ok)throw 0;const b=await r.blob();await S.dl.save({filename:name,data:b});toast('Descargado')}
  catch(e){toast(e?.code==='declined'?'Descarga cancelada':'No se pudo descargar. Probad de nuevo')}};
 $('#d-dl').onclick=()=>download(S.cur);
 
@@ -473,7 +473,7 @@ const setHeroBtn=()=>{const m=S.cur;if(m)$('#d-hero').textContent=inHero(m)?'Qui
 $('#d-hero').onclick=async()=>{const m=S.cur;if(!m)return;let l=heroList().filter(x=>x.id!==m.assetId);if(!inHero(m))l=[...l,{id:m.assetId,kind:m.kind}];
  try{await S.db.doc('config/site').set({hero:l,updatedAt:Date.now()});toast(inHero(m)?'Quitada de la portada':'Añadida a la portada');setTimeout(setHeroBtn,300)}catch{toast('No se pudo cambiar la portada')}};
 $('#d-del').onclick=async e=>{const b=e.currentTarget,m=S.cur;if(!m)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Eliminar para todos? Pulsa otra vez';return}
- try{await S.db.collection('media').doc(m.id).delete();for(const id of [m.assetId,m.posterId])if(id)await S.assets?.delete(id).catch(()=>{});closeAll();toast('Eliminado')}catch{toast('No se pudo eliminar')}
+ try{await S.db.collection('media').doc(m.id).delete();for(const id of [m.assetId,m.posterId,m.originalId])if(id)await S.assets?.delete(id).catch(()=>{});closeAll();toast('Eliminado')}catch{toast('No se pudo eliminar')}
  delete b.dataset.sure;b.textContent='Eliminar'};
 
 /* studio uploads */
@@ -485,8 +485,8 @@ const small=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();i
 const nice=n=>n.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^IMG\s*/i,'Foto ').trim();
 let busy=false;const Q=[];
 const qRow=f=>{const d=document.createElement('div');d.innerHTML=`<b>${esc(f.name)}</b><span>En cola</span>`;$('#queue').prepend(d);return t=>d.lastChild.textContent=t};
-const upOne=async(f,uso,ai,say)=>{if(f.size>25*1048576-2048){say(`Pesa ${(f.size/1048576).toFixed(1)} MB: máximo 25 MB`);return}
- const kind=f.type.startsWith('video')?'video':'foto';say('Subiendo original…');const a=await S.assets.upload(f);
+const upOne=async(f,uso,ai,say)=>{if(f.size>1500*1048576){say(`Pesa ${(f.size/1048576).toFixed(1)} MB: máximo 1,5 GB`);return}
+ const kind=f.type.startsWith('video')?'video':'foto';say('Subiendo original…');S.onTrozo=(n,t)=>say(`Subiendo original… ${Math.round(n/t*100)} %`);const a=await S.assets.upload(f);
  let posterId='',img=null;if(kind==='video'){say('Creando portada…');img=await frame(f);if(img){const p=await S.assets.upload(img).catch(()=>null);posterId=p?.id||''}}else img=await small(f);
  const doc={kind,uso,title:nice(f.name)||'Sin título',notes:'',assetId:a.id,posterId,contentType:a.contentType||f.type,size:a.sizeBytes||f.size,createdAt:Date.now(),caption:'',hashtags:'',hora:''};
  if(uso!=='animacion'&&ai&&S.sample){say('La IA escribe el texto…');
@@ -515,7 +515,11 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  const col=c=>({orderBy:()=>col(c),limit:()=>col(c),onSnapshot:(f)=>{oyentes[c].push(f);if(cargado)f(snap(datos[c]))},
   add:d=>tras(api('POST','/api/'+c,d)),doc:id=>({delete:()=>tras(api('DELETE','/api/'+c+'/'+encodeURIComponent(id)))})});
  const db={collection:col,doc:()=>({set:d=>tras(api('PUT','/api/site',d)),onSnapshot:f=>{oyentes.site.push(f);if(cargado)f({exists:true,data:()=>datos.site})}})};
- const assets={upload:f=>api('POST','/api/archivo',f,f.type||'application/octet-stream'),delete:id=>api('DELETE','/api/archivo/'+encodeURIComponent(id))};
+ const TR=24*1048576;
+ const subeGrande=async f=>{const g=await api('POST','/api/archivo-grande',{tipo:f.type||'application/octet-stream',tam:f.size});
+  for(let n=0;n<g.partes;n++){const r=await fetch(`/api/archivo-grande/${g.id}/${n}`,{method:'PUT',credentials:'same-origin',body:f.slice(n*g.trozo,(n+1)*g.trozo)});if(!r.ok)throw new Error('Fallo al subir el trozo '+(n+1));S.onTrozo?.(n+1,g.partes)}
+  return {id:g.id,contentType:g.contentType,sizeBytes:g.sizeBytes}};
+ const assets={upload:f=>f.size>TR?subeGrande(f):api('POST','/api/archivo',f,f.type||'application/octet-stream'),delete:id=>api('DELETE','/api/archivo/'+encodeURIComponent(id))};
  const b64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(b)});
  const sample=async(prompt,o={})=>{const imagen=o.images?.[0]?await b64(o.images[0]):'';return api('POST','/api/ia',{prompt,imagen})};
  sample.limits=async()=>({images:true});
