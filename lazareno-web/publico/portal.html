@@ -162,6 +162,20 @@ body.no-ai .ai,body.no-mic .mic{display:none!important}
 .lbox .btn{width:100%;justify-content:center}
 #l-err{color:#e2c07a;min-height:1.4em}
 nav{padding-top:max(10px,env(safe-area-inset-top))}
+.comoia{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--bg)}
+.comoia summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--ink)}
+.comoia ol{margin:4px 0 10px;padding-left:20px;display:grid;gap:8px;font-size:15px;line-height:1.45}
+#ayuda{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.aybtn{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 20px 0 8px;border:0;border-radius:99px;background:var(--choc);color:#fff;font:600 15px inherit;font-family:inherit;box-shadow:0 12px 30px #0006;cursor:pointer;animation:aypulso 2.6s ease-in-out infinite}
+.aybtn span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fresa);color:var(--choc);font-size:13px}
+@keyframes aypulso{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.ayno{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;font:500 12px inherit;font-family:inherit;box-shadow:0 6px 16px #0003;cursor:pointer}
+.aymodal{position:fixed;inset:0;z-index:200;background:#000d;display:grid;place-items:center;padding:16px}
+.aycaja{position:relative;width:min(420px,100%);text-align:center;color:#fff}
+.aycaja video{width:100%;max-height:82vh;aspect-ratio:9/16;border-radius:18px;background:#000;display:block}
+.aycaja p{font-size:13px;opacity:.75;margin:10px auto 0}
+.aycerrar{position:absolute;top:-6px;right:-6px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#000;font-size:24px;line-height:1;cursor:pointer}
+body.admin #ayuda{bottom:max(84px,env(safe-area-inset-bottom))}
 #org-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;max-height:70vh;overflow:auto;padding:4px}
 .oi{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:14px;padding:6px;transition:background .15s}
 .oi:hover{background:var(--line)}
@@ -241,7 +255,7 @@ footer{background:var(--choc)
   <div class="steps">
    <div class="card"><div class="num">1</div><h3>Elegid la pieza</h3><p>Entrad en Vídeos o Fotos y tocad la que queráis subir hoy. Veréis cómo queda en el móvil.</p></div>
    <div class="card"><div class="num">2</div><h3>Copiad el texto</h3><p>Cada pieza trae una descripción, hashtags y la mejor hora. Un toque en «Copiar» y a pegarlo en Instagram.</p></div>
-   <div class="card"><div class="num">3</div><h3>O decidlo a vuestra manera</h3><p>Escribid o hablad con vuestras palabras. La IA lo convierte en un texto profesional para {{CORTO}}.</p></div>
+   <div class="card"><div class="num">3</div><h3>O decidlo a vuestra manera</h3><p>Escribid o dictad vuestra idea. La IA la amplía y la pule para {{CORTO}}, sin cambiar lo que queréis decir.</p></div>
   </div>
  </div></section>
  <section class="band cine" id="cine"><div class="in">
@@ -301,6 +315,7 @@ footer{background:var(--choc)
  <div class="queue" id="queue" aria-live="polite"></div>
  <div class="head" style="margin-top:48px" id="orgw-h"><div><h2 style="margin:0;font-size:32px">Organizar</h2><p class="note" style="margin:.3em 0 0">Todo lo publicado, por carpetas, como la galería del móvil. Toca las piezas para seleccionarlas y muévelas a la carpeta que quieras (en el ordenador también puedes arrastrarlas encima de una carpeta). Solo tú ves esto; los cambios se guardan al momento y el Mac los copia.</p></div></div>
  <div class="panel" id="orgw"><div class="row" id="org-tabs" style="gap:8px;flex-wrap:wrap"></div><div class="row" id="org-cr" role="navigation" aria-label="Carpetas" style="gap:6px;flex-wrap:wrap;margin:14px 0"></div><div id="org-g"></div><div id="org-bar"></div><div id="org"></div></div>
+<div class="panel" id="ayw" style="margin-top:20px"><div class="head"><div><h3 style="margin:0">Vídeo de ayuda</h3><p class="note" style="margin:.3em 0 0">El vídeo «Cómo funciona la web» que ve el cliente con el botón flotante.</p></div><label class="sm" style="cursor:pointer;display:inline-flex;align-items:center">Subir o cambiar<input type="file" id="ay-file" accept="video/*" hidden></label></div><p class="note" id="ay-st"></p></div>
 <div class="head" style="margin-top:48px"><div><h2 style="margin:0;font-size:32px">Carpetas</h2><p class="note" style="margin:.3em 0 0">Organiza fotos y vídeos como quieras: Lifestyle, Colaboradores, Diciembre… Puedes meter carpetas dentro de carpetas. Los propietarios las ven ordenadas en Vídeos y Fotos.</p></div></div>
  <div class="fmw"><div class="panel"><div class="head"><h3 style="margin:0">Fotos</h3><button class="sm" data-fnew="foto">+ Nueva carpeta</button></div><div id="fm-foto"></div></div>
   <div class="panel"><div class="head"><h3 style="margin:0">Reels</h3><button class="sm" data-fnew="video">+ Nueva carpeta</button></div><div id="fm-video"></div></div>
@@ -339,6 +354,18 @@ footer{background:var(--choc)
    <div class="panel">
     <h3>Habla con la IA</h3>
     <p class="note" style="margin:0">Contadle qué queréis publicar, como si fuera un mensaje: escrito o con el micrófono. Os entiende, os pregunta si le falta algo y os da el texto listo para copiar.</p>
+    <details class="comoia"><summary>¿Cómo funciona la IA? (leedlo una vez)</summary>
+     <ol>
+      <li><b>Vosotros ponéis la idea central.</b> Escribid o dictad con el micrófono qué queréis contar, a quién y qué queréis que hagan (venir, reservar, encargar…). Con una o dos frases basta.</li>
+      <li><b>La IA la amplía y la mejora, sin cambiarla.</b> Mantiene vuestro mensaje y vuestras palabras; solo lo ordena, le pone un buen comienzo, una llamada a la acción y los hashtags.</li>
+      <li><b>Vuestra idea manda siempre.</b> Si lo que decís choca con el texto sugerido o con lo que la IA propondría, gana lo vuestro. Sus ideas extra os las propone aparte, para que decidáis.</li>
+      <li><b>Elegid red y tono.</b> Instagram, TikTok, Facebook o Google cambian el formato; Cercano, Elegante, Divertido o Promoción cambian la forma de decirlo.</li>
+      <li><b>Corregidla como en un chat.</b> «Más corto», «sin emojis», «di que es este sábado», «cámbialo para TikTok»… y lo rehace.</li>
+      <li><b>No inventa datos.</b> Precios, fechas, nombres de productos o promociones solo los pone si se los decís. Si algo tiene un nombre concreto, decídselo y lo usará.</li>
+      <li><b>Al final, Copiar o Guardar versión.</b> Lo guardado queda en «Versiones» para todo el equipo.</li>
+     </ol>
+     <p class="note" style="margin:0">Ejemplo: «queremos decir que esta semana quedan huecos y que se reserva por mensaje» → la IA lo convierte en un post completo con ese mismo mensaje.</p>
+    </details>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;flex-wrap:nowrap"><textarea id="my" placeholder="{{EJEMPLO}}"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
     <div class="chips" id="plat" aria-label="Red social"><button aria-pressed="true">Instagram</button><button aria-pressed="false">TikTok</button><button aria-pressed="false">Facebook</button><button aria-pressed="false">Google</button></div>
@@ -669,7 +696,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   const pieza=m=>`<div class="oi${ids.has(m.id)?' sel':''}" data-oid="${esc(m.id)}" draggable="true"><div class="ot">${thumbHTML(m).replace(/<span class="new"[\s\S]*?<\/span>/g,'')}<i class="ock"></i></div><b>${esc(m.title||'Sin título')}</b><small>${m.kind==='carrusel'?(m.assets?.length||1)+' fotos':m.kind==='video'?'Reel':'Foto'}</small></div>`;
   $('#org-g').innerHTML=(subs.map(fold).join('')+aqui.map(pieza).join(''))||`<p class="note" style="grid-column:1/-1">Esta carpeta está vacía. Selecciona piezas en otra carpeta y muévelas aquí.</p>`;
   $('#org-bar').innerHTML=`<b>${ids.size?ids.size+(ids.size===1?' seleccionada':' seleccionadas'):'Toca para seleccionar · arrastra a una carpeta'}</b><button class="sm" data-oa="todo">${aqui.length&&aqui.every(m=>ids.has(m.id))?'Quitar todo':'Seleccionar todo'}</button><label class="row" style="gap:6px">Mover a <select id="org-dest">${opcionesCarpeta(k,b)}</select></label><button class="btn" data-oa="mover"${ids.size?'':' disabled'}>Mover</button><button class="sm" data-oa="nueva">+ Carpeta nueva aquí</button>${ids.size?'<button class="sm" data-oa="limpia">Cancelar</button>':''}`};
- const _fm=S.renderFM;S.renderFM=()=>{_fm();S.renderOrg()};
+ const _fm=S.renderFM;S.renderFM=()=>{_fm();S.renderOrg();S.pintaAyuda?.()};
  const mover=async(ids,r)=>{const k=S.org.k;if(!ids.length)return;try{for(const id of ids){const x=await api('PATCH','/api/media/'+encodeURIComponent(id),{carpeta:r});if(x?.error)throw new Error(x.error)}
   S.org.ids.clear();await refresca();S.renderOrg();toast(`${ids.length} ${ids.length===1?'pieza movida':'piezas movidas'} a ${r?'«'+nombreDe(r)+'»':TIT[k]+' (sueltas)'}`)}catch(e){toast(e.message||'No se pudo mover')}};
  document.addEventListener('click',async e=>{if(!e.target.closest('#orgw'))return;
@@ -688,6 +715,24 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  document.addEventListener('dragend',()=>{arr=null;limpiaDrop()});
  document.addEventListener('dragover',e=>{const t=arr&&e.target.closest?.('#orgw [data-odrop]');if(!t)return;e.preventDefault();if(!t.classList.contains('dropon')){limpiaDrop();t.classList.add('dropon')}});
  document.addEventListener('drop',e=>{const t=arr&&e.target.closest?.('#orgw [data-odrop]');if(!t)return;e.preventDefault();const ids=arr;arr=null;limpiaDrop();mover(ids,t.dataset.odrop)});
+
+ /* ── Ayuda: vídeo «Cómo funciona la web», con botón flotante ── */
+ const AY='fms-ayuda-'+CLI.id;
+ if(!sessionStorage.getItem(AY)){sessionStorage.setItem(AY,'1');localStorage.setItem(AY+'-vistas',String((+localStorage.getItem(AY+'-vistas')||0)+1))}
+ const ayudaBox=document.createElement('div');ayudaBox.id='ayuda';document.body.appendChild(ayudaBox);
+ document.querySelector('footer')?.insertAdjacentHTML('beforeend','<p id="ay-pie" hidden style="margin-top:14px"><button class="sm" data-ay="ver">▶ Cómo funciona la web</button></p>');
+ const abreAyuda=()=>{const a=S.site?.ayuda;if(!a?.video)return;const d=document.createElement('div');d.className='aymodal';
+  d.innerHTML=`<div class="aycaja"><button class="aycerrar" aria-label="Cerrar">×</button><video src="${blob(a.video)}" controls playsinline autoplay></video><p>Este vídeo está siempre abajo del todo, en «Cómo funciona la web».</p></div>`;
+  document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('.aycerrar')){d.querySelector('video').pause();d.remove()}}};
+ S.pintaAyuda=()=>{const a=S.site?.ayuda;$('#ay-pie')&&($('#ay-pie').hidden=!a?.video);
+  if(!a?.video||localStorage.getItem(AY+'-no')){ayudaBox.innerHTML='';return}
+  const vistas=+localStorage.getItem(AY+'-vistas')||0;
+  ayudaBox.innerHTML=`${vistas>1?'<button class="ayno" data-ay="no">✕ No mostrar más</button>':''}<button class="aybtn" data-ay="ver"><span>▶</span> Cómo funciona la web</button>`};
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-ay]');if(!t)return;
+  if(t.dataset.ay==='ver')abreAyuda();
+  if(t.dataset.ay==='no'){localStorage.setItem(AY+'-no','1');S.pintaAyuda();toast('Hecho. La ayuda sigue abajo del todo, en «Cómo funciona la web».')}});
+ $('#ay-file')&&($('#ay-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ay-st').textContent='Subiendo el vídeo de ayuda…';
+  try{const a=await S.assets.upload(f);const r=await api('PUT','/api/site',{ayuda:{video:a.id,tipo:a.contentType||f.type,actualizado:Date.now()}});if(r?.error)throw new Error(r.error);await refresca();$('#ay-st').textContent='Listo: ya sale en la web.'}catch(err){$('#ay-st').textContent='No se pudo subir: '+(err.message||err)}e.target.value=''});
  S.fillEdit=m=>{if(!S.canEdit)return;$('#e-title').value=m.title||'';$('#e-cap').value=m.caption||'';$('#e-hash').value=m.hashtags||'';$('#e-hora').value=m.hora||'';$('#e-car').innerHTML=opcionesCarpeta(m.kind,m.carpeta||'');$('#e-car').disabled=m.uso==='animacion'};
  $('#e-save').onclick=async()=>{const m=S.cur;if(!m)return;const c={title:$('#e-title').value.trim(),caption:$('#e-cap').value.trim(),hashtags:$('#e-hash').value.trim(),hora:$('#e-hora').value.trim()};if(m.uso!=='animacion')c.carpeta=$('#e-car').value;
   try{await api('PATCH','/api/media/'+encodeURIComponent(m.id),c);await refresca();const n=pick(m.id);if(n)openDet(n.id);toast('Cambios guardados para todos')}catch(e){toast('No se pudo guardar')}};
@@ -718,7 +763,8 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   const sistema=`Estás conversando con los propietarios del negocio, como un compañero creativo en un chat. Pieza: ${m.kind==='video'?'reel de vídeo':m.kind==='carrusel'?'carrusel de fotos':'foto'} titulada «${m.title||''}».
 Texto sugerido actual: ${m.caption||'ninguno'}. Hashtags actuales: ${m.hashtags||'ninguno'}.
 Red social elegida: ${plat}. Tono elegido: ${tone}. ${plat==='TikTok'?'TikTok: corto, directo y con gancho.':plat==='Google'?'Google Business: sin hashtags, 2-3 frases.':plat==='Facebook'?'Facebook: algo más narrativo, pocos hashtags.':'Instagram: 2-4 frases y 8-12 hashtags.'}
-Cómo conversar: entiende lo que quieren aunque lo digan dictado, con muletillas o a medias. Usa SUS palabras y SUS nombres de productos (si dicen cómo se llama algo, ese es el nombre). Si les falta algo esencial, pregunta UNA sola cosa breve; si no, dales ya el texto listo para copiar y pegar. Si piden cambios, rehaz el texto. No inventes precios, fechas ni datos.
+LA IDEA DE ELLOS MANDA: lo que escriben o dictan es la idea central del post. Tu trabajo es AMPLIFICARLA y MEJORARLA, nunca sustituirla: conserva su mensaje, su intención, sus datos, sus palabras clave y el orden de lo que es importante para ellos. Mejora la redacción, añade un gancho en la primera línea, frases claras, emojis según el tono y una llamada a la acción, y los hashtags. Si su idea choca con el texto sugerido actual o con lo que tú propondrías, gana SIEMPRE su idea (el texto sugerido es solo referencia). Si ya traen un texto casi hecho, púlelo con cambios mínimos y respeta su voz. Tus sugerencias extra van solo en «respuesta», como propuesta opcional, nunca metidas en el texto sin que lo pidan.
+Cómo conversar: entiende lo que quieren aunque lo digan dictado, con muletillas o a medias. Usa SUS nombres de productos y servicios (si dicen cómo se llama algo, ese es el nombre; si no lo dicen, no le pongas nombre: descríbelo). Si les falta algo esencial, pregunta UNA sola cosa breve; si no, dales ya el texto listo para copiar y pegar. Si piden cambios («más corto», «sin emojis», «di que es el sábado»), rehaz el texto aplicándolos. No inventes precios, fechas, promociones ni datos.
 Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","texto":"el post completo listo para copiar, o vacío si aún preguntas","hashtags":"hashtags o vacío"}`;
   try{const r=await api('POST','/api/ia',{sistema,messages:S.chat.map(x=>({role:x.role,content:x.role==='user'?x.content:[x.respuesta,x.texto,x.hashtags].filter(Boolean).join('\n\n')}))});
    const j=pideJSON(r.text);S.chat.push({role:'assistant',respuesta:String(j.respuesta||''),texto:String(j.texto||''),hashtags:String(j.hashtags||'')});
