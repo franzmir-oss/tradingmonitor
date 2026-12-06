@@ -134,11 +134,56 @@ async function sirveArchivo(req, env, id) {
   return new Response(value, { headers: { ...base, "content-length": String(total) } });
 }
 
+
+// ── Avisos al teléfono (Web Push: VAPID + cifrado aes128gcm, RFC 8291/8292) ──
+const b64uDec = (t) => { t = String(t).replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); };
+const une = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const hmac = async (k, d) => new Uint8Array(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", k, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), d));
+let VAPID = null;
+async function vapid(env) {
+  if (VAPID) return VAPID;
+  const j = JSON.parse(env.VAPID_JWK);
+  const priv = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: j.x, y: j.y, d: j.d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  return (VAPID = { priv, pub: b64u(une(new Uint8Array([4]), b64uDec(j.x), b64uDec(j.y))) });
+}
+async function enviaPush(env, sub, datos) {
+  const v = await vapid(env), ep = new URL(sub.endpoint), ahora = Math.floor(Date.now() / 1000);
+  const ini = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" }))) + "." + b64u(enc.encode(JSON.stringify({ aud: ep.origin, exp: ahora + 12 * 3600, sub: DOMINIO })));
+  const jwt = ini + "." + b64u(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, v.priv, enc.encode(ini)));
+  const uaPub = b64uDec(sub.keys.p256dh), auth = b64uDec(sub.keys.auth);
+  const par = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", par.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, par.privateKey, 256));
+  const ikm = await hmac(await hmac(auth, ecdh), une(enc.encode("WebPush: info\0"), uaPub, asPub, new Uint8Array([1])));
+  const sal = crypto.getRandomValues(new Uint8Array(16)), prk = await hmac(sal, ikm);
+  const cek = (await hmac(prk, une(enc.encode("Content-Encoding: aes128gcm\0"), new Uint8Array([1])))).slice(0, 16);
+  const nonce = (await hmac(prk, une(enc.encode("Content-Encoding: nonce\0"), new Uint8Array([1])))).slice(0, 12);
+  const k = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const cif = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, k, une(enc.encode(JSON.stringify(datos)), new Uint8Array([2]))));
+  const cuerpo = une(sal, new Uint8Array([0, 0, 16, 0, 65]), asPub, cif);
+  const r = await fetch(sub.endpoint, { method: "POST", body: cuerpo, headers: { "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "86400", urgency: "high", authorization: `vapid t=${jwt}, k=${v.pub}` } });
+  return r.status;
+}
+// Envía a todas las suscripciones de un almacén y borra las que ya no existen.
+async function avisa(env, donde, datos) {
+  if (!env.VAPID_JWK) return 0;
+  const { subs = [] } = await pideEn(env, donde, "subs", {});
+  let ok = 0;
+  await Promise.all(subs.map(async (sb) => {
+    try { const st = await enviaPush(env, sb, datos); if (st === 404 || st === 410) await pideEn(env, donde, "subDel", { endpoint: sb.endpoint }); else if (st < 300) ok++; }
+    catch {}
+  }));
+  return ok;
+}
+const dispositivo = (ua = "") => /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "PC" : "Navegador";
+const diaDe = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+
 const HTML = (t) => new Response(t, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex, nofollow", "referrer-policy": "same-origin" } });
 const ir = (a) => new Response(null, { status: 302, headers: { location: a } });
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname, metodo = req.method;
     // Enlaces antiguos (workers.dev y la web de Lazareno) → Franz Mir Studio
     if (url.hostname.endsWith(".workers.dev") || url.hostname.startsWith("redeslazarenogourmetaranjuez.")) return Response.redirect(DOMINIO + (p.startsWith("/m/") ? p : "/"), 301);
@@ -179,6 +224,25 @@ export default {
     if (p.startsWith("/m/")) { if (!s) return new Response("Sin acceso", { status: 401 }); return sirveArchivo(req, env, p.slice(3)); }
     if (!p.startsWith("/api/")) return ir("/");
     if (!s) return json({ error: "Entra con tu usuario" }, 401);
+
+
+    // ── Avisos: alta del teléfono, prueba y monitor del gestor ──
+    if (p === "/api/push/clave" && metodo === "GET") { if (!env.VAPID_JWK) return json({ error: "Avisos sin configurar" }, 503); return json({ clave: (await vapid(env)).pub }); }
+    if ((p === "/api/push/sub" || p === "/api/push/baja" || p === "/api/push/prueba") && metodo === "POST") {
+      const donde = admin ? "_studio" : s.cliente;
+      if (!donde || (!admin && !CLIENTES[donde])) return json({ error: "Sin acceso" }, 403);
+      const b = await req.json().catch(() => ({}));
+      if (p === "/api/push/baja") return json(await pideEn(env, donde, "subDel", { endpoint: String(b.endpoint || "") }));
+      if (p === "/api/push/prueba") return json({ enviados: await avisa(env, donde, { titulo: "Avisos activados ✓", cuerpo: admin ? "Te avisaré cuando tus clientes entren o descarguen algo." : "Os avisaremos cuando haya contenido nuevo para publicar.", url: admin ? "/" : "/c/" + donde + "/", tag: "prueba" }) });
+      const sb = b.sub || {};
+      if (!/^https:\/\//.test(sb.endpoint || "") || !sb.keys?.p256dh || !sb.keys?.auth) return json({ error: "Suscripción no válida" }, 400);
+      return json(await pideEn(env, donde, "subAdd", { sub: { endpoint: sb.endpoint, keys: { p256dh: sb.keys.p256dh, auth: sb.keys.auth } }, disp: dispositivo(req.headers.get("user-agent") || "") }));
+    }
+    if (p === "/api/monitor" && metodo === "GET") {
+      if (!admin) return json({ error: "Solo el gestor" }, 403);
+      const lista = await Promise.all(Object.entries(CLIENTES).map(async ([id, c]) => ({ id, nombre: c.nombre, ...(await pideEn(env, id, "actLeer", {})) })));
+      return json({ ahora: Date.now(), clientes: lista, misAvisos: ((await pideEn(env, "_studio", "subs", {})).subs || []).length });
+    }
 
     // ── Archivos (comunes; solo el gestor sube o borra) ──
     if (p === "/api/archivo" && metodo === "POST") {
@@ -236,11 +300,29 @@ export default {
 
     if (r === "/estado" && metodo === "GET") { const e = await pideDB("leer", {}); if (!admin) delete e.sync; return json({ ...e, yo, cliente: { id: cli, nombre: CLIENTES[cli].nombre } }); }
     if (r === "/info" && metodo === "GET") { const e = await pideDB("leer", {}); return json({ id: cli, nombre: CLIENTES[cli].nombre, marca: CLIENTES[cli].marca, conocimiento: e.site?.conocimiento || "" }); }
+    // Actividad del cliente (entradas, tiempo en la web, descargas). Lo que hace el gestor no cuenta.
+    if (r === "/evento" && metodo === "POST") {
+      if (admin) return json({ ok: true, ignorado: true });
+      const b = await req.json().catch(() => ({}));
+      const tipo = ["entrada", "latido", "salida", "descarga"].includes(b.tipo) ? b.tipo : null;
+      if (!tipo) return json({ error: "tipo" }, 400);
+      const disp = dispositivo(req.headers.get("user-agent") || "");
+      const res = await pideDB("evento", { tipo, disp, id: String(b.id || "").slice(0, 60), titulo: String(b.titulo || "").slice(0, 120), kind: String(b.kind || "").slice(0, 20) });
+      const nom = CLIENTES[cli].nombre;
+      if (res.avisar && tipo === "entrada") ctx.waitUntil(avisa(env, "_studio", { titulo: "🟢 " + nom + " ha entrado", cuerpo: "Está en su web ahora mismo · " + disp, url: "/", tag: "ent-" + cli }));
+      if (res.avisar && tipo === "descarga") ctx.waitUntil(avisa(env, "_studio", { titulo: "⬇️ " + nom + " ha descargado", cuerpo: (b.titulo ? "«" + String(b.titulo).slice(0, 80) + "»" : "Una pieza") + ({ video: " · reel", foto: " · foto", carrusel: " · carrusel" }[b.kind] || "") + " · " + disp, url: "/", tag: "dl-" + cli + "-" + String(b.id || "").slice(0, 30) }));
+      return json({ ok: true });
+    }
     if (r === "/carpetas" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("carpeta", await req.json())); }
     if (r === "/sync" && metodo === "GET") { if (!admin) return soloGestor(); return json(await pideDB("syncLeer", { latido: url.searchParams.has("latido") })); }
     if (r === "/sync/pedir" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("syncPedir", {})); }
     if (r === "/sync/informe" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("syncInforme", { informe: await req.json() })); }
-    if (r === "/media" && metodo === "POST") { if (!admin) return soloGestor(); return json(await pideDB("addMedia", { doc: await req.json() })); }
+    if (r === "/media" && metodo === "POST") {
+      if (!admin) return soloGestor();
+      const doc = await req.json(), res = await pideDB("addMedia", { doc });
+      if (doc.uso !== "animacion" && res.id) await pideDB("novedad", { cli, titulo: String(doc.title || "").slice(0, 80), kind: doc.kind });   // aviso al cliente (agrupado)
+      return json(res);
+    }
     if (r.startsWith("/media/") && (metodo === "DELETE" || metodo === "PATCH")) {
       if (!admin) return soloGestor();
       return json(await pideDB(metodo === "DELETE" ? "delMedia" : "editMedia", { id: decodeURIComponent(r.split("/").pop()), cambios: metodo === "PATCH" ? await req.json() : null }));
@@ -275,7 +357,21 @@ export default {
 
 // ── Durable Object: la biblioteca ──
 export class Almacen {
-  constructor(state) { this.st = state.storage; }
+  constructor(state, env) { this.st = state.storage; this.env = env; }
+  // Avisa al cliente del contenido nuevo, agrupando lo que llega en el mismo par de minutos.
+  async alarm() {
+    const st = this.st, n = (await st.get("novedades")) || { cli: "", piezas: [] };
+    await st.delete("novedades");
+    if (!n.piezas.length || !n.cli) return;
+    const nombres = { video: "reel", foto: "foto", carrusel: "carrusel" };
+    const uno = n.piezas.length === 1, x = n.piezas[0];
+    const datos = uno ? { titulo: "Nuevo " + (nombres[x.kind] || "contenido") + " listo ✨", cuerpo: (x.titulo ? "«" + x.titulo + "»: " : "") + "ya podéis descargarlo y publicarlo." }
+      : { titulo: n.piezas.length + " piezas nuevas listas ✨", cuerpo: "Tenéis contenido nuevo para publicar: " + [...new Set(n.piezas.map((p) => (nombres[p.kind] || "pieza") + "s"))].join(", ") + "." };
+    const subs = (await st.get("subs")) || [];
+    const vivos = [];
+    for (const sb of subs) { try { const s2 = await enviaPush(this.env, sb, { ...datos, url: "/c/" + n.cli + "/", tag: "nuevo" }); if (s2 !== 404 && s2 !== 410) vivos.push(sb); } catch { vivos.push(sb); } }
+    if (vivos.length !== subs.length) await st.put("subs", vivos);
+  }
   async fetch(req) {
     const d = await req.json(), st = this.st;
     const lee = async () => ({ media: (await st.get("media")) || [], versiones: (await st.get("versiones")) || [], site: (await st.get("site")) || {},
@@ -318,6 +414,51 @@ export class Almacen {
       case "syncLeer": { const s = (await st.get("sync")) || {}; if (d.latido) { s.visto = Date.now(); await st.put("sync", s); } return r({ ...s, ver: (await st.get("ver")) || 0 }); }
       case "syncPedir": { const s = (await st.get("sync")) || {}; s.pedido = Date.now(); await st.put("sync", s); return r(s); }
       case "syncInforme": { const s = (await st.get("sync")) || {}; s.informe = { ...d.informe, at: Date.now() }; s.visto = Date.now(); await st.put("sync", s); return r(s); }
+      case "subs": return r({ subs: (await st.get("subs")) || [] });
+      case "subAdd": {
+        const l = ((await st.get("subs")) || []).filter((x) => x.endpoint !== d.sub.endpoint);
+        l.push({ ...d.sub, disp: d.disp || "", alta: Date.now() });
+        await st.put("subs", l.slice(-20)); return r({ ok: true, total: Math.min(l.length, 20) });
+      }
+      case "subDel": { const l = ((await st.get("subs")) || []).filter((x) => x.endpoint !== d.endpoint); await st.put("subs", l); return r({ ok: true }); }
+      case "novedad": {
+        const n = (await st.get("novedades")) || { cli: d.cli, piezas: [] };
+        n.cli = d.cli; n.piezas.push({ titulo: d.titulo, kind: d.kind }); await st.put("novedades", n);
+        if (!(await st.getAlarm())) await st.setAlarm(Date.now() + 120e3);
+        return r({ ok: true });
+      }
+      case "evento": {
+        const a = (await st.get("act")) || { dias: {}, eventos: [] }, ahora = Date.now(), hoy = diaDe(ahora);
+        const dia = (a.dias[hoy] ||= { visitas: 0, descargas: 0, minutos: 0 });
+        let avisar = false;
+        if (d.tipo === "latido" || d.tipo === "entrada") {
+          if (a.ultimoLatido && ahora - a.ultimoLatido < 90e3) dia.minutos = Math.round((dia.minutos + (ahora - a.ultimoLatido) / 60e3) * 10) / 10;
+          a.ultimoLatido = ahora; a.disp = d.disp;
+        }
+        if (d.tipo === "entrada") {
+          dia.visitas++; a.ultimaEntrada = ahora;
+          avisar = ahora - (a.avisoEntrada || 0) > 10 * 60e3; if (avisar) a.avisoEntrada = ahora;
+          a.eventos.unshift({ t: ahora, tipo: "entrada", disp: d.disp });
+        }
+        if (d.tipo === "salida") { if (a.ultimoLatido && ahora - a.ultimoLatido < 90e3) dia.minutos = Math.round((dia.minutos + (ahora - a.ultimoLatido) / 60e3) * 10) / 10; a.ultimoLatido = 0; a.ultimaSalida = ahora; }
+        if (d.tipo === "descarga") {
+          dia.descargas++; a.ultimoLatido = ahora;
+          const prev = a.eventos.find((e) => e.tipo === "descarga" && e.id === d.id);
+          avisar = !prev || ahora - prev.t > 60e3;
+          a.eventos.unshift({ t: ahora, tipo: "descarga", id: d.id, titulo: d.titulo, kind: d.kind, disp: d.disp });
+        }
+        a.eventos = a.eventos.slice(0, 300);
+        for (const k of Object.keys(a.dias)) if (ahora - new Date(k).getTime() > 90 * 864e5) delete a.dias[k];
+        await st.put("act", a); return r({ avisar });
+      }
+      case "actLeer": {
+        const a = (await st.get("act")) || { dias: {}, eventos: [] }, ahora = Date.now();
+        const suma = (n) => { const o = { visitas: 0, descargas: 0, minutos: 0 }; for (let i = 0; i < n; i++) { const x = a.dias[diaDe(ahora - i * 864e5)]; if (x) { o.visitas += x.visitas; o.descargas += x.descargas; o.minutos += x.minutos; } } o.minutos = Math.round(o.minutos); return o; };
+        const total = Object.values(a.dias).reduce((o, x) => ({ visitas: o.visitas + x.visitas, descargas: o.descargas + x.descargas, minutos: o.minutos + x.minutos }), { visitas: 0, descargas: 0, minutos: 0 });
+        total.minutos = Math.round(total.minutos);
+        return r({ enLinea: !!a.ultimoLatido && ahora - a.ultimoLatido < 75e3, ultimoLatido: a.ultimoLatido || 0, ultimaEntrada: a.ultimaEntrada || 0, ultimaSalida: a.ultimaSalida || 0, disp: a.disp || "",
+          hoy: suma(1), semana: suma(7), mes: suma(30), total, eventos: a.eventos.slice(0, 25), avisos: ((await st.get("subs")) || []).length });
+      }
       case "leer": return r(await lee());
       case "addMedia": {
         const media = (await st.get("media")) || [];

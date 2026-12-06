@@ -3,7 +3,7 @@
 // Uso (en el Mac):  node publicar.mjs
 // - Lee el token de Cloudflare de Market Report sin mostrarlo.
 // - El PIN del gestor, las contraseñas de los clientes y la llave de las sesiones viven solo en secretos.json (no se suben a git).
-//   secretos.json: { PIN_ADMIN, CLAVE, CLAVES_CLIENTES: { "lazareno": "…", "cristina-prieto": "…" }, ANTHROPIC_API_KEY? }
+//   secretos.json: { PIN_ADMIN, CLAVE, VAPID_JWK (se crea sola), CLAVES_CLIENTES: { "lazareno": "…", "cristina-prieto": "…" }, ANTHROPIC_API_KEY? }
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -23,6 +23,8 @@ const sec = JSON.parse(fs.readFileSync(fSec, "utf8"));
 if (!sec.PIN_ADMIN) { console.error("secretos.json necesita PIN_ADMIN."); process.exit(1); }
 if (!sec.CLAVES_CLIENTES || !Object.keys(sec.CLAVES_CLIENTES).length) console.warn("Aviso: secretos.json no tiene CLAVES_CLIENTES; los clientes no podrán entrar.");
 if (!sec.CLAVE) { sec.CLAVE = crypto.randomBytes(32).toString("hex"); fs.writeFileSync(fSec, JSON.stringify(sec, null, 1), { mode: 0o600 }); }
+// Llave para firmar los avisos al teléfono (se crea una vez; si cambia, cada teléfono tiene que volver a activar los avisos).
+if (!sec.VAPID_JWK) { sec.VAPID_JWK = JSON.stringify(crypto.generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "jwk" })); fs.writeFileSync(fSec, JSON.stringify(sec, null, 1), { mode: 0o600 }); }
 const fEst = path.join(AQUI, "estado.json");
 const est = fs.existsSync(fEst) ? JSON.parse(fs.readFileSync(fEst, "utf8")) : {};
 
@@ -56,7 +58,7 @@ const bindings = [
   { type: "kv_namespace", name: "MEDIA", namespace_id: est.kv },
   { type: "durable_object_namespace", name: "DB", class_name: "Almacen" },
   { type: "ai", name: "AI" },
-  ...["PIN_ADMIN", "CLAVE"].map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
+  ...["PIN_ADMIN", "CLAVE", "VAPID_JWK"].map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
   { type: "secret_text", name: "CLAVES_CLIENTES", text: JSON.stringify(sec.CLAVES_CLIENTES || {}) },
   ...(sec.ANTHROPIC_API_KEY ? [{ type: "secret_text", name: "ANTHROPIC_API_KEY", text: sec.ANTHROPIC_API_KEY }] : []),
 ];

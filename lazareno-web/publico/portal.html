@@ -807,5 +807,61 @@ Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","tex
 })();
 }
 </script>
+<style>
+.avb{position:fixed;left:16px;right:16px;bottom:18px;z-index:95;max-width:440px;margin:0 auto;padding:16px 16px 14px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.28);font-size:14px;line-height:1.4;animation:avb .5s cubic-bezier(.2,.7,.2,1) both}
+.avb b{display:block;font-size:16px;margin-bottom:4px}.avb p{margin:0 0 12px;color:var(--soft)}.avb .row{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes avb{from{opacity:0;transform:translateY(30px)}}
+</style>
+<script>
+/* ── Avisos al teléfono y actividad (entradas, tiempo en la web, descargas) ── */
+(()=>{
+ const CID=(location.pathname.match(/^\/c\/([a-z0-9-]+)/)||[])[1];if(!CID)return;
+ const AP='/api/c/'+CID, esAdmin=()=>document.body.classList.contains('admin');
+ const ev=(tipo,x={})=>{const b=JSON.stringify({tipo,...x});
+  if(tipo==='salida'&&navigator.sendBeacon)return navigator.sendBeacon(AP+'/evento',new Blob([b],{type:'application/json'}));
+  return fetch(AP+'/evento',{method:'POST',headers:{'content-type':'application/json'},body:b,keepalive:true}).catch(()=>{})};
+ // Entrada: al abrir la web, o al volver tras más de 30 min fuera.
+ const K='fms-ent-'+CID;
+ const entra=()=>{const u=+localStorage.getItem(K)||0;if(Date.now()-u>30*60e3)ev('entrada');else ev('latido');localStorage.setItem(K,Date.now())};
+ entra();
+ setInterval(()=>{if(document.visibilityState==='visible'){ev('latido');localStorage.setItem(K,Date.now())}},30e3);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')entra();else{ev('salida');localStorage.setItem(K,Date.now())}});
+ addEventListener('pagehide',()=>ev('salida'));
+ // Descargas
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-dl],#d-dl');if(!t)return;
+  const hayS=typeof S!=='undefined';const id=t.dataset.dl||(hayS&&S.cur&&S.cur.id)||'';const m=(hayS&&S.media||[]).find(x=>x.id===id);
+  ev('descarga',{id,titulo:m?.title||'',kind:m?.kind||''})},true);
+ // Avisos de contenido nuevo
+ const u8=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+ const ios=/iPhone|iPad/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const puede='PushManager' in window&&'Notification' in window&&'serviceWorker' in navigator;
+ const KA='fms-avisos-'+CID;
+ const activar=async()=>{
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted')throw new Error('Sin permiso: podéis activarlo en Ajustes → Notificaciones.');
+  const reg=await navigator.serviceWorker.ready;const {clave}=await (await fetch('/api/push/clave')).json();
+  const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(clave)}));
+  const r=await fetch('/api/push/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON()})});
+  if(!r.ok)throw new Error('No se pudo activar. Probad otra vez.');
+  localStorage.setItem(KA,'si');await fetch('/api/push/prueba',{method:'POST'})};
+ const cierra=()=>document.getElementById('avb')?.remove();
+ const panel=()=>{if(document.getElementById('avb'))return;
+  const txt=puede?'<b>🔔 ¿Os avisamos?</b><p>Recibid un aviso en el teléfono cada vez que haya un reel, carrusel o foto nuevos listos para publicar.</p><div class="row"><button class="btn" id="avb-si">Activar avisos</button><button class="btn o" id="avb-no">Ahora no</button></div>'
+   :ios&&!app?'<b>🔔 Avisos en el iPhone</b><p>Para recibir avisos de contenido nuevo, abrid esta web en Safari, pulsad Compartir → «Añadir a pantalla de inicio» y entrad desde ese icono. Ahí podréis activarlos.</p><div class="row"><button class="btn o" id="avb-no">Entendido</button></div>'
+   :'<b>Avisos</b><p>Este navegador no admite avisos. Probad desde el móvil.</p><div class="row"><button class="btn o" id="avb-no">Entendido</button></div>';
+  document.body.insertAdjacentHTML('beforeend','<div class="avb" id="avb" role="dialog" aria-label="Avisos">'+txt+'</div>');
+  document.getElementById('avb-no').onclick=()=>{localStorage.setItem(KA+'-luego',Date.now());cierra()};
+  const si=document.getElementById('avb-si');if(si)si.onclick=async()=>{si.disabled=true;try{await activar();cierra();if(typeof toast==='function')toast('Avisos activados ✓');pie()}catch(e){si.disabled=false;document.querySelector('#avb p').textContent=e.message}}};
+ // Botón fijo en el pie y propuesta una vez por semana si no están activados.
+ const pie=()=>{const f=document.querySelector('footer');if(!f)return;let p=document.getElementById('av-pie');
+  if(!p){f.insertAdjacentHTML('beforeend','<p id="av-pie" style="margin-top:10px"><button class="sm" id="av-pie-b"></button></p>');p=document.getElementById('av-pie');document.getElementById('av-pie-b').onclick=panel}
+  const on=puede&&Notification.permission==='granted'&&localStorage.getItem(KA)==='si';
+  document.getElementById('av-pie-b').textContent=on?'🔔 Avisos activados':'🔔 Activar avisos de contenido nuevo';p.hidden=esAdmin()||on};
+ setTimeout(()=>{pie();if(esAdmin())return;
+  const on=puede&&Notification.permission==='granted'&&localStorage.getItem(KA)==='si';
+  if(on){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>s&&fetch('/api/push/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:s.toJSON()})})).catch(()=>{});return}
+  if(Date.now()-(+localStorage.getItem(KA+'-luego')||0)>7*864e5)panel()},5000);
+})();
+</script>
 </body>
 </html>
