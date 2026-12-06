@@ -25,6 +25,8 @@ if (!sec.CLAVES_CLIENTES || !Object.keys(sec.CLAVES_CLIENTES).length) console.wa
 if (!sec.CLAVE) { sec.CLAVE = crypto.randomBytes(32).toString("hex"); fs.writeFileSync(fSec, JSON.stringify(sec, null, 1), { mode: 0o600 }); }
 // Llave para firmar los avisos al teléfono (se crea una vez; si cambia, cada teléfono tiene que volver a activar los avisos).
 if (!sec.VAPID_JWK) { sec.VAPID_JWK = JSON.stringify(crypto.generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "jwk" })); fs.writeFileSync(fSec, JSON.stringify(sec, null, 1), { mode: 0o600 }); }
+// Clave que comparte la puerta de entrada propia (ver puerta.mjs) con la web, para pasar la IP real de quien visita.
+if (!sec.PROXY_CLAVE) { sec.PROXY_CLAVE = crypto.randomBytes(24).toString("hex"); fs.writeFileSync(fSec, JSON.stringify(sec, null, 1), { mode: 0o600 }); }
 const fEst = path.join(AQUI, "estado.json");
 const est = fs.existsSync(fEst) ? JSON.parse(fs.readFileSync(fEst, "utf8")) : {};
 
@@ -59,7 +61,7 @@ const bindings = [
   { type: "kv_namespace", name: "MEDIA", namespace_id: est.kv },
   { type: "durable_object_namespace", name: "DB", class_name: "Almacen" },
   { type: "ai", name: "AI" },
-  ...["PIN_ADMIN", "CLAVE", "VAPID_JWK"].map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
+  ...["PIN_ADMIN", "CLAVE", "VAPID_JWK", "PROXY_CLAVE"].map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
   { type: "secret_text", name: "CLAVES_CLIENTES", text: JSON.stringify(sec.CLAVES_CLIENTES || {}) },
   ...(sec.ANTHROPIC_API_KEY ? [{ type: "secret_text", name: "ANTHROPIC_API_KEY", text: sec.ANTHROPIC_API_KEY }] : []),
 ];

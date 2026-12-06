@@ -192,6 +192,9 @@ function citaValida(b, cliente) {
   return { datos: { fecha, hora, que } };
 }
 
+// IP real de quien visita. Si llega por la puerta de entrada propia (servidor fuera de Cloudflare, contra los bloqueos
+// de LaLiga), la puerta la manda en X-FMS-IP firmada con la clave PROXY_CLAVE; si no, la da Cloudflare.
+const ipDe = (req, env) => { const c = req.headers.get("x-fms-clave") || ""; return env.PROXY_CLAVE && c && igual(c, String(env.PROXY_CLAVE)) ? (req.headers.get("x-fms-ip") || "?").slice(0, 60) : req.headers.get("cf-connecting-ip") || "?"; };
 const HTML = (t) => new Response(t, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex, nofollow", "referrer-policy": "same-origin" } });
 const ir = (a) => new Response(null, { status: 302, headers: { location: a } });
 
@@ -213,7 +216,7 @@ export default {
       return HTML(ENTRADA.replace("{{SESION_JSON}}", JSON.stringify(admin ? { rol: "admin", nombre: s.nombre, clientes: Object.entries(CLIENTES).map(([id, c]) => ({ id, nombre: c.nombre })) } : null)));
     }
     if (p === "/api/login" && metodo === "POST") {
-      const ip = req.headers.get("cf-connecting-ip") || "?";
+      const ip = ipDe(req, env);
       if ((await pideEn(env, "_studio", "freno", { ip })).bloqueado) return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
       const { usuario = "", clave = "" } = await req.json().catch(() => ({}));
       const u = normaliza(usuario);
@@ -227,7 +230,7 @@ export default {
     }
     // Estudio: solo con el PIN (botón discreto de la entrada). Da la sesión del gestor.
     if (p === "/api/entrar" && metodo === "POST") {
-      const ip = req.headers.get("cf-connecting-ip") || "?";
+      const ip = ipDe(req, env);
       if ((await pideEn(env, "_studio", "freno", { ip })).bloqueado) return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
       const { pin = "" } = await req.json().catch(() => ({}));
       if (!igual(String(pin), String(env.PIN_ADMIN))) { await pideEn(env, "_studio", "fallo", { ip }); return json({ error: "PIN incorrecto" }, 401); }
