@@ -214,6 +214,8 @@ footer{background:var(--choc)
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>{{TEMA}}</style>
+<style>body:not(.admin) #nav-est{display:none!important}</style>
+<script>window.FMS_VC=new URLSearchParams(location.search).get("vista")==="cliente";window.FMS_IN=window.top!==window;</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -430,7 +432,7 @@ const rib={{CINTA_JSON}};
 $('#rib').innerHTML=rib.concat(rib,rib).map(t=>`<span>${t}</span>`).join('');
 
 /* routing: three pages */
-const route=()=>{const h=location.hash.slice(1);if(h==='estudio'&&!document.body.classList.contains('admin')&&window.pideEstudio){window.pideEstudio();history.replaceState(null,'','#inicio')}const v=['inicio','videos','carruseles','fotos','agenda'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
+const route=()=>{const h=location.hash.slice(1);const v=['inicio','videos','carruseles','fotos','agenda'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('nav a.l').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)};
@@ -652,8 +654,8 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   dict.onPartial(({text})=>{$('#my').placeholder=text||'Escuchando…'});
   dict.onState(({state})=>{listening=state==='listening';mic.classList.toggle('on',listening)})}
  /* roles y entrada */
- const fijaRol=yo=>{S.canEdit=yo.rol==='admin';const a=document.body.classList.contains('admin');document.body.classList.toggle('admin',S.canEdit);
-  $('#quien').textContent=S.canEdit?'Franz · gestor':(yo.nombre||'');$('#salir').hidden=false;$('#salir').textContent=S.canEdit?'← Mi CRM':'Cerrar sesión';$('#nav-est').textContent=S.canEdit?'Modo estudio':'🔒 Estudio';if(a!==S.canEdit)route()};
+ const fijaRol=yo=>{S.canEdit=yo.rol==='admin'&&!window.FMS_VC;const a=document.body.classList.contains('admin');document.body.classList.toggle('admin',S.canEdit);
+  $('#quien').textContent=S.canEdit?'Franz · gestor':window.FMS_VC?'Vista del cliente':(yo.nombre||'');$('#salir').hidden=!!window.FMS_VC;$('#salir').textContent=S.canEdit?'← Mi CRM':'Cerrar sesión';$('#nav-est').textContent='Modo estudio';if(a!==S.canEdit)route()};
  let modo='entrar';
  const muestraLogin=(m='estudio')=>{modo=m;$('#login').hidden=false;$('#l-err').textContent='';$('#l-pin').value='';
   $('#l-h').textContent=m==='estudio'?'Modo estudio':'{{NOMBRE}}';
@@ -818,10 +820,11 @@ Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","tex
  $('#s-file').onchange=e=>{addFiles2([...e.target.files]);e.target.value=''};
  $('#s-drop').ondrop=e=>{e.preventDefault();addFiles2([...e.dataTransfer.files])};
  /* ── volver / salir ── */
- $('#salir').onclick=async()=>{if(S.canEdit){location.href='/crm';return}await api('POST','/api/salir').catch(()=>{});location.href='/'};
+ $('#salir').onclick=async()=>{if(S.canEdit){(window.FMS_IN?top:window).location.href='/crm';return}await api('POST','/api/salir').catch(()=>{});location.href='/'};
  /* arranque */
  refresca().then(()=>{st.textContent='Biblioteca al día · '+datos.media.filter(m=>m.uso!=='animacion').length+' piezas'}).catch(()=>{st.textContent='No se pudo cargar la biblioteca. Recargad la página.'});
  setInterval(()=>{if(!document.hidden)refresca().catch(()=>{})},20000);
+ let vv=null;setInterval(async()=>{if(document.hidden)return;try{const v=await api('GET','/api/ver');if(vv&&v.ver!==vv.ver)refresca().catch(()=>{});if(vv&&v.ag!==vv.ag)dispatchEvent(new Event('fms-ag'));vv=v}catch{}},5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresca().catch(()=>{})});
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
@@ -877,7 +880,7 @@ Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","tex
   if(!p){f.insertAdjacentHTML('beforeend','<p id="av-pie" style="margin-top:10px"><button class="sm" id="av-pie-b"></button></p>');p=document.getElementById('av-pie');document.getElementById('av-pie-b').onclick=panel}
   const on=puede&&Notification.permission==='granted'&&localStorage.getItem(KA)==='si';
   document.getElementById('av-pie-b').textContent=on?'🔔 Avisos activados':'🔔 Activar avisos de contenido nuevo';p.hidden=esAdmin()||on};
- setTimeout(()=>{pie();if(esAdmin())return;
+ setTimeout(()=>{pie();if(esAdmin()||window.FMS_VC||window.FMS_IN)return;
   const on=puede&&Notification.permission==='granted'&&localStorage.getItem(KA)==='si';
   if(on){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>s&&fetch('/api/push/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:s.toJSON()})})).catch(()=>{});return}
   if(Date.now()-(+localStorage.getItem(KA+'-luego')||0)>7*864e5)panel()},5000);
@@ -954,7 +957,7 @@ input[type=date],input[type=time]{width:100%;font:16px Manrope,sans-serif;color:
  $('#sg-env').onclick=async()=>{const texto=$('#sg-t').value.trim();if(!texto)return $('#sg-err').textContent='Escribid vuestra idea';
   $('#sg-env').disabled=true;try{await pide('POST','/sugerencias',{texto});$('#sg-t').value='';$('#sg-err').textContent='';aviso('Idea enviada a Franz 💡');await carga()}catch(x){$('#sg-err').textContent=x.message}finally{$('#sg-env').disabled=false}};
  carga();
- addEventListener('hashchange',()=>{if(location.hash==='#agenda')carga()});
+ addEventListener('hashchange',()=>{if(location.hash==='#agenda')carga()});addEventListener('fms-ag',carga);
  setInterval(()=>{if(!document.hidden&&location.hash==='#agenda')carga()},30e3);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carga()});
 })();

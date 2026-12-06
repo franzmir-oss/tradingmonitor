@@ -225,6 +225,15 @@ export default {
       ses.exp = Date.now() + DIAS * 864e5;
       return json({ rol: ses.rol, destino: ses.rol === "cliente" ? "/c/" + ses.cliente + "/" : "/crm" }, 200, { "set-cookie": await cookie(env, ses) });
     }
+    // Estudio: solo con el PIN (botón discreto de la entrada). Da la sesión del gestor.
+    if (p === "/api/entrar" && metodo === "POST") {
+      const ip = req.headers.get("cf-connecting-ip") || "?";
+      if ((await pideEn(env, "_studio", "freno", { ip })).bloqueado) return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
+      const { pin = "" } = await req.json().catch(() => ({}));
+      if (!igual(String(pin), String(env.PIN_ADMIN))) { await pideEn(env, "_studio", "fallo", { ip }); return json({ error: "PIN incorrecto" }, 401); }
+      await pideEn(env, "_studio", "acierto", { ip });
+      return json({ rol: "admin", nombre: "Franz" }, 200, { "set-cookie": await cookie(env, { rol: "admin", nombre: "Franz", exp: Date.now() + DIAS * 864e5 }) });
+    }
     if (p === "/api/salir") return json({ ok: true }, 200, { "set-cookie": "lz=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" });
 
     // ── CRM del gestor: los dos clientes en una sola pantalla ──
@@ -303,15 +312,6 @@ export default {
       await env.MEDIA.delete("m:" + id);
       return json({ ok: true });
     }
-    // Studio PIN dentro de un portal: convierte la sesión en la del gestor.
-    if (p === "/api/entrar" && metodo === "POST") {
-      const ip = req.headers.get("cf-connecting-ip") || "?";
-      if ((await pideEn(env, "_studio", "freno", { ip })).bloqueado) return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
-      const { pin = "" } = await req.json().catch(() => ({}));
-      if (!igual(String(pin), String(env.PIN_ADMIN))) { await pideEn(env, "_studio", "fallo", { ip }); return json({ error: "PIN incorrecto" }, 401); }
-      await pideEn(env, "_studio", "acierto", { ip });
-      return json({ rol: "admin", nombre: "Franz" }, 200, { "set-cookie": await cookie(env, { rol: "admin", nombre: "Franz", exp: Date.now() + DIAS * 864e5 }) });
-    }
     if (p === "/api/clientes" && metodo === "GET") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(Object.entries(CLIENTES).map(([id, c]) => ({ id, nombre: c.nombre, corto: c.corto, marca: c.marca }))); }
 
     // ── API de cada cliente: /api/c/<cliente>/… ──
@@ -341,6 +341,8 @@ export default {
     // ── Agenda de grabaciones y sugerencias ──
     // El cliente pide fecha (✓). Franz confirma (✓✓). Si el cliente la cambia, vuelve a ✓. Cada paso avisa al otro.
     if (r === "/agenda" && metodo === "GET") return json(await pideDB("agendaLeer", {}));
+    // Número de versión: el portal lo mira cada pocos segundos y, si cambia, se actualiza solo.
+    if (r === "/ver" && metodo === "GET") return json(await pideDB("verLeer", {}));
     const mag = r.match(/^\/agenda(?:\/([\w-]+))?$/);
     if (mag && ["POST", "PATCH", "DELETE"].includes(metodo)) {
       const b = metodo === "DELETE" ? {} : await req.json().catch(() => ({}));
@@ -445,7 +447,8 @@ export class Almacen {
       carpetas: (await st.get("carpetas")) || [], ver: (await st.get("ver")) || 0, sync: (await st.get("sync")) || {} });
     const r = (x) => new Response(JSON.stringify(x));
     const escribe = ["addMedia", "editMedia", "delMedia", "site", "addVer", "delVer", "carpeta"].includes(d.op);
-    if (escribe) await st.put("ver", ((await st.get("ver")) || 0) + 1);   // el Mac mira este número para saber si hay cambios
+    if (escribe) await st.put("ver", ((await st.get("ver")) || 0) + 1);
+    if (["agenda", "sug"].includes(d.op)) await st.put("ag", ((await st.get("ag")) || 0) + 1);   // la agenda tiene su propio número   // el Mac mira este número para saber si hay cambios
     // Apunta en el historial de actividad (lo que ve el gestor en «Avisos»).
     const apunta = async (e) => { const a = (await st.get("act")) || { dias: {}, eventos: [] }; a.eventos.unshift({ t: Date.now(), ...e }); a.eventos = a.eventos.slice(0, 300); await st.put("act", a); };
     const limpia = (x) => String(x || "").split("/").map((t) => t.replace(/[\\:*?"<>|]/g, "").replace(/^\.+/, "").trim().slice(0, 60)).filter(Boolean).join("/");
@@ -529,6 +532,7 @@ export class Almacen {
           hoy: suma(1), semana: suma(7), mes: suma(30), total, eventos: a.eventos.slice(0, Math.min(Number(d.n) || 25, 120)), avisos: ((await st.get("subs")) || []).length });
       }
       case "leer": return r(await lee());
+      case "verLeer": return r({ ver: (await st.get("ver")) || 0, ag: (await st.get("ag")) || 0 });
       case "agendaLeer": return r({ agenda: (await st.get("agenda")) || [], sugerencias: (await st.get("sugerencias")) || [] });
       case "agenda": {
         let l = (await st.get("agenda")) || [];

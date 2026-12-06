@@ -133,6 +133,10 @@ body:has(.caja.mon) .marca{margin-bottom:14px}body:has(.caja.mon) .marca p,body:
 .hola{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:14px;text-align:center}
 @media (max-width:700px){.lejos{display:none}#mundo{transform:scale(.62)}.marca{margin-bottom:24px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-iteration-count:1!important}}
+/* Acceso discreto al estudio (solo Franz) */
+.est{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:50;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);opacity:.32;display:grid;place-items:center;cursor:pointer;transition:opacity .3s}
+.est:hover,.est:focus-visible{opacity:.95}
+.volver{display:block;margin:14px auto 0;background:none;border:0;color:rgba(255,255,255,.55);font-size:13px;letter-spacing:.06em;cursor:pointer}
 </style>
 </head>
 <body>
@@ -217,6 +221,7 @@ body:has(.caja.mon) .marca{margin-bottom:14px}body:has(.caja.mon) .marca p,body:
 </div></div>
 <div class="velo"></div><div class="grano"></div>
 
+<button class="est" id="est" aria-label="Estudio" title="Estudio"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3l3.5 6M21 12h-7M16.5 19.5L13 13.5M12 21l-3.5-6M3 12h7M7.5 4.5L11 10.5"/></svg></button>
 <main>
   <div class="marca"><div class="sello">FM</div><h1>Franz Mir <em>Studio</em></h1><p>Contenido · Redes · Producción</p></div>
   <div class="caja" id="caja">
@@ -278,6 +283,21 @@ if (SES && SES.rol === "admin") {
   $("#avp").onclick = () => fetch("/api/push/prueba", { method: "POST" }).then((r) => r.json()).then((j) => { $("#avn").textContent = j.enviados ? "Aviso de prueba enviado ✓" : "No hay ningún teléfono con avisos activados todavía."; });
 }
 
+// Estudio: solo PIN, sin usuario. Lleva directo al estudio de Franz.
+$("#est").onclick = () => {
+  $("#caja").classList.remove("mon");
+  $("#caja").innerHTML = '<form id="fp" autocomplete="off"><div class="campo"><label for="pin">PIN del estudio</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required></div><button class="entrar" id="bp">Entrar al estudio</button><div id="error" role="alert"></div></form><button class="volver" id="vol">← Volver</button>';
+  $("#pin").focus();
+  $("#vol").onclick = () => location.reload();
+  $("#fp").onsubmit = async (e) => {
+    e.preventDefault(); const b = $("#bp"); b.disabled = true; $("#error").textContent = "";
+    try {
+      const r = await fetch("/api/entrar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: $("#pin").value.trim() }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "PIN incorrecto");
+      document.body.style.transition = "opacity .5s"; document.body.style.opacity = "0"; setTimeout(() => { location.href = "/crm"; }, 450);
+    } catch (err) { $("#error").textContent = err.message; b.disabled = false; $("#pin").select(); }
+  };
+};
 $("#ojo") && ($("#ojo").onclick = () => { const c = $("#c"); c.type = c.type === "password" ? "text" : "password"; $("#ojo").textContent = c.type === "password" ? "Ver" : "Ocultar"; });
 $("#f") && ($("#f").onsubmit = async (e) => {
   e.preventDefault();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CRM · Franz Mir Studio</title>
+<title>Estudio · Franz Mir Studio</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -126,6 +126,13 @@ h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft
 .hoja .dos{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
 .hoja .err{color:var(--mal);font-weight:600;min-height:1.2em;margin-bottom:8px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#000;font-weight:600;padding:12px 18px;border-radius:99px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:sube .25s}
+/* marcos: sus webs y el estudio */
+.nota-m{color:var(--soft);font-size:13px;margin:0 0 12px}
+.webs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.wv[hidden],.ev-fr[hidden]{display:none}
+.wh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.wh .sp{flex:1}
+.marco{display:block;width:100%;height:calc(100dvh - var(--hh,160px) - 100px);min-height:480px;border:1px solid var(--line);border-radius:18px;background:#fff}
+body.full main{padding-bottom:0}body.full .salir{display:none}
 .salir{display:block;margin:34px auto 0;background:none;border:1px solid var(--line);border-radius:99px;padding:10px 18px;color:var(--soft)}
 @media(max-width:820px){.cal-wrap{grid-template-columns:1fr}h2{font-size:26px}.top h1{font-size:18px}}
 @media(max-width:420px){.nums strong{font-size:17px}.b{padding:0 12px}}
@@ -133,7 +140,7 @@ h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft
 </head>
 <body>
 <header>
- <div class="top"><div class="sello">FM</div><h1>Franz Mir <em>Studio</em><small>CRM · clientes</small></h1>
+ <div class="top"><div class="sello">FM</div><h1>Franz Mir <em>Studio</em><small>Estudio · clientes</small></h1>
   <button class="ib" id="campana" aria-label="Avisos">🔔<span class="bad" id="bad"></span></button></div>
  <div class="chips" id="chips" role="group" aria-label="Cliente"></div>
  <nav class="tabs" role="tablist" id="tabs">
@@ -142,6 +149,8 @@ h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft
   <button class="tab" role="tab" data-t="sugerencias">Sugerencias <span class="n" id="n-sug"></span></button>
   <button class="tab" role="tab" data-t="avisos">Avisos <span class="n" id="n-av"></span></button>
   <button class="tab" role="tab" data-t="contenido">Contenido</button>
+  <button class="tab" role="tab" data-t="webs">👁 Sus webs</button>
+  <button class="tab" role="tab" data-t="estudio">🛠 Organizar</button>
  </nav>
 </header>
 <main>
@@ -157,6 +166,8 @@ h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft
   <div class="feed" id="feed"></div>
  </section>
  <section class="vista" id="t-contenido" hidden><div id="cont"></div></section>
+ <section class="vista" id="t-webs" hidden><p class="nota-m">Así ven ellos su web ahora mismo. Lo que cambies en «Organizar» les aparece solo en unos segundos.</p><div class="webs" id="webs"></div></section>
+ <section class="vista" id="t-estudio" hidden><p class="nota-m" id="est-n"></p><div id="est-fr"></div></section>
  <button class="salir" id="salir">Cerrar sesión</button>
 </main>
 <div class="velo" id="velo" hidden><form class="hoja" id="hoja" novalidate>
@@ -194,7 +205,7 @@ const deCli = (id) => D.clientes.find((c) => c.id === id) || SES.clientes.find((
 
 // ── estado en la dirección: #agenda, #c=lazareno, #avisos… ──
 const leeHash = () => { const h = location.hash.slice(1);
-  for (const p of h.split("&")) { if (p.startsWith("c=")) { const id = p.slice(2); if (SES.clientes.some((c) => c.id === id)) cli = id; } else if (["resumen", "agenda", "sugerencias", "avisos", "contenido"].includes(p)) tab = p; } };
+  for (const p of h.split("&")) { if (p.startsWith("c=")) { const id = p.slice(2); if (SES.clientes.some((c) => c.id === id)) cli = id; } else if (["resumen", "agenda", "sugerencias", "avisos", "contenido", "webs", "estudio"].includes(p)) tab = p; } };
 const ponHash = () => history.replaceState(null, "", "#" + tab + (cli !== "todos" ? "&c=" + cli : ""));
 
 // ── citas ──
@@ -222,7 +233,7 @@ const resumen = () => {
      <div class="nums"><div><strong>${c.hoy.visitas}</strong><span>Visitas hoy</span></div><div><strong>${c.semana.visitas}</strong><span>Visitas 7 d</span></div><div><strong>${c.semana.descargas}</strong><span>Descargas 7 d</span></div>
      <div><strong>${min(c.semana.minutos)}</strong><span>Tiempo 7 d</span></div><div><strong>${c.mes.visitas}</strong><span>Visitas 30 d</span></div><div><strong>${c.total.descargas}</strong><span>Descargas</span></div></div>
      <div class="prox"><span style="font-size:22px">📅</span><div class="q"><small>Próxima grabación</small><p>${prox ? e(larga(prox.fecha)) + " · " + e(prox.hora) + " — " + e(prox.que) : "Ninguna confirmada"}</p></div></div>
-     <div class="acc"><a class="b p" href="/c/${encodeURIComponent(c.id)}/">Abrir su web</a><a class="b" href="/c/${encodeURIComponent(c.id)}/#estudio">Modo estudio</a>
+     <div class="acc"><button class="b p" data-ir="webs" data-cli="${e(c.id)}">👁 Ver su web</button><button class="b" data-ir="estudio" data-cli="${e(c.id)}">🛠 Organizar</button>
       <button class="b" data-ir="agenda" data-cli="${e(c.id)}">Agenda${np ? " · " + np + " ✓" : ""}</button><button class="b" data-ir="sugerencias" data-cli="${e(c.id)}">Ideas${ns ? " · " + ns + " nuevas" : ""}</button>
       <span class="nom" style="flex-basis:100%;font-size:12px;color:var(--soft)">${c.avisos ? "🔔 Avisos activados en " + c.avisos + (c.avisos === 1 ? " teléfono" : " teléfonos") : "🔕 Aún no ha activado los avisos"}</span></div></div>`;
   }).join("") + `</div>`;
@@ -285,9 +296,32 @@ const contenido = async () => {
   const sec = { video: "videos", carrusel: "carruseles", foto: "fotos" };
   $("#cont-l").innerHTML = ids.map((id) => { const c = deCli(id), m = (CONT[id]?.media || []).filter((x) => x.uso !== "animacion" && (contKind === "todo" || x.kind === contKind));
     const n = (k) => (CONT[id]?.media || []).filter((x) => x.uso !== "animacion" && x.kind === k).length;
-    return `<div class="card cli" ${acc(id)} style="margin-bottom:16px"><div class="fila"><div class="av">${e(ini(c.corto || c.nombre))}</div><div class="nom"><b>${e(c.nombre)}</b><small>${n("video")} reels · ${n("carrusel")} carruseles · ${n("foto")} fotos</small></div><a class="b s" href="/c/${encodeURIComponent(id)}/#estudio">Subir / editar</a></div>
-     <div class="thumbs" style="margin-top:14px">${m.slice(0, 60).map((x) => { const src = x.posterId || (x.kind !== "video" ? x.assetId : ""); return `<a class="th ${x.kind === "video" ? "" : "foto"}" href="/c/${encodeURIComponent(id)}/#${sec[x.kind] || "inicio"}" title="${e(x.title || "")}">${src ? `<img loading="lazy" src="/m/${encodeURIComponent(src)}" alt="">` : ""}<i class="k">${x.kind === "video" ? "Reel" : x.kind === "carrusel" ? "Carrusel" : "Foto"}</i>${Date.now() - (x.createdAt || 0) < 7 * 864e5 ? `<i class="nv">Nuevo</i>` : ""}<span>${e(x.title || "Sin título")}</span></a>`; }).join("") || `<p class="vacio" style="grid-column:1/-1">Nada todavía.</p>`}</div></div>`; }).join("");
+    return `<div class="card cli" ${acc(id)} style="margin-bottom:16px"><div class="fila"><div class="av">${e(ini(c.corto || c.nombre))}</div><div class="nom"><b>${e(c.nombre)}</b><small>${n("video")} reels · ${n("carrusel")} carruseles · ${n("foto")} fotos</small></div><button class="b s" data-ir="estudio" data-cli="${e(id)}">Subir / editar</button></div>
+     <div class="thumbs" style="margin-top:14px">${m.slice(0, 60).map((x) => { const src = x.posterId || (x.kind !== "video" ? x.assetId : ""); return `<a class="th ${x.kind === "video" ? "" : "foto"}" href="#" data-pieza="${e(id)}|${sec[x.kind] || "inicio"}" title="${e(x.title || "")}">${src ? `<img loading="lazy" src="/m/${encodeURIComponent(src)}" alt="">` : ""}<i class="k">${x.kind === "video" ? "Reel" : x.kind === "carrusel" ? "Carrusel" : "Foto"}</i>${Date.now() - (x.createdAt || 0) < 7 * 864e5 ? `<i class="nv">Nuevo</i>` : ""}<span>${e(x.title || "Sin título")}</span></a>`; }).join("") || `<p class="vacio" style="grid-column:1/-1">Nada todavía.</p>`}</div></div>`; }).join("");
 };
+
+// ── Sus webs (como las ven ellos) y Organizar (modo estudio de cada uno) ──
+// Cada marco se crea una sola vez y se esconde o enseña: así no se recarga al cambiar de pestaña.
+const marco = (cont, clave, src, cab) => {
+  let w = document.getElementById(clave);
+  if (!w) { w = document.createElement("div"); w.id = clave; w.className = "wv"; w.innerHTML = cab + `<iframe class="marco" src="${e(src)}" title="${e(clave)}"></iframe>`; $(cont).append(w); }
+  return w;
+};
+const webs = () => {
+  const ver = clientes().map((c) => c.id);
+  SES.clientes.forEach((c) => {
+    const src = `/c/${encodeURIComponent(c.id)}/?vista=cliente#inicio`;
+    const w = marco("#webs", "web-" + c.id, src, `<div class="wh" ${acc(c.id)}><span class="tag">${e(c.nombre)}</span><span class="sp"></span><button class="b s" data-recarga="web-${e(c.id)}">↻ Recargar</button><button class="b s" data-ir="estudio" data-cli="${e(c.id)}">🛠 Organizar</button></div>`);
+    w.hidden = !ver.includes(c.id);
+  });
+};
+const estudio = () => {
+  const id = cli === "todos" ? SES.clientes[0].id : cli;
+  $("#est-n").textContent = "Modo estudio de " + deCli(id).nombre + (cli === "todos" ? " · elige arriba el cliente" : "") + ". Lo que hagas aquí lo ven ellos al momento.";
+  SES.clientes.forEach((c) => { const w = marco("#est-fr", "est-" + c.id, `/c/${encodeURIComponent(c.id)}/#estudio`, ""); w.hidden = c.id !== id; });
+};
+const altoCab = () => document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px");
+addEventListener("resize", altoCab);
 
 // ── pintar ──
 const pinta = () => {
@@ -296,7 +330,8 @@ const pinta = () => {
   document.querySelectorAll(".vista").forEach((s) => (s.hidden = s.id !== "t-" + tab));
   const np = pendientes().length, ns = ideasNuevas().length, nl = sinLeer();
   $("#n-agenda").textContent = np || ""; $("#n-sug").textContent = ns || ""; $("#n-av").textContent = nl || ""; $("#bad").textContent = (np + ns + nl) || "";
-  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos();
+  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio();
+  document.body.classList.toggle("full", tab === "webs" || tab === "estudio"); altoCab();
   if (navigator.setAppBadge) navigator.setAppBadge(np + ns + nl).catch(() => {});
 };
 let editando = false;
@@ -306,9 +341,11 @@ const cambiaTab = (t) => { if (tab === "avisos" && t !== "avisos") localStorage.
 
 // ── clics ──
 document.addEventListener("click", async (ev) => {
-  const t = ev.target.closest("button,[data-dia]"); if (!t) return;
+  const t = ev.target.closest("button,[data-dia],[data-pieza]"); if (!t) return;
+  if (t.dataset.pieza) { ev.preventDefault(); const [c, sec] = t.dataset.pieza.split("|"); cli = c; cambiaTab("webs"); const f = document.querySelector("#web-" + c + " iframe"); try { f.contentWindow.location.hash = sec; } catch {} return; }
+  if (t.dataset.recarga) { document.querySelector("#" + t.dataset.recarga + " iframe")?.contentWindow.location.reload(); return; }
   const d = t.dataset;
-  if (d.cli && !d.ir) { cli = d.cli; diaSel = ""; ponHash(); pinta(); if (tab === "contenido") contenido(); return; }
+  if (d.cli && !d.ir && !d.recarga) { cli = d.cli; diaSel = ""; ponHash(); pinta(); if (tab === "contenido") contenido(); return; }
   if (d.t) return cambiaTab(d.t);
   if (d.ir) { if (d.cli) cli = d.cli; return cambiaTab(d.ir); }
   if (t.id === "campana") return cambiaTab("avisos");
@@ -364,7 +401,7 @@ $("#salir").onclick = async () => { await fetch("/api/salir", { method: "POST" }
 
 leeHash(); ponHash(); pinta(); carga();
 addEventListener("hashchange", () => { leeHash(); pinta(); });
-setInterval(() => { if (document.visibilityState === "visible") carga(); }, 15000);
+setInterval(() => { if (document.visibilityState === "visible") carga(); }, 8000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") carga(); else if (tab === "avisos") localStorage.setItem(VISTO, Date.now()); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
