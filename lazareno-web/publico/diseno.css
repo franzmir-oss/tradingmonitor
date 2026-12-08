@@ -1,6 +1,6 @@
 /* diseno.css · Franz Mir Studio
    Lenguaje común de la entrada, los portales y el estudio: fondo gris perla con brillo suave,
-   titulares anchos en dos pesos (Lexend Exa), texto geométrico (Urbanist), grises tranquilos,
+   titulares geométricos en dos pesos (Red Hat Display), texto fino y espaciado (Lexend), grises tranquilos,
    un acento burdeos y movimientos lentos y suaves. */
 :root{
   /* Azul grisáceo que se funde en blanco */
@@ -11,8 +11,8 @@
   --burdeos:#6D0F2B; --burdeos-vivo:#8C1D3F;
   /* nombres anteriores, por compatibilidad */
   --texto:#101820; --texto-suave:#7c8280; --borde:#DADDE1; --radio:22px;
-  --titular:"Lexend Exa","Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --texto-f:"Urbanist",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --titular:"Red Hat Display",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --texto-f:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --fuente:var(--texto-f);
   --ease:cubic-bezier(.22,1,.36,1);
 }
@@ -20,14 +20,14 @@
 html{scroll-behavior:smooth}
 html{background:var(--fondo);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body{margin:0;background:transparent;color:var(--tinta);overscroll-behavior-y:none;
-  font-family:var(--texto-f);font-size:16px;line-height:1.5;
+  font-family:var(--texto-f);font-size:15px;line-height:1.55;font-weight:300;
   -webkit-font-smoothing:antialiased}
-h1,h2{font-family:var(--titular);letter-spacing:.015em;line-height:.95;font-weight:500}
+h1,h2{font-family:var(--titular);letter-spacing:.022em;line-height:.95;font-weight:500}
 h1{font-size:clamp(34px,5vw,72px)}
 h2{font-size:clamp(26px,3.4vw,48px);font-weight:400}
 a{color:var(--burdeos);text-decoration:none}
 a:hover{color:var(--burdeos-vivo)}
-.ligera{display:block;font-weight:300}
+.ligera{display:block;font-weight:400}
 .etiqueta{font:500 10.5px var(--texto-f);text-transform:uppercase;letter-spacing:.22em;color:var(--tinta)}
 /* Fondo azul grisáceo fijo detrás de todo (también en iPhone, que no admite fondos fijos) */
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--fondo-degradado);pointer-events:none}
