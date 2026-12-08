@@ -24,44 +24,9 @@ export const CLIENTES = {
     nombre: "Cristina Prieto", corto: "Cristina Prieto", usuario: "Cristina Prieto", lugar: "Centro de Belleza",
     fuentes: "family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500;600",
     // Paleta: rosa palo apagado de fondo, rojo borgoña con blanco para menú y botones, casi sin blancos.
-    tema: `:root{color-scheme:light;--bg:#d9bab7;--ink:#2e1418;--soft:#5e3c41;--card:#e7d0cd;--line:#c49e9b;--choc:#6e1a28;--fresa:#7b1e2e;--fresa2:#7b1e2e;--butter:#e2c8c5;--emb:#6e1a28;--seal1:#efe2e0;--seal2:#d9bab7;--sealtxt:#6e1a28;--sombra:#5c152233}
-html,body{background:#d9bab7}
-body{font-family:Jost,system-ui,sans-serif;font-weight:400;color:#2e1418}
-h1,h2,h3{font-family:'Cormorant Garamond',Didot,serif;font-weight:600;letter-spacing:.005em;color:#4e1019}
-h1{font-style:italic}
-nav{background:color-mix(in srgb,#6e1a28 96%,transparent)!important;color:#fff!important;border-bottom:0}
-nav a.l{color:#f6e9e7!important}
-nav a.l:hover,nav a.l[aria-current=page]{background:#fff!important;color:#6e1a28!important}
-.mini{background:#efe2e0;border-radius:50%}
-.btn,.tag,.inhero{background:#7b1e2e!important;color:#fff!important}
-.btn:hover{background:#5c1522!important}
-.btn.o{background:transparent!important;border-color:#7b1e2e!important;color:#6e1a28!important}
-.sm{background:#e7d0cd!important;color:#4e1019!important;border-color:#c49e9b!important}
-.hero{background:linear-gradient(180deg,#e2c6c3,#d9bab7)!important;color:#2e1418!important}
-.hero p{color:#5e3c41!important}
-.hero::after{background:linear-gradient(90deg,#d9bab7f2 0,#d9bab799 55%,#d9bab722)!important}
-.hero.has-bg::after{background:linear-gradient(90deg,#d9bab7 0,#d9bab7cc 30%,transparent 60%),linear-gradient(0deg,#d9bab799,transparent 35%)!important}
-@media (max-width:860px){.hero.has-bg::after{background:linear-gradient(0deg,#d9bab7 0,#d9bab7 48%,transparent 62%)!important}}
-.hero.has-bg .bg{filter:saturate(.85) brightness(.98)}
-.rib{background:#7b1e2e!important;color:#fff!important}
-.rib span::after{color:#e7b8bf!important}
-.choc,.cine{background:#cfaeab!important;color:#2e1418!important}
-.choc .lead,.cine .lead,.cinfo .note{color:#5e3c41!important}
-.times div{background:#e7d0cd!important;border-color:#c49e9b!important;color:#2e1418!important}
-.times b{color:#7b1e2e!important}
-.cinfo .panel{background:#e7d0cd!important;border-color:#c49e9b!important;color:#2e1418!important}
-.cinfo .sm{background:#d9bab7!important;color:#4e1019!important;border-color:#c49e9b!important}
-.cinfo .hash,.hash{color:#7b1e2e!important}
-.arr{background:#e7d0cd!important;color:#6e1a28!important;border-color:#c49e9b!important}
-.dots i.on{background:#7b1e2e!important}
-footer{background:#6e1a28!important;color:#f3e3e1!important}
-footer a,footer .sm{color:#fff!important}
-.login{background:radial-gradient(circle at 50% 20%,#e7d0cd,#c9a6a3 75%)!important;color:#2e1418!important}
-.lbox input{background:#efe2e0!important;color:#2e1418!important;border-color:#c49e9b!important}
-.lbox p{color:#5e3c41!important}#l-err{color:#7b1e2e!important}
-.toast{background:#6e1a28!important;color:#fff!important}
-.btn,.sm,.chips button,textarea,input[type=text],select,.lbox input{font-family:Jost,system-ui,sans-serif!important}
-.seal{filter:drop-shadow(0 18px 30px #5c152240)!important}`,
+    // Con el diseño claro común (diseno.css + capa clara del portal) solo se guarda lo propio del sello.
+    tema: `:root{--emb:#6e1a28;--seal1:#efe2e0;--seal2:#f6eeec;--sealtxt:#6e1a28}
+.mini{background:#efe2e0;border-radius:50%}`,
     logo: LOGO_CRISTINA,
     adorno: `<g class="fl"><circle cx="90" cy="112" r="34" fill="#e7d0cd"/><path d="M90 92c-10 12-10 24 0 34c10-10 10-22 0-34z" fill="#7b1e2e"/></g>`,
     anillo: "CRISTINA PRIETO · CENTRO DE BELLEZA · CUIDADO · BIENESTAR ·",

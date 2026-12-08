@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{NOMBRE}} · Franz Mir Studio</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#FAF8F6">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="icon" href="/icono-192.png?v=2">
@@ -214,6 +214,41 @@ footer{background:var(--choc)
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>{{TEMA}}</style>
+<link rel="stylesheet" href="/diseno.css?v=1">
+<style id="capa-clara">
+/* Diseño claro común (Lazareno y Cristina): fondo casi blanco, un solo acento burdeos y la tipografía de diseno.css.
+   Va después del tema de cada cliente para que las dos webs se vean como el mismo sitio que la entrada. */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:var(--fondo);--ink:var(--texto);--soft:var(--texto-suave);--card:var(--superficie);--line:var(--borde);--choc:var(--burdeos);--fresa:var(--burdeos);--fresa2:var(--burdeos-vivo);--butter:#e7c9d1;--sombra:#6d0f2b26}
+body{font-family:var(--fuente);background:var(--fondo);color:var(--texto)}
+h1,h2,h3,nav .brand{font-family:var(--fuente);font-weight:650;letter-spacing:-.03em}
+h2{font-size:clamp(28px,3.6vw,42px)}
+textarea,input[type=text],select,input[type=date],input[type=time],.chips button,.btn{font-family:var(--fuente)}
+nav{background:color-mix(in srgb,var(--fondo) 84%,transparent);color:var(--texto);border-bottom:1px solid var(--borde)}
+nav a.l{color:var(--texto)}
+nav a.l:hover,nav a.l[aria-current=page]{background:var(--burdeos);color:#fff}
+.tag{background:color-mix(in srgb,var(--burdeos) 10%,#fff);color:var(--burdeos);font-weight:600;letter-spacing:.01em}
+.btn{background:var(--burdeos);color:#fff;font-weight:600;transition:background .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease)}
+.btn:hover{background:var(--burdeos-vivo);box-shadow:0 10px 24px #6d0f2b26}
+.btn.o{background:transparent;color:var(--burdeos);border:1.5px solid color-mix(in srgb,var(--burdeos) 40%,transparent)}
+.btn.o:hover{background:color-mix(in srgb,var(--burdeos) 7%,transparent)}
+/* Portada clara: las fotos de portada pasan detrás con un velo claro */
+.hero{background:var(--fondo);color:var(--texto)}
+.hero::after{background:linear-gradient(90deg,var(--fondo) 0,#faf8f6e6 38%,#faf8f633 75%)}
+.hero.has-bg::after{background:linear-gradient(90deg,var(--fondo) 0,#faf8f6d9 32%,transparent 62%),linear-gradient(0deg,#faf8f699,transparent 35%)}
+.hero p{color:var(--texto-suave)}
+.hero .seal{filter:drop-shadow(0 18px 40px #6d0f2b2e)}
+.rib{background:var(--burdeos);color:#fff}
+.cine{background:linear-gradient(180deg,var(--fondo),#f3ece8);color:var(--texto)}
+.cine .lead,.cinfo .note{color:var(--texto-suave)}
+.cinfo .panel{background:var(--superficie);border-color:var(--borde);color:var(--texto)}
+.cinfo .sm,.arr{background:var(--superficie);color:var(--burdeos);border-color:var(--borde)}
+.dots i.on{background:var(--burdeos)}
+.choc{background:var(--burdeos);color:#fff}.choc .lead{color:#f1dce2}.choc h2{color:#fff}
+.times div{background:#ffffff14;border:1px solid #ffffff2e;color:#fff}.times b{color:#fff}
+.toast{background:var(--burdeos);color:#fff}
+footer{background:var(--fondo)!important;color:var(--texto-suave)!important;border-top:1px solid var(--borde)}
+.card{border-color:var(--borde)}
+</style>
 <style>body:not(.admin) #nav-est{display:none!important}</style>
 <script>window.FMS_VC=new URLSearchParams(location.search).get("vista")==="cliente";window.FMS_IN=window.top!==window;</script>
 </head>
@@ -973,6 +1008,11 @@ input[type=date],input[type=time]{width:100%;font:16px Manrope,sans-serif;color:
  setInterval(()=>{if(!document.hidden&&location.hash==='#agenda')carga()},30e3);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carga()});
 })();
+</script>
+<script>
+// Aparición suave de los bloques al hacer scroll (diseno.css: .revela → .visible).
+(()=>{if(!("IntersectionObserver" in window))return;const obs=new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting){e.target.classList.add("visible");obs.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll("#v-inicio > section.band > .in, .steps > .card, .times > *").forEach((el)=>{el.classList.add("revela");obs.observe(el)})})();
 </script>
 </body>
 </html>

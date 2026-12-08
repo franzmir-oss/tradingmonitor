@@ -8,6 +8,12 @@ import ENTRADA from "./entrada.html";
 import CRM from "./crm.html";
 import SW from "./sw.js.txt";
 import MANT from "./mantenimiento.html";
+import DISENO from "./diseno.css";
+import PARTICULAS from "./particulas.js.txt";
+import F_CEREBRO from "./forma-cerebro.png";
+import F_CAMARA from "./forma-camara.png";
+import F_IPHONE from "./forma-iphone.png";
+import F_INSTAGRAM from "./forma-instagram.png";
 import MANIFEST from "./manifest.webmanifest";
 import I180 from "./icono-180.png";
 import I192 from "./icono-192.png";
@@ -20,6 +26,12 @@ const ESTATICOS = {
   "/manifest.webmanifest": [MANIFEST, "application/manifest+json"],
   "/sw.js": [SW, "text/javascript"],
   "/mantenimiento.html": [MANT, "text/html; charset=utf-8"],
+  "/diseno.css": [DISENO, "text/css; charset=utf-8"],
+  "/particulas.js": [PARTICULAS, "text/javascript; charset=utf-8"],
+  "/formas/cerebro.png": [F_CEREBRO, "image/png"],
+  "/formas/camara.png": [F_CAMARA, "image/png"],
+  "/formas/iphone.png": [F_IPHONE, "image/png"],
+  "/formas/instagram.png": [F_INSTAGRAM, "image/png"],
   "/icono-180.png": [I180, "image/png"],
   "/apple-touch-icon.png": [I180, "image/png"],
   "/icono-192.png": [I192, "image/png"],

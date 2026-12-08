@@ -1,6 +1,6 @@
 // Service worker mínimo: permite instalar la app y abre la web aunque la conexión vaya lenta.
 // La biblioteca y los archivos siempre se piden a la red (están protegidos por usuario y contraseña).
-const C = "fmstudio-v5";
+const C = "fmstudio-v6";
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(["/manifest.webmanifest", "/icono-192.png", "/mantenimiento.html"])).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

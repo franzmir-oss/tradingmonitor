@@ -55,6 +55,9 @@ const partes = [
   ["crm.html", fs.readFileSync(P("crm.html")), "text/plain"],
   ["mantenimiento.html", fs.readFileSync(P("mantenimiento.html")), "text/plain"],
   ["sw.js.txt", fs.readFileSync(P("sw.js")), "text/plain"],
+  ["diseno.css", fs.readFileSync(P("diseno.css")), "text/plain"],
+  ["particulas.js.txt", fs.readFileSync(P("particulas.js")), "text/plain"],
+  ...["cerebro", "camara", "iphone", "instagram"].map((f) => ["forma-" + f + ".png", fs.readFileSync(P("formas/" + f + ".png")), "application/octet-stream"]),
   ["manifest.webmanifest", fs.readFileSync(P("manifest.webmanifest")), "text/plain"],
   ...["icono-180.png", "icono-192.png", "icono-512.png", "icono-maskable-512.png"].map((f) => [f, fs.readFileSync(P(f)), "application/octet-stream"]),
 ];
