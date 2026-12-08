@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Altura de la barra del iPhone (hora y batería): la mide y, si en la app instalada no llega, usa la del modelo */(function(){var d=document.documentElement,p=document.createElement("div");p.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";d.appendChild(p);var h=p.getBoundingClientRect().height;p.remove();var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(/iPhone|iPod/.test(navigator.userAgent)&&sa&&h<20){var H=Math.max(screen.height,screen.width);h=H>=852?54:H>=812?47:20}d.style.setProperty("--sat",h+"px")})();</script>
+<script>/* Altura de la barra del iPhone (hora y batería): la mide y, solo si la app instalada queda debajo de ella sin informarlo, usa la del modelo */(function(){var d=document.documentElement;function calc(){var p=document.createElement("div");p.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";d.appendChild(p);var h=p.getBoundingClientRect().height;p.remove();var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;var H=Math.max(screen.height,screen.width),alto=Math.max(innerHeight,innerWidth);if(/iPhone|iPod/.test(navigator.userAgent)&&sa&&h<20&&alto>=H-2){h=H>=852?54:H>=812?47:20}d.style.setProperty("--sat",h+"px")}calc();addEventListener("DOMContentLoaded",calc);addEventListener("load",calc);addEventListener("resize",calc)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Estudio · Franz Mir Studio</title>
@@ -139,7 +139,7 @@ body.full main{padding-bottom:0}body.full .salir{display:none}
 @media(max-width:420px){.nums strong{font-size:17px}.b{padding:0 12px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="/diseno.css?v=5">
+<link rel="stylesheet" href="/diseno.css?v=6">
 <style id="capa-estudio">
 /* Mismo lenguaje que la entrada y los portales: perla, titulares anchos, píldoras finas, tinta oscura y acento burdeos. */
 :root{--bg:var(--fondo);--card:#ffffffb8;--card2:#ffffff;--line:#10182018;--ink:var(--tinta);--soft:var(--gris);--ok:#1f8a4c;--mal:#b3261e;--amb:#b7791f}
@@ -462,5 +462,6 @@ addEventListener("popstate",()=>{if(ignora){ignora=false;return}const ov=documen
 new MutationObserver(vigila).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});
 marca()})();
 </script>
+<script>/* Barra superior: se difumina al bajar y vuelve al subir */(function(){var b=document.querySelector("nav[aria-label=\"Páginas\"]")||document.querySelector("body>header");if(!b)return;b.classList.add("barra-auto");var y0=scrollY;addEventListener("scroll",function(){var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;var ov=document.querySelector(".ov.on");if(y<90||d<0||ov)b.classList.remove("oculta");else b.classList.add("oculta");y0=y},{passive:true})})();</script>
 </body>
 </html>

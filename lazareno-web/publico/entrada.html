@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Altura de la barra del iPhone (hora y batería): la mide y, si en la app instalada no llega, usa la del modelo */(function(){var d=document.documentElement,p=document.createElement("div");p.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";d.appendChild(p);var h=p.getBoundingClientRect().height;p.remove();var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(/iPhone|iPod/.test(navigator.userAgent)&&sa&&h<20){var H=Math.max(screen.height,screen.width);h=H>=852?54:H>=812?47:20}d.style.setProperty("--sat",h+"px")})();</script>
+<script>/* Altura de la barra del iPhone (hora y batería): la mide y, solo si la app instalada queda debajo de ella sin informarlo, usa la del modelo */(function(){var d=document.documentElement;function calc(){var p=document.createElement("div");p.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";d.appendChild(p);var h=p.getBoundingClientRect().height;p.remove();var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;var H=Math.max(screen.height,screen.width),alto=Math.max(innerHeight,innerWidth);if(/iPhone|iPod/.test(navigator.userAgent)&&sa&&h<20&&alto>=H-2){h=H>=852?54:H>=812?47:20}d.style.setProperty("--sat",h+"px")}calc();addEventListener("DOMContentLoaded",calc);addEventListener("load",calc);addEventListener("resize",calc)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Franz Mir Studio</title>
@@ -13,7 +13,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icono-180.png?v=3">
 <link rel="icon" href="/icono-192.png?v=3">
-<link rel="stylesheet" href="/diseno.css?v=5">
+<link rel="stylesheet" href="/diseno.css?v=6">
 <style>
 html,body{height:100%}
 body{overflow:hidden;background:transparent;overscroll-behavior:none}
