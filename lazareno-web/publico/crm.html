@@ -280,6 +280,14 @@ body.bib-abierto{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.bib-it,.vista:not([hidden]){animation:none}.bib-ed{transition:none}}
 .hoja input,.hoja select,.hoja textarea{color-scheme:light;background:#fff;border:1px solid var(--line);border-radius:12px}
 .th .nv{color:#fff}
+
+.dis-ia{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:0 0 14px;padding:18px 20px;background:rgba(255,255,255,.72);border:1px solid #fff;border-radius:22px;box-shadow:var(--sombra2)}
+.dis-ia .bib-f{flex:1 1 320px}.dis-amb{display:flex;gap:8px;align-items:center;font:400 12px var(--texto-f);letter-spacing:.06em;color:var(--gris)}
+.dis-log{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;max-height:220px;overflow:auto}.dis-log:empty{display:none}
+.dis-m{padding:10px 14px;border-radius:16px;font:300 14px/1.5 var(--texto-f);max-width:80%}
+.dis-m.yo{align-self:flex-end;background:var(--tinta);color:#fff}.dis-m.ia{align-self:flex-start;background:#fff;box-shadow:var(--sombra2)}
+.dis-pet{margin:0 0 14px;padding:16px 20px;border-radius:20px;background:#fff;box-shadow:var(--sombra2)}.dis-pet h3{margin:0 0 8px;font:500 10px var(--texto-f);letter-spacing:.2em;text-transform:uppercase;color:var(--gris)}
+.dis-p{padding:8px 0;border-top:1px solid rgba(16,24,32,.06)}.dis-p p{margin:0;font:300 14px var(--texto-f)}.dis-p small{color:var(--gris)}
 </style>
 
 </head>
@@ -291,6 +299,7 @@ body.bib-abierto{overflow:hidden}
  <nav class="tabs" role="tablist" id="tabs">
   <button class="tab" role="tab" data-t="resumen">Resumen</button>
   <button class="tab" role="tab" data-t="biblioteca">Biblioteca</button>
+  <button class="tab" role="tab" data-t="diseno">Diseño</button>
   <button class="tab" role="tab" data-t="agenda">Agenda <span class="n" id="n-agenda"></span></button>
   <button class="tab" role="tab" data-t="sugerencias">Sugerencias <span class="n" id="n-sug"></span></button>
   <button class="tab" role="tab" data-t="avisos">Avisos <span class="n" id="n-av"></span></button>
@@ -324,6 +333,14 @@ body.bib-abierto{overflow:hidden}
   <div class="feed" id="feed"></div>
  </section>
  <section class="vista" id="t-contenido" hidden><div id="cont"></div></section>
+ <section class="vista" id="t-diseno" hidden>
+  <div class="bib-cab"><div><span class="eti">// Diseño</span><h2 id="dis-h">Diseño de la web</h2><p class="bib-sub">Toca cualquier texto o botón para cambiarlo, moverlo o borrarlo; abajo tienes deshacer y rehacer. O díselo a la IA.</p></div></div>
+  <form class="dis-ia" id="dis-f" autocomplete="off"><label class="bib-f"><span>Dile a la IA qué cambiar</span><input id="dis-q" type="text" placeholder="Ej.: oculta el botón Fotos de la portada · cambia el título por «Recién horneado»"></label><button class="b p" id="dis-ok">Hacer</button>
+   <label class="dis-amb"><input type="checkbox" id="dis-amb"> En las dos webs</label></form>
+  <div class="dis-log" id="dis-log"></div>
+  <div id="dis-pet"></div>
+  <div id="dis-fr"></div>
+ </section>
  <section class="vista" id="t-webs" hidden><p class="nota-m">Así ven ellos su web ahora mismo. Lo que cambies en «Biblioteca» o «Subir» les aparece solo en unos segundos.</p><div class="webs" id="webs"></div></section>
  <section class="vista" id="t-estudio" hidden><p class="nota-m" id="est-n"></p><div id="est-fr"></div></section>
  <button class="salir" id="salir">Cerrar sesión</button>
@@ -500,7 +517,7 @@ const pinta = () => {
   document.querySelectorAll(".vista").forEach((s) => (s.hidden = s.id !== "t-" + tab));
   const np = pendientes().length, ns = ideasNuevas().length, nl = sinLeer();
   $("#n-agenda").textContent = np || ""; $("#n-sug").textContent = ns || ""; $("#n-av").textContent = nl || ""; $("#bad").textContent = (np + ns + nl) || "";
-  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio(); else if (tab === "biblioteca") bibCarga();
+  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio(); else if (tab === "biblioteca") bibCarga(); else if (tab === "diseno") diseno();
   document.body.classList.toggle("full", tab === "webs" || tab === "estudio"); altoCab();
   if (navigator.setAppBadge) navigator.setAppBadge(np + ns + nl).catch(() => {});
 };
@@ -508,6 +525,51 @@ let editando = false;
 const carga = async () => { if (editando || document.activeElement?.tagName === "TEXTAREA") return; try { D = await pide("GET", "/api/crm"); pinta(); if (D.misAvisos) { $("#av").textContent = "🔔 Avisos activados ✓"; $("#avp").hidden = false; } } catch {} };
 const cambiaTab = (t) => { if (tab === "avisos" && t !== "avisos") localStorage.setItem(VISTO, Date.now()); tab = t; ponHash(); pinta(); scrollTo(0, 0);
   if (t === "contenido") contenido(); if (t === "sugerencias") marcaVistas().then(carga); };
+
+// ── Diseño: la web de cada cliente en modo edición, con un asistente de IA que obedece al estudio ──
+const DIS = { id: "", n: 0 };
+const disCli = () => (cli === "todos" ? SES.clientes[0].id : cli);
+const disMarco = () => document.querySelector("#dis-" + DIS.id + " iframe");
+const disHabla = (msg) => new Promise((ok, ko) => { const f = disMarco(); if (!f) return ko(new Error("La web aún no ha cargado")); const id = ++DIS.n;
+  const oye = (ev) => { if (ev.origin !== location.origin || ev.data?.id !== id) return; removeEventListener("message", oye); ok(ev.data); };
+  addEventListener("message", oye); f.contentWindow.postMessage({ ...msg, id }, location.origin); setTimeout(() => { removeEventListener("message", oye); ko(new Error("La web no responde; recárgala")); }, 15000); });
+const disLog = (quien, txt) => { const d = document.createElement("div"); d.className = "dis-m " + quien; d.textContent = txt; $("#dis-log").prepend(d); };
+const disPeticiones = async () => { try { const est = await pide("GET", `/api/c/${DIS.id}/estado`), l = (est.site?.peticiones || []).filter((x) => !x.hecha);
+  $("#dis-pet").innerHTML = l.length ? `<div class="dis-pet"><h3>Pendiente para Claude</h3>${l.map((x) => `<div class="dis-p"><p>${e(x.texto)}</p><small>${e(hace(x.t))}</small></div>`).join("")}<p class="nota-m">Cuando abras Claude, dile «revisa las peticiones del estudio» y las hago.</p></div>` : ""; } catch {} };
+const diseno = () => {
+  DIS.id = disCli();
+  $("#dis-h").textContent = "Diseño · " + deCli(DIS.id).nombre;
+  $("#dis-amb").checked = localStorage.getItem("fms-ed-ambas") !== "0";
+  SES.clientes.forEach((c) => { const w = marco("#dis-fr", "dis-" + c.id, `/c/${encodeURIComponent(c.id)}/?editar=1#inicio`, ""); w.hidden = c.id !== DIS.id; });
+  disPeticiones();
+};
+$("#dis-amb").addEventListener("change", (ev) => { localStorage.setItem("fms-ed-ambas", ev.target.checked ? "1" : "0"); try { disMarco().contentWindow.postMessage({ tipo: "fms-ambas", valor: ev.target.checked }, location.origin); } catch {} });
+$("#dis-f").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); ev.stopPropagation();
+  const q = $("#dis-q").value.trim(); if (!q) return; const b = $("#dis-ok"); b.disabled = true; b.textContent = "Pensando…"; disLog("yo", q);
+  try {
+    const { lista } = await disHabla({ tipo: "fms-lista" });
+    const est = await pide("GET", `/api/c/${DIS.id}/estado`);
+    const piezas = (est.media || []).filter((m) => m.uso !== "animacion").slice(0, 80).map((m) => ({ id: m.id, tipo: m.kind, titulo: m.title || "", texto: (m.caption || "").slice(0, 120) }));
+    const prompt = `Eres el asistente del estudio de Franz. Obedeces sus órdenes para cambiar la web de su cliente. Orden de Franz: «${q}».
+Elementos de la web (k = clave, seccion, tipo, texto, oculto, editable): ${JSON.stringify(lista.map((x) => [x.k, x.seccion, x.tipo, x.texto, x.oculto ? 1 : 0, x.editable ? 1 : 0]))}
+Publicaciones (id, tipo, título, texto): ${JSON.stringify(piezas.map((x) => [x.id, x.tipo, x.titulo, x.texto]))}
+Responde SOLO con JSON válido: {"respuesta":"frase corta en español de lo que has hecho","acciones":[...]}. Acciones posibles:
+{"a":"ocultar","k":clave} · {"a":"mostrar","k":clave} · {"a":"texto","k":clave,"texto":"nuevo texto"} (solo si editable=1) · {"a":"restaurar","k":clave} · {"a":"mover","k":clave,"dir":"arriba|abajo"} (un puesto antes o después) · {"a":"pieza","id":id,"campo":"title|caption|hashtags|hora","valor":"..."} (si pide redactar, escribe tú el texto) · {"a":"peticion","texto":"..."} si la orden necesita algo que no está en la lista (crear secciones, cambiar colores, programar…). Usa solo claves e ids de las listas. Si la orden es ambigua, no hagas nada y pregunta en "respuesta".`;
+    const { text } = await pide("POST", `/api/c/${DIS.id}/ia`, { prompt });
+    const j = JSON.parse((String(text).match(/\{[\s\S]*\}/) || ["{}"])[0]);
+    const acc = Array.isArray(j.acciones) ? j.acciones : [], web = acc.filter((x) => ["ocultar", "mostrar", "texto", "restaurar", "mover"].includes(x.a) && lista.some((y) => y.k === x.k));
+    let hechas = 0;
+    if (web.length) { const r = await disHabla({ tipo: "fms-acciones", acciones: web }); hechas += r.ok; }
+    for (const x of acc.filter((x) => x.a === "pieza" && ["title", "caption", "hashtags", "hora"].includes(x.campo) && piezas.some((p) => p.id === x.id))) {
+      await pide("PATCH", `/api/c/${DIS.id}/media/${encodeURIComponent(x.id)}`, { [x.campo]: String(x.valor || "") }); hechas++; }
+    const pets = acc.filter((x) => x.a === "peticion" && x.texto);
+    if (pets.length) { const s = est.site || {}; await pide("PUT", `/api/c/${DIS.id}/site`, { peticiones: [...(s.peticiones || []), ...pets.map((x) => ({ texto: "«" + q + "» → " + x.texto, t: Date.now() }))].slice(-50) }); disPeticiones(); }
+    disLog("ia", (j.respuesta || (hechas ? "Hecho." : "No he entendido la orden; dímelo de otra forma.")) + (hechas ? ` (${hechas} cambio${hechas === 1 ? "" : "s"})` : "") + (pets.length ? " · Lo que no puedo hacer yo queda apuntado para Claude." : ""));
+    if (hechas) $("#dis-q").value = "";
+  } catch (err) { disLog("ia", "No se pudo: " + err.message); }
+  b.disabled = false; b.textContent = "Hacer";
+});
 
 // ── Biblioteca: la herramienta que mueve todo (ordenar, renombrar, textos con IA, carpetas, portada, borrar) ──
 const BIB = { cli: "", est: null, kind: "video", car: "*", q: "", sel: null, cur: null, cargando: false };

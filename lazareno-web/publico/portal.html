@@ -375,7 +375,7 @@ footer{background:var(--choc)
     <h3>Texto sugerido</h3>
     <div class="txt" id="d-cap"></div><div class="hash" id="d-hash"></div>
     <p class="note" id="d-time"></p>
-    <div class="row"><button class="sm" data-copy="all">Copiar todo</button><button class="sm" data-copy="cap">Solo texto</button><button class="sm" data-copy="hash">Solo hashtags</button><button class="sm" data-prev="sug">Ver en el móvil</button></div>
+    <div class="row"><button class="sm" data-copy="all">Copiar todo</button><button class="sm" data-copy="cap">Solo texto</button><button class="sm" data-copy="hash">Solo hashtags</button></div>
    </div>
    <div class="panel">
     <h3>Habla con la IA</h3>
@@ -574,7 +574,7 @@ ${plat==='TikTok'?'En TikTok: más corto, directo y con gancho en las primeras p
 Mantén la idea y los datos del borrador; mejora la redacción, no añadas datos nuevos.
 Responde SOLO con JSON: {"opciones":[{"angulo":"en 3 palabras","texto":"...","hashtags":"#... #..."}],"consejo":"una frase sobre cuándo o cómo publicarlo"} con exactamente 3 opciones distintas.`;
  try{const r=await S.sample(prompt,{modelTier:'default',cache:false});const j=parseJSON(r.text);S.opts=(j.opciones||[]).slice(0,3);
-  $('#opts').innerHTML=S.opts.map((o,i)=>`<div class="opt"><b>${esc(o.angulo||'Opción '+(i+1))}</b><div class="txt">${esc(o.texto)}</div><div class="hash">${esc(o.hashtags||'')}</div><div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-op="${i}">Ver en el móvil</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`).join('')+(j.consejo?`<p class="note">Consejo: ${esc(j.consejo)}</p>`:'');
+  $('#opts').innerHTML=S.opts.map((o,i)=>`<div class="opt"><b>${esc(o.angulo||'Opción '+(i+1))}</b><div class="txt">${esc(o.texto)}</div><div class="hash">${esc(o.hashtags||'')}</div><div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`).join('')+(j.consejo?`<p class="note">Consejo: ${esc(j.consejo)}</p>`:'');
  }catch(e){$('#opts').innerHTML=`<p class="note">${e?.code==='rate_limited'?'La IA está ocupada, probad en un minuto.':'No salió bien esta vez. Pulsad de nuevo.'}</p>`;if(e?.code==='not_granted')document.body.classList.add('no-ai')}
  btn.disabled=false};
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.opts)return;const i=+(b.dataset.oc??b.dataset.op??b.dataset.os),o=S.opts[i];if(!o)return;const full=[o.texto,o.hashtags].filter(Boolean).join('\n\n');
@@ -586,7 +586,7 @@ const saveVer=async(text,hashtags='')=>{if(!S.db||!S.cur||!text.trim()){toast('E
  catch(e){toast(e?.code==='invalid_argument'?'Vuestro acceso no permite guardar: copiad el texto':'No se pudo guardar')}};
 $('#save-mine').onclick=()=>saveVer($('#my').value);
 const renderVers=()=>{if(!S.cur)return;const l=S.vers.filter(v=>v.mediaId===S.cur.id);
- $('#vers').innerHTML=l.length?l.map(v=>`<div class="ver"><small class="note">${esc(v.platform||'')} · ${esc(S.names[v.author]||'Equipo')} · ${esc(fmtDate(v.createdAt))}</small><div class="txt">${esc(v.text)}</div>${v.hashtags?`<div class="hash">${esc(v.hashtags)}</div>`:''}<div class="row" style="margin-top:8px"><button class="sm" data-vc="${esc(v.id)}">Copiar</button><button class="sm" data-vp="${esc(v.id)}">Ver en el móvil</button>${(S.canEdit||(S.me&&v.author===S.me))?`<button class="sm" data-vd="${esc(v.id)}">Borrar</button>`:''}</div></div>`).join(''):'<p class="note">Todavía nadie ha guardado una versión de esta pieza.</p>';
+ $('#vers').innerHTML=l.length?l.map(v=>`<div class="ver"><small class="note">${esc(v.platform||'')} · ${esc(S.names[v.author]||'Equipo')} · ${esc(fmtDate(v.createdAt))}</small><div class="txt">${esc(v.text)}</div>${v.hashtags?`<div class="hash">${esc(v.hashtags)}</div>`:''}<div class="row" style="margin-top:8px"><button class="sm" data-vc="${esc(v.id)}">Copiar</button>${(S.canEdit||(S.me&&v.author===S.me))?`<button class="sm" data-vd="${esc(v.id)}">Borrar</button>`:''}</div></div>`).join(''):'<p class="note">Todavía nadie ha guardado una versión de esta pieza.</p>';
  loadNames([...new Set(l.map(v=>v.author))])};
 $('#vers').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.vc||b.dataset.vp||b.dataset.vd,v=S.vers.find(x=>x.id===id);if(!v)return;
  if(b.dataset.vc)copy([v.text,v.hashtags].filter(Boolean).join('\n\n'));if(b.dataset.vp)prevText(v.text);
@@ -688,7 +688,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  /* la biblioteca alimenta las galerías */
  db.collection('media').onSnapshot(s=>{S.media=s.docs.map(d=>({...d.data(),id:d.id}));renderGal();if(S.cur&&!pick(S.cur.id))closeAll()});
  db.collection('versiones').onSnapshot(s=>{S.vers=s.docs.map(d=>({...d.data(),id:d.id}));renderVers()});
- db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};heroKey='';renderHero();renderGal()});
+ db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};window.FMS_SITE=S.site;heroKey='';renderHero();renderGal();window.FMS_AJ?.desdeSite(S.site)});
  /* ── carpetas: galerías ordenadas ── */
  S.dir={video:'',foto:'',carrusel:''};S.carpetas=S.carpetas||[];
  const dentroDe=(x,b)=>!b||x===b||x.startsWith(b+'/');
@@ -789,7 +789,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  /* ── conversación con la IA ── */
  S.chat=[];
  const pintaChat=()=>{const opts=[];$('#chat').innerHTML=S.chat.map(m=>{if(m.role==='user')return `<div class="bub yo">${esc(m.content)}</div>`;
-   let h=`<div class="bub ia">${esc(m.respuesta||'')}`;if(m.texto){const i=opts.push({texto:m.texto,hashtags:m.hashtags||''})-1;h+=`<div class="opt"><div class="txt">${esc(m.texto)}</div>${m.hashtags?`<div class="hash">${esc(m.hashtags)}</div>`:''}<div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-op="${i}">Ver en el móvil</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`}
+   let h=`<div class="bub ia">${esc(m.respuesta||'')}`;if(m.texto){const i=opts.push({texto:m.texto,hashtags:m.hashtags||''})-1;h+=`<div class="opt"><div class="txt">${esc(m.texto)}</div>${m.hashtags?`<div class="hash">${esc(m.hashtags)}</div>`:''}<div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`}
    return h+'</div>'}).join('');S.opts=opts;$('#chat').scrollTop=1e9};
  S.resetChat=()=>{S.chat=[];$('#chat').innerHTML='';$('#opts').innerHTML=''};
  $('#chat-new').onclick=()=>S.resetChat();
@@ -1115,5 +1115,142 @@ new MutationObserver(vigila).observe(document.body,{subtree:true,attributes:true
 marca()})();
 </script>
 <script>/* Barra superior: se difumina al bajar y vuelve al subir */(function(){var b=document.querySelector("nav[aria-label=\"Páginas\"]")||document.querySelector("body>header");if(!b)return;b.classList.add("barra-auto");var y0=scrollY;addEventListener("scroll",function(){var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;var ov=document.querySelector(".ov.on");if(y<90||d<0||ov)b.classList.remove("oculta");else b.classList.add("oculta");y0=y},{passive:true})})();</script>
+<script>
+/* Modo edición con pincel (solo el estudio): cambiar textos, borrar, mover botones y bloques, deshacer y rehacer.
+   Los cambios se guardan en el sitio de cada cliente (site.ajustes) y se aplican a todo el que abre la web. */
+(function(){
+const CLI_ID=location.pathname.split('/')[2]||'';
+const SEL='h1,h2,h3,p,button,a.btn,a.l,.tag,.num,.rib,label,small,.note,.lead,li';
+const UI='#ed-barra,#ed-pop,#ed-boton,#toast,.toast';
+const FUERA=UI+',#login,.navapp,#ring,#cinfo,#opts,#vers,#chat,#queue,.item,.thumb,.face,.empty,script,style,svg,[data-open],[data-close],.x';
+const ST={aj:{ocultos:[],textos:{},orden:{}},orig:new Map(),origOrden:new Map(),on:false,cur:null};
+const H={atras:[],adelante:[]};
+const esAdmin=()=>document.body.classList.contains('admin')&&!window.FMS_VC;
+const copia=o=>JSON.parse(JSON.stringify(o||{}));
+const limpio=a=>({ocultos:Array.isArray(a&&a.ocultos)?a.ocultos.slice():[],textos:a&&a.textos&&typeof a.textos==='object'?{...a.textos}:{},orden:a&&a.orden&&typeof a.orden==='object'?copia(a.orden):{}});
+// Clave estable: el antepasado con id más cercano y el camino de etiquetas. Se sella la primera vez que se ve,
+// así sigue siendo la misma aunque el elemento se mueva.
+const camino=el=>{if(el.id)return'#'+el.id;const p=[];let x=el;while(x&&x!==document.body&&!x.id){const t=x.tagName.toLowerCase();let i=1,h=x;while((h=h.previousElementSibling))if(h.tagName===x.tagName)i++;p.unshift(t+i);x=x.parentElement}return(x&&x.id?'#'+x.id:'body')+'>'+p.join('>')};
+const clave=el=>el.dataset.fmsK||(el.dataset.fmsK=camino(el));
+const porCamino=k=>{try{if(k.startsWith('#')&&!k.includes('>'))return document.getElementById(k.slice(1));const [base,...rest]=k.split('>');let x=base==='body'?document.body:document.getElementById(base.slice(1));for(const s of rest){if(!x)return null;const m=s.match(/^([a-z0-9]+?)(\d+)$/);if(!m)return null;x=[...x.children].filter(c=>c.tagName.toLowerCase()===m[1])[+m[2]-1]}return x||null}catch{return null}};
+const busca=k=>{const s=document.querySelector('[data-fms-k="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]');if(s)return s;const el=porCamino(k);if(el&&!el.dataset.fmsK){el.dataset.fmsK=k;return el}return el&&el.dataset.fmsK===k?el:null};
+const valido=el=>el&&el.matches&&el.matches(SEL)&&!el.closest(FUERA)&&(el.textContent||'').trim().length>0;
+const hijos=p=>[...p.children].filter(c=>!c.matches('script,style,template,'+UI));
+const sella=()=>{document.querySelectorAll(SEL).forEach(el=>{if(valido(el)){clave(el);hijos(el.parentElement).forEach(clave)}})};
+// Texto editable: solo texto, o texto con una segunda línea fina (.ligera).
+const editable=el=>el.matches(SEL)&&[...el.children].every(c=>c.tagName==='BR'||(c.tagName==='SPAN'&&c.classList.contains('ligera')&&!c.children.length));
+const leeTexto=el=>{const l=el.querySelector(':scope>span.ligera');if(!l)return el.textContent.trim();const a=[...el.childNodes].filter(n=>n!==l).map(n=>n.textContent).join('').trim();return a+'\n'+l.textContent.trim()};
+const ponTexto=(el,t)=>{const ls=String(t).split('\n');el.textContent='';el.append(ls[0]);if(ls.length>1){const s=document.createElement('span');s.className='ligera';s.textContent=ls.slice(1).join(' ');el.append(' ',s)}};
+const guardaOrig=el=>{if(!ST.orig.has(el))ST.orig.set(el,{texto:editable(el)?leeTexto(el):null})};
+const ordena=(p,lista)=>{const kids=lista.map(busca).filter(x=>x&&x.parentElement===p);if(kids.length<2)return;
+ const primero=hijos(p).find(c=>kids.includes(c));const m=document.createComment('');primero.before(m);m.after(...kids);m.remove()};
+const aplica=()=>{sella();
+ for(const [pk,lista] of Object.entries(ST.aj.orden||{})){const p=busca(pk);if(!p)continue;if(!ST.origOrden.has(pk))ST.origOrden.set(pk,hijos(p).map(clave));ordena(p,lista)}
+ for(const [pk,lista] of ST.origOrden){if(!(pk in (ST.aj.orden||{}))){const p=busca(pk);if(p)ordena(p,lista)}}
+ document.querySelectorAll('.fms-oculto').forEach(el=>{if(!ST.aj.ocultos.includes(clave(el)))el.classList.remove('fms-oculto')});
+ for(const k of ST.aj.ocultos){const el=busca(k);if(el)el.classList.add('fms-oculto')}
+ for(const [k,t] of Object.entries(ST.aj.textos||{})){const el=busca(k);if(el&&editable(el)){guardaOrig(el);if(leeTexto(el)!==t)ponTexto(el,t)}}
+ for(const [el,o] of ST.orig){const k=clave(el);if(o.texto!==null&&!(k in (ST.aj.textos||{}))&&leeTexto(el)!==o.texto)ponTexto(el,o.texto)}
+ if(ST.on)marca()};
+const desdeSite=s=>{if(ST.guardando)return;ST.aj=limpio(s&&s.ajustes);aplica()};
+window.FMS_AJ={desdeSite,aplica};
+const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const ambas=()=>localStorage.getItem('fms-ed-ambas')!=='0';
+const otras=async()=>{if(!ambas())return[];try{const r=await fetch('/api/clientes',{credentials:'same-origin'});return(await r.json()).map(c=>c.id).filter(id=>id!==CLI_ID)}catch{return[]}};
+const put=(id,aj)=>fetch('/api/c/'+encodeURIComponent(id)+'/site',{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({ajustes:aj})}).then(r=>{if(!r.ok)throw new Error('No se pudo guardar')});
+const escribe=async mapa=>{ST.guardando=true;try{for(const [id,aj] of Object.entries(mapa))await put(id,aj)}finally{ST.guardando=false}};
+const mezcla=(aj,c)=>{aj=limpio(aj);const {a,k}=c;
+ if(a==='ocultar'&&!aj.ocultos.includes(k))aj.ocultos.push(k);if(a==='mostrar')aj.ocultos=aj.ocultos.filter(x=>x!==k);
+ if(a==='texto')aj.textos[k]=String(c.texto);if(a==='orden')aj.orden[k]=c.lista.slice();
+ if(a==='restaurar'){aj.ocultos=aj.ocultos.filter(x=>x!==k);delete aj.textos[k]}return aj};
+// Mover un elemento un puesto antes o después entre sus hermanos: se guarda el orden completo del contenedor.
+const mueve=(el,dir)=>{const p=el.parentElement;if(!p)return null;const l=hijos(p);l.forEach(clave);const i=l.indexOf(el),j=dir==='arriba'?i-1:i+1;if(i<0||j<0||j>=l.length)return null;
+ [l[i],l[j]]=[l[j],l[i]];return {a:'orden',k:clave(p),lista:l.map(clave)}};
+// Guarda en esta web y, si está marcado, el mismo cambio en las demás. Cada cambio entra en el historial.
+const guarda=async cambio=>{
+ if(cambio.a==='mover'){const el=busca(cambio.k);const c=el&&mueve(el,cambio.dir);if(!c)throw new Error('No se puede mover más');cambio=c}
+ const antes={[CLI_ID]:copia(ST.aj)},despues={[CLI_ID]:mezcla(ST.aj,cambio)};
+ ST.aj=limpio(despues[CLI_ID]);aplica();
+ for(const id of await otras()){try{const e=await (await fetch('/api/c/'+encodeURIComponent(id)+'/estado',{credentials:'same-origin'})).json();antes[id]=limpio((e.site||{}).ajustes);despues[id]=mezcla(antes[id],cambio)}catch{}}
+ await escribe(despues);H.atras.push({antes,despues});if(H.atras.length>80)H.atras.shift();H.adelante=[];pintaHist()};
+const viaja=async(de,a,cual)=>{const h=de.pop();if(!h)return;ST.aj=limpio(h[cual][CLI_ID]);aplica();a.push(h);pintaHist();
+ try{await escribe(h[cual]);toast(cual==='antes'?'Deshecho ↶':'Rehecho ↷')}catch{toast('No se pudo guardar')}};
+const deshacer=()=>viaja(H.atras,H.adelante,'antes'),rehacer=()=>viaja(H.adelante,H.atras,'despues');
+window.FMS_AJ.guarda=guarda;
+// Lista para el asistente de IA del estudio.
+const lista=()=>{sella();const v=[];document.querySelectorAll(SEL).forEach(el=>{if(!valido(el))return;const vis=el.closest('.view');v.push({k:clave(el),tipo:el.tagName.toLowerCase(),seccion:vis?vis.id.replace('v-',''):'general',texto:(editable(el)?leeTexto(el):el.textContent.trim()).replace(/\s+/g,' ').slice(0,90),oculto:ST.aj.ocultos.includes(clave(el)),editable:editable(el)})});return v.slice(0,260)};
+addEventListener('message',async ev=>{if(ev.origin!==location.origin||!esAdmin())return;const d=ev.data||{};
+ if(d.tipo==='fms-lista')ev.source.postMessage({tipo:'fms-lista',lista:lista(),id:d.id},location.origin);
+ if(d.tipo==='fms-acciones'){let ok=0;const mal=[];for(const x of d.acciones||[]){try{if(!busca(x.k))throw new Error('no existe');await guarda({a:x.a,k:x.k,texto:x.texto,dir:x.dir});ok++}catch(e){mal.push(x.k+': '+e.message)}}ev.source.postMessage({tipo:'fms-hecho',ok,mal,id:d.id},location.origin)}
+ if(d.tipo==='fms-deshacer'){await (d.rehacer?rehacer():deshacer());ev.source.postMessage({tipo:'fms-hecho',ok:1,mal:[],id:d.id},location.origin)}
+ if(d.tipo==='fms-ambas'){localStorage.setItem('fms-ed-ambas',d.valor?'1':'0');amb.checked=!!d.valor}});
+
+/* ── interfaz: pincel, barra con deshacer / rehacer, menú sobre cada elemento ── */
+const css=document.createElement('style');css.textContent=`.fms-oculto{display:none!important}
+body.ed-on .fms-oculto{display:revert!important;opacity:.35;outline:1px dashed #9b2c3b!important;outline-offset:3px}
+body.ed-on .ed-c{cursor:pointer;outline:1px dashed rgba(16,24,32,.28);outline-offset:3px;transition:outline-color .2s}
+body.ed-on .ed-c:hover{outline:1.5px solid #101820}
+body.ed-on .ed-sel{outline:2px solid #101820!important;outline-offset:4px}
+body.ed-on [contenteditable=true]{outline:2px solid #101820!important;background:#ffffffd9;cursor:text}
+#ed-boton{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:95;display:none;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#101820;color:#fff;box-shadow:0 14px 30px rgba(16,24,32,.28);cursor:pointer;transition:transform .25s}
+#ed-boton:hover{transform:scale(1.06)}#ed-boton svg{width:22px;height:22px}
+body.admin #ed-boton{display:grid}body.ed-on #ed-boton{background:#fff;color:#101820;outline:2px solid #101820}
+#ed-barra{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:96;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;width:min(760px,calc(100% - 20px));padding:9px 12px;border-radius:22px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #fff;box-shadow:0 20px 50px rgba(16,24,32,.15);font:400 13px var(--texto-f,system-ui);color:#101820}
+body.ed-on #ed-barra{display:flex}
+#ed-barra b{font:500 10.5px var(--texto-f,system-ui);letter-spacing:.18em;text-transform:uppercase}
+#ed-barra .ed-c2{display:none}#ed-barra label{white-space:nowrap;display:flex;gap:6px;align-items:center;font-size:12.5px;color:#5c6168}
+#ed-barra button{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1px solid rgba(16,24,32,.14);border-radius:99px;background:#fff;color:#101820;padding:0 14px;font:500 10.5px var(--texto-f,system-ui);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#ed-barra button:disabled{opacity:.3;cursor:default}#ed-barra #ed-fin{background:#101820;color:#fff;border-color:#101820}
+#ed-pop{position:fixed;z-index:97;display:none;gap:6px;flex-wrap:wrap;padding:8px;border-radius:18px;background:#101820;box-shadow:0 20px 50px rgba(16,24,32,.35);max-width:calc(100vw - 20px)}
+#ed-pop.on{display:flex}
+#ed-pop button{border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;border-radius:99px;padding:8px 13px;font:500 10.5px var(--texto-f,system-ui);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#ed-pop button:hover{background:rgba(255,255,255,.1)}#ed-pop button[data-e=ocultar]{color:#f2b8c3}
+body.ed-on #ayuda{display:none!important}
+body.ed-on{padding-bottom:90px}
+@media(max-width:760px){body.ed-on #ed-boton{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 74px)}#ed-barra{gap:6px;padding:8px}#ed-barra b{display:none}#ed-barra{flex-wrap:nowrap;width:calc(100% - 20px)}#ed-barra button{padding:0 13px;font-size:15px}#ed-barra #ed-fin{font-size:10.5px}#ed-barra button span,#ed-barra .ed-l{display:none}#ed-barra .ed-c2{display:inline!important}#ed-pop{left:10px!important;right:10px;top:auto!important;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);justify-content:center}body:has(#ed-pop.on) #ed-boton{display:none}}`;document.head.append(css);
+const PINCEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L11 15.8l-3-3z"/><path d="M8 12.8c-2.2 0-4 1.8-4 4 0 1.6-.8 2.6-2 3.2 1 .6 2.4 1 4 1 3.3 0 6-2.7 6-6z"/></svg>';
+const boton=Object.assign(document.createElement('button'),{id:'ed-boton',type:'button',innerHTML:PINCEL,title:'Editar la web'});boton.setAttribute('aria-label','Editar la web');
+const barra=document.createElement('div');barra.id='ed-barra';barra.innerHTML='<b>Editando</b><button type="button" id="ed-des" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶<span> Deshacer</span></button><button type="button" id="ed-reh" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer">↷<span> Rehacer</span></button><label><input type="checkbox" id="ed-ambas"> <span class="ed-l">En las dos webs</span><span class="ed-c2">Las 2 webs</span></label><button type="button" id="ed-fin">Terminar</button>';
+const pop=document.createElement('div');pop.id='ed-pop';
+document.body.append(boton,barra,pop);
+const amb=barra.querySelector('#ed-ambas');amb.checked=ambas();amb.onchange=()=>localStorage.setItem('fms-ed-ambas',amb.checked?'1':'0');
+const pintaHist=()=>{barra.querySelector('#ed-des').disabled=!H.atras.length;barra.querySelector('#ed-reh').disabled=!H.adelante.length};pintaHist();
+barra.querySelector('#ed-des').onclick=deshacer;barra.querySelector('#ed-reh').onclick=rehacer;
+addEventListener('keydown',ev=>{if(!ST.on||(ev.target.closest&&ev.target.closest('[contenteditable=true],input,textarea')))return;const z=ev.key.toLowerCase();if((ev.ctrlKey||ev.metaKey)&&z==='z'){ev.preventDefault();ev.shiftKey?rehacer():deshacer()}if((ev.ctrlKey||ev.metaKey)&&z==='y'){ev.preventDefault();rehacer()}});
+const marca=()=>{if(!ST.on)return;document.querySelectorAll(SEL).forEach(el=>{if(valido(el))el.classList.add('ed-c')})};
+const enciende=v=>{ST.on=v;document.body.classList.toggle('ed-on',v);boton.title=v?'Terminar edición':'Editar la web';if(v)marca();else{document.querySelectorAll('.ed-c').forEach(el=>el.classList.remove('ed-c'));cierraPop()}};
+boton.onclick=()=>enciende(!ST.on);barra.querySelector('#ed-fin').onclick=()=>enciende(false);
+const cierraPop=()=>{pop.classList.remove('on');ST.cur&&ST.cur.classList.remove('ed-sel');ST.cur=null};
+const contenedor=el=>{const p=el.parentElement;return p&&p!==document.body&&!p.matches('main,html')&&!p.closest(FUERA)?p:null};
+const abrePop=el=>{ST.cur&&ST.cur.classList.remove('ed-sel');ST.cur=el;el.classList.add('ed-sel');const k=clave(el),oc=ST.aj.ocultos.includes(k),cambiado=oc||(k in ST.aj.textos);
+ const l=el.parentElement?hijos(el.parentElement):[],i=l.indexOf(el);
+ pop.innerHTML=(el.matches('a[href^="#"]')?'<button data-e="ir">Abrir</button>':'')+(editable(el)&&!oc?'<button data-e="texto">Cambiar texto</button>':'')
+  +(i>0?'<button data-e="arriba" title="Mover antes">← Mover</button>':'')+(i>=0&&i<l.length-1?'<button data-e="abajo" title="Mover después">Mover →</button>':'')
+  +(contenedor(el)?'<button data-e="bloque" title="Seleccionar el bloque que lo contiene">Bloque ⤴</button>':'')
+  +(oc?'<button data-e="mostrar">Volver a poner</button>':'<button data-e="ocultar">Borrar</button>')+(cambiado?'<button data-e="restaurar">Original</button>':'')+'<button data-e="x">✕</button>';
+ pop.classList.add('on');const r=el.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+ pop.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left))+'px';pop.style.top=(r.bottom+h+12<innerHeight?r.bottom+8:Math.max(10,r.top-h-8))+'px'};
+const MSG={ocultar:'Borrado ✓ · puedes deshacer',mostrar:'Vuelve a estar ✓',restaurar:'Original ✓',arriba:'Movido ✓',abajo:'Movido ✓'};
+document.addEventListener('click',ev=>{if(!ST.on)return;if(ev.target.closest('#ed-barra,#ed-boton'))return;
+ const b=ev.target.closest('#ed-pop button');if(b){ev.preventDefault();ev.stopPropagation();const el=ST.cur,k=el&&clave(el),e=b.dataset.e;
+  if(e==='x')return cierraPop();
+  if(e==='ir'){cierraPop();location.hash=el.getAttribute('href');return}
+  if(e==='bloque'){const p=contenedor(el);if(p)abrePop(p);return}
+  if(e==='texto'){cierraPop();guardaOrig(el);const previo=leeTexto(el);el.contentEditable='true';el.focus();const s=getSelection(),r=document.createRange();r.selectNodeContents(el);s.removeAllRanges();s.addRange(r);
+   const fin=async ok=>{el.removeEventListener('keydown',tecla);el.removeEventListener('blur',sale);el.contentEditable='false';const t=el.innerText.replace(/\n{2,}/g,'\n').trim();
+    if(!ok||!t||t===previo){aplica();return}try{await guarda({a:'texto',k,texto:t});toast('Texto cambiado ✓')}catch{toast('No se pudo guardar')}};
+   const tecla=e2=>{if(e2.key==='Enter'&&!e2.shiftKey){e2.preventDefault();el.blur()}if(e2.key==='Escape'){el.removeEventListener('blur',sale);fin(false)}};const sale=()=>fin(true);
+   el.addEventListener('keydown',tecla);el.addEventListener('blur',sale);return}
+  const c=e==='arriba'||e==='abajo'?{a:'mover',k,dir:e}:{a:e,k};
+  guarda(c).then(()=>{toast(MSG[e]||'Hecho ✓');if(e==='arriba'||e==='abajo')abrePop(el);else cierraPop()}).catch(er=>toast(er.message||'No se pudo guardar'));return}
+ if(ev.target.closest('[contenteditable=true]'))return;
+ const el=ev.target.closest('.ed-c,.fms-oculto');if(!el||el.closest(FUERA)){if(!ev.target.closest('#ed-pop'))cierraPop();return}
+ ev.preventDefault();ev.stopPropagation();abrePop(el)},true);
+addEventListener('scroll',()=>{if(pop.classList.contains('on'))cierraPop()},{passive:true});
+if(window.FMS_SITE)desdeSite(window.FMS_SITE);
+if(new URLSearchParams(location.search).get('editar')==='1'){const t=setInterval(()=>{if(esAdmin()){clearInterval(t);enciende(true)}},300);setTimeout(()=>clearInterval(t),15000)}
+})();
+</script>
+
 </body>
 </html>
