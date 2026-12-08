@@ -100,12 +100,11 @@
       W = innerWidth; H = innerHeight;
       cv.width = W * DPR; cv.height = H * DPR;
       cv.style.width = W + "px"; cv.style.height = H + "px";
-      // En móvil vertical la figura sube para no quedar detrás del formulario.
-      var vertical = H > W * 1.15, ancha = !vertical && W >= 760;
-      CX = ancha ? Math.min(W * 0.36, W - 340 - Math.max(W * 0.06, 32) - Math.min(W, H) * 0.42) : W / 2;
-      CY = vertical ? H * 0.3 : H / 2;
-      escala = vertical ? Math.min(W * 0.4, H * 0.22) : Math.min(W, H) * 0.36;
-      if (ancha) CX = Math.max(CX, escala + 24);
+      // La figura flota en el centro; en móvil, arriba, dejando sitio al acceso.
+      var movil = W < 761 || H > W * 1.15;
+      CX = W / 2;
+      CY = movil ? H * 0.22 : H * 0.43;
+      escala = movil ? Math.min(W * 0.36, H * 0.17) : Math.min(W * 0.3, H * 0.33);
     }
     tamano(); addEventListener("resize", tamano);
     var ratonX = 0; // parallax suave con el ratón
@@ -117,7 +116,7 @@
       var f = k / NIV, a = CFG.colorLejos, b = CFG.colorCerca;
       colores.push("rgb(" + Math.round(a[0] + (b[0] - a[0]) * f) + "," + Math.round(a[1] + (b[1] - a[1]) * f) + "," + Math.round(a[2] + (b[2] - a[2]) * f) + ")");
     }
-    var forma = 0, faseT = 0, ultimo = performance.now(), visible = true;
+    var ult = -1, forma = 0, faseT = 0, ultimo = performance.now(), visible = true;
     document.addEventListener("visibilitychange", function () { visible = !document.hidden; ultimo = performance.now(); });
 
     // Ciclo: espera en la forma → morph a la siguiente
@@ -137,7 +136,18 @@
       var cY = Math.cos(aY), sY = Math.sin(aY), cX = Math.cos(aX), sX = Math.sin(aX), FOV = 3.2;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      var A = formas[forma], B = formas[sig], i, p, q, ult = -1;
+      // Brillo cálido detrás de la figura y sombra suave en el suelo
+      var res = 1 + Math.sin(t * 0.9) * 0.04;
+      var gl = ctx.createRadialGradient(CX, CY, 0, CX, CY, escala * 1.25 * res);
+      gl.addColorStop(0, "rgba(244,190,170,0.55)"); gl.addColorStop(0.45, "rgba(232,170,186,0.22)"); gl.addColorStop(1, "rgba(232,170,186,0)");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(CX, CY, escala * 1.25 * res, 0, 6.2832); ctx.fill();
+      var sy0 = CY + escala * 1.22;
+      ctx.save(); ctx.translate(CX, sy0); ctx.scale(1, 0.12);
+      var so = ctx.createRadialGradient(0, 0, 0, 0, 0, escala * 1.1);
+      so.addColorStop(0, "rgba(16,24,32,0.22)"); so.addColorStop(1, "rgba(16,24,32,0)");
+      ctx.fillStyle = so; ctx.beginPath(); ctx.arc(0, 0, escala * 1.1, 0, 6.2832); ctx.fill(); ctx.restore();
+      ult = -1;
+      var A = formas[forma], B = formas[sig], i, p, q;
       for (i = 0; i < CFG.total; i++) {
         p = A[i]; q = B[i];
         var x = p[0] + (q[0] - p[0]) * mezcla;

@@ -214,41 +214,8 @@ footer{background:var(--choc)
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>{{TEMA}}</style>
-<link rel="stylesheet" href="/diseno.css?v=1">
-<style id="capa-clara">
-/* Diseño claro común (Lazareno y Cristina): fondo casi blanco, un solo acento burdeos y la tipografía de diseno.css.
-   Va después del tema de cada cliente para que las dos webs se vean como el mismo sitio que la entrada. */
-:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:var(--fondo);--ink:var(--texto);--soft:var(--texto-suave);--card:var(--superficie);--line:var(--borde);--choc:var(--burdeos);--fresa:var(--burdeos);--fresa2:var(--burdeos-vivo);--butter:#e7c9d1;--sombra:#6d0f2b26}
-body{font-family:var(--fuente);background:var(--fondo);color:var(--texto)}
-h1,h2,h3,nav .brand{font-family:var(--fuente);font-weight:650;letter-spacing:-.03em}
-h2{font-size:clamp(28px,3.6vw,42px)}
-textarea,input[type=text],select,input[type=date],input[type=time],.chips button,.btn{font-family:var(--fuente)}
-nav{background:color-mix(in srgb,var(--fondo) 84%,transparent);color:var(--texto);border-bottom:1px solid var(--borde)}
-nav a.l{color:var(--texto)}
-nav a.l:hover,nav a.l[aria-current=page]{background:var(--burdeos);color:#fff}
-.tag{background:color-mix(in srgb,var(--burdeos) 10%,#fff);color:var(--burdeos);font-weight:600;letter-spacing:.01em}
-.btn{background:var(--burdeos);color:#fff;font-weight:600;transition:background .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease)}
-.btn:hover{background:var(--burdeos-vivo);box-shadow:0 10px 24px #6d0f2b26}
-.btn.o{background:transparent;color:var(--burdeos);border:1.5px solid color-mix(in srgb,var(--burdeos) 40%,transparent)}
-.btn.o:hover{background:color-mix(in srgb,var(--burdeos) 7%,transparent)}
-/* Portada clara: las fotos de portada pasan detrás con un velo claro */
-.hero{background:var(--fondo);color:var(--texto)}
-.hero::after{background:linear-gradient(90deg,var(--fondo) 0,#faf8f6e6 38%,#faf8f633 75%)}
-.hero.has-bg::after{background:linear-gradient(90deg,var(--fondo) 0,#faf8f6d9 32%,transparent 62%),linear-gradient(0deg,#faf8f699,transparent 35%)}
-.hero p{color:var(--texto-suave)}
-.hero .seal{filter:drop-shadow(0 18px 40px #6d0f2b2e)}
-.rib{background:var(--burdeos);color:#fff}
-.cine{background:linear-gradient(180deg,var(--fondo),#f3ece8);color:var(--texto)}
-.cine .lead,.cinfo .note{color:var(--texto-suave)}
-.cinfo .panel{background:var(--superficie);border-color:var(--borde);color:var(--texto)}
-.cinfo .sm,.arr{background:var(--superficie);color:var(--burdeos);border-color:var(--borde)}
-.dots i.on{background:var(--burdeos)}
-.choc{background:var(--burdeos);color:#fff}.choc .lead{color:#f1dce2}.choc h2{color:#fff}
-.times div{background:#ffffff14;border:1px solid #ffffff2e;color:#fff}.times b{color:#fff}
-.toast{background:var(--burdeos);color:#fff}
-footer{background:var(--fondo)!important;color:var(--texto-suave)!important;border-top:1px solid var(--borde)}
-.card{border-color:var(--borde)}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@300;400;500;600&family=Urbanist:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/diseno.css?v=2">
 <style>body:not(.admin) #nav-est{display:none!important}</style>
 <script>window.FMS_VC=new URLSearchParams(location.search).get("vista")==="cliente";window.FMS_IN=window.top!==window;</script>
 </head>
@@ -273,7 +240,7 @@ footer{background:var(--fondo)!important;color:var(--texto-suave)!important;bord
  <header class="band hero" id="hero">
   <div>
    <span class="tag">Vuestro estudio de contenidos</span>
-   <h1>Todo listo para publicar</h1>
+   <h1>Todo listo <span class="ligera">para publicar</span></h1>
    <p>Aquí aparece cada vídeo y cada foto que grabamos para {{NOMBRE}}. Descargadlos en alta calidad, copiad el texto sugerido o cread el vuestro, escrito o hablado, y la IA lo deja perfecto.</p>
    <div class="row" style="margin-top:24px"><a class="btn" href="#videos">Ver reels</a><a class="btn o" href="#carruseles">Carruseles</a><a class="btn o" href="#fotos">Fotos</a></div>
   </div>
@@ -1009,9 +976,119 @@ input[type=date],input[type=time]{width:100%;font:16px Manrope,sans-serif;color:
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carga()});
 })();
 </script>
+<style id="capa-estudio">
+/* Capa de diseño común (Lazareno y Cristina) inspirada en el lenguaje de estudio 3D:
+   fondo gris perla con brillo, titulares anchos en dos pesos, textos grises, etiquetas finas tipo píldora,
+   botón oscuro con flecha, secciones negras para el contenido y el nombre en gigante al pie. */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:var(--fondo);--ink:var(--tinta);--soft:var(--gris);--card:#ffffffcc;--line:var(--linea);--choc:var(--tinta);--fresa:var(--burdeos);--fresa2:var(--burdeos-vivo);--butter:#e9c7cf;--sombra:#10182022}
+html{background:var(--fondo)}
+body{font-family:var(--texto-f);font-size:16px;background:var(--fondo-degradado);background-attachment:fixed;color:var(--tinta);letter-spacing:.005em}
+h1,h2,h3,nav .brand{font-family:var(--titular);font-weight:500;letter-spacing:.015em;color:var(--tinta);font-style:normal}
+h1{line-height:.95}h2{font-size:clamp(28px,3.4vw,50px);line-height:1;font-weight:400}h3{font-size:17px;line-height:1.25;font-weight:500}
+.ligera{display:block;font-weight:300}
+.lead,p.lead{color:var(--gris);font-size:clamp(16px,1.3vw,19px);line-height:1.35}
+.note,.meta small{color:var(--gris)}
+::selection{background:var(--burdeos);color:#fff}
+
+/* Barra superior: limpia, transparente, etiquetas pequeñas */
+nav{background:color-mix(in srgb,#f4f5f6 72%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--tinta)!important;border-bottom:1px solid #10182012;padding-block:14px}
+nav .brand{font-size:13px;text-transform:uppercase;letter-spacing:.18em;font-weight:500;gap:12px}
+nav .brand::after{content:"";width:1px;height:14px;background:var(--tinta);opacity:.5;margin-left:6px}
+nav a.l{color:var(--tinta)!important;font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.16em;padding:9px 14px;border-radius:99px;position:relative}
+nav a.l:hover{background:transparent!important;color:var(--tinta)!important;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+nav a.l[aria-current=page]{background:var(--tinta)!important;color:#fff!important;text-decoration:none}
+.mini{background:#fff;border-radius:50%}
+
+/* Botones: píldora oscura con flecha; secundarios con borde fino */
+.btn{background:var(--tinta)!important;color:#fff!important;font:500 12px var(--texto-f)!important;text-transform:uppercase;letter-spacing:.18em;min-height:46px;padding:0 24px;box-shadow:0 14px 30px #10182026;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .35s var(--ease)}
+.btn::after{content:"↗";color:#e6a3b2;font-size:14px;letter-spacing:0;transition:transform .35s var(--ease)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px #10182033;background:#1b2632!important}
+.btn:hover::after{transform:translate(2px,-2px)}
+.btn.o{background:transparent!important;color:var(--tinta)!important;border:1px solid var(--tinta)!important;box-shadow:none}
+.btn.o::after{color:var(--burdeos)}
+.sm{font:500 11.5px var(--texto-f)!important;text-transform:uppercase;letter-spacing:.12em;border-radius:99px!important;background:transparent!important;border:1px solid #1018203a!important;color:var(--tinta)!important;min-height:38px;padding:0 14px}
+.sm:hover{border-color:var(--tinta)!important;background:#fff!important}
+.tag,.inhero{background:transparent!important;color:var(--tinta)!important;border:1px solid var(--tinta);border-radius:99px;font:500 10.5px var(--texto-f)!important;text-transform:uppercase;letter-spacing:.2em;padding:6px 12px}
+.new{background:var(--burdeos)!important;color:#fff!important;font:500 10px var(--texto-f)!important;text-transform:uppercase;letter-spacing:.16em}
+
+/* Portada: fondo perla, brillo cálido detrás del sello y sombra en el suelo */
+.hero{background:radial-gradient(60% 70% at 72% 42%,#fff 0,#eef0f2 45%,transparent 75%),var(--fondo-degradado)!important;color:var(--tinta)!important;align-items:end;padding-bottom:clamp(40px,7vw,90px)}
+.hero::after{background:linear-gradient(90deg,#f1f2f4 0,#f1f2f4e0 30%,#f1f2f400 60%)!important}
+.hero.has-bg::after{background:linear-gradient(90deg,#f1f2f4 0,#f1f2f4d9 32%,transparent 62%),linear-gradient(0deg,#f1f2f4,transparent 30%)!important}
+.hero h1{font-size:clamp(40px,5.6vw,84px)}
+.hero p{color:var(--gris)!important;font-size:clamp(16px,1.3vw,19px);line-height:1.35;max-width:46ch}
+.hero .seal{filter:drop-shadow(0 40px 50px #6d0f2b30)!important}
+.hero::before{content:"";position:absolute;z-index:0;right:8%;top:18%;width:min(44vw,560px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f3c7b4aa 0,#e8a9b866 35%,transparent 68%);filter:blur(10px);animation:respira 7s ease-in-out infinite;pointer-events:none}
+@keyframes respira{50%{transform:scale(1.08);opacity:.8}}
+.hero .row .btn:first-child{min-height:50px}
+
+/* Cinta: línea fina, letras espaciadas, sin giro */
+.rib{background:transparent!important;color:var(--tinta)!important;transform:none!important;margin:0!important;border-block:1px solid #10182018;font:400 12px var(--titular)!important;text-transform:uppercase;letter-spacing:.3em;padding:16px 0}
+.rib span::after{color:var(--burdeos)!important}
+
+/* Tarjetas de cristal */
+.card,.item,.panel,.cita,.sg,.ag-form,.box .panel{background:#ffffffb8!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #ffffff!important;box-shadow:0 1px 0 #10182008,0 20px 50px #1018200d;border-radius:22px}
+.card:hover{transform:translateY(-4px);box-shadow:0 30px 60px #10182014}
+.num{background:transparent!important;color:var(--tinta)!important;border:1px solid var(--tinta);width:auto;height:auto;padding:5px 12px;border-radius:99px;font:500 11px var(--texto-f)!important;letter-spacing:.2em;display:inline-block}
+.num::before{content:"0"}
+.item .meta b,.item h3{font-family:var(--titular);font-weight:500;letter-spacing:.01em}
+.thumb{background:#0b0b0c}
+
+/* Estreno de la semana: sección negra, como una sala de proyección */
+.cine{background:#050506!important;color:#f3f3f1!important}
+.cine h2,.cine h3,.cine .cinfo h3{color:#f3f3f1}
+.cine .lead,.cinfo .note{color:#8a8f8d!important}
+.cinfo .panel{background:#0e0f11!important;border:1px solid #1f2124!important;color:#e9e9e6!important;box-shadow:none}
+.cinfo .sm{color:#f3f3f1!important;border-color:#ffffff33!important}.cinfo .sm:hover{background:#ffffff12!important}
+.cinfo .btn{background:#f3f3f1!important;color:#050506!important}.cinfo .btn::after{color:var(--burdeos)}
+.nav3d button.arr,.arr{background:transparent!important;color:#f3f3f1!important;border:1px solid #ffffff40!important}
+.dots i{background:#ffffff30}.dots i.on{background:#f3f3f1!important}
+.face.act{box-shadow:0 30px 80px #6d0f2b55,0 0 0 1px #ffffff55!important}
+
+/* Cuándo publicar: negro, horas grandes y finas */
+.choc{background:#0b0c0e!important;color:#e9e9e6!important}
+.choc h2{color:#f3f3f1}.choc .lead{color:#8a8f8d!important}
+.times div{background:transparent!important;border:0!important;border-top:1px solid #ffffff26!important;border-radius:0!important;padding:18px 4px 6px!important;color:#9a9f9c!important}
+.times b{font:300 clamp(34px,3.6vw,52px) var(--titular)!important;color:#f3f3f1!important;letter-spacing:.02em;margin-bottom:6px}
+
+/* Detalle de una pieza */
+.ov{background:#e9ebee99!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.box{background:#f6f7f8!important;border:1px solid #fff;box-shadow:0 40px 100px #10182026}
+textarea,input[type=text],select,input[type=date],input[type=time]{font-family:var(--texto-f)!important;background:transparent!important;border:0!important;border-bottom:1px solid #10182033!important;border-radius:0!important;padding:10px 2px!important;color:var(--tinta)!important}
+textarea:focus,input:focus,select:focus{outline:0!important;border-bottom-color:var(--burdeos)!important}
+.chips button{font:500 11.5px var(--texto-f)!important;text-transform:uppercase;letter-spacing:.12em;background:transparent!important;border:1px solid #1018203a!important}
+.chips button[aria-pressed=true]{background:var(--tinta)!important;color:#fff!important;border-color:var(--tinta)!important}
+.hash{color:var(--burdeos)!important}
+.opt{background:#fff!important;border-left-color:var(--burdeos)!important}
+
+/* Agenda: tarjeta del formulario con brillo cálido en la esquina y campos subrayados */
+.ag-form{background:radial-gradient(120% 90% at 100% 100%,#f6d2c4 0,#fbeee9 28%,#ffffffd9 60%)!important}
+.ag-form label{font:500 11px var(--texto-f)!important;text-transform:uppercase;letter-spacing:.16em;color:var(--gris)}
+.ag-form label input,.ag-form label textarea{text-transform:none;letter-spacing:0;font-size:16px!important}
+.cita .cd{background:transparent!important;border:1px solid #10182026!important}
+.cita .cd b,.cita .cd strong{font-family:var(--titular);font-weight:300}
+.ag-vacio{border-color:#10182026}
+
+/* Pie: negro, con el nombre del cliente en gigante */
+footer{background:#050506!important;color:#8a8f8d!important;border:0;overflow:hidden;padding-bottom:0!important}
+footer .sm{color:#f3f3f1!important;border-color:#ffffff33!important}
+footer::after{content:"{{CORTO}}";display:block;margin:clamp(30px,5vw,60px) -1vw -0.18em;font:600 min(230px,calc(96vw / var(--n,8)))/1 var(--titular);letter-spacing:-.02em;color:#f3f3f1;white-space:nowrap;text-transform:uppercase;text-align:center;opacity:.96}
+
+/* Aviso y mensajes */
+.toast{background:var(--tinta)!important;color:#fff!important;font-family:var(--texto-f)}
+#avb,.avb{background:#ffffffd9!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #fff!important;border-radius:20px!important;box-shadow:0 30px 70px #10182022!important}
+
+/* Movimiento: los titulares entran desenfocados y suben */
+h2.revela,.revela h2{transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
+.revela:not(.visible) h2{filter:blur(8px)}
+@media(max-width:860px){.hero::before{right:-10%;top:6%;width:90vw}nav .brand::after{display:none}}
+@media(max-width:600px){nav a.l{font-size:10.5px;letter-spacing:.08em;padding:8px 9px}nav{gap:0;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.hero::before{animation:none}}
+</style>
 <script>
 // Aparición suave de los bloques al hacer scroll (diseno.css: .revela → .visible).
-(()=>{if(!("IntersectionObserver" in window))return;const obs=new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting){e.target.classList.add("visible");obs.unobserve(e.target)}}),{threshold:.08});
+(()=>{if(!("IntersectionObserver" in window))return;const obs=new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting){e.target.classList.add("visible");obs.unobserve(e.target)}}),{threshold:0,rootMargin:"0px 0px -6% 0px"});
+const pie=document.querySelector("footer");if(pie)pie.style.setProperty("--n",Math.max(6,"{{CORTO}}".length));
 document.querySelectorAll("#v-inicio > section.band > .in, .steps > .card, .times > *").forEach((el)=>{el.classList.add("revela");obs.observe(el)})})();
 </script>
 </body>
