@@ -23,40 +23,47 @@ export const CLIENTES = {
   "cristina-prieto": {
     nombre: "Cristina Prieto", corto: "Cristina Prieto", usuario: "Cristina Prieto", lugar: "Centro de Belleza",
     fuentes: "family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500;600",
-    tema: `:root{color-scheme:light;--bg:#fffafa;--ink:#2f2629;--soft:#8c7b80;--card:#fff;--line:#f1e1e1;--choc:#4b3a3f;--fresa:#ecc8c8;--fresa2:#b07c84;--butter:#f8e6e4;--emb:#4b3a3f;--seal1:#fff;--seal2:#f6dede;--sealtxt:#4b3a3f;--sombra:#b07c8426}
-body{font-family:Jost,system-ui,sans-serif;font-weight:300}
-h1,h2,h3{font-family:'Cormorant Garamond',Didot,serif;font-weight:500;letter-spacing:.005em}
+    // Paleta: rosa palo apagado de fondo, rojo borgoña con blanco para menú y botones, casi sin blancos.
+    tema: `:root{color-scheme:light;--bg:#d9bab7;--ink:#2e1418;--soft:#5e3c41;--card:#e7d0cd;--line:#c49e9b;--choc:#6e1a28;--fresa:#7b1e2e;--fresa2:#7b1e2e;--butter:#e2c8c5;--emb:#6e1a28;--seal1:#efe2e0;--seal2:#d9bab7;--sealtxt:#6e1a28;--sombra:#5c152233}
+html,body{background:#d9bab7}
+body{font-family:Jost,system-ui,sans-serif;font-weight:400;color:#2e1418}
+h1,h2,h3{font-family:'Cormorant Garamond',Didot,serif;font-weight:600;letter-spacing:.005em;color:#4e1019}
 h1{font-style:italic}
-nav{background:color-mix(in srgb,#fff 90%,transparent)!important;color:#4b3a3f!important;border-bottom:1px solid #f1e1e1}
-nav a.l:hover,nav a.l[aria-current=page]{background:#ecc8c8!important;color:#2f2629!important}
-.mini{background:#fff;border-radius:50%}
-.btn,.tag,.inhero{background:#ecc8c8!important;color:#2f2629!important}
-.btn.o{background:transparent!important;border-color:#b07c84!important;color:#4b3a3f!important}
-.hero{background:linear-gradient(180deg,#fff,#fdf1f1)!important;color:#2f2629!important}
-.hero p{color:#8c7b80!important}
-.hero::after{background:linear-gradient(90deg,#fffafaf2 0,#fffafa99 55%,#fffafa22)!important}
-.hero.has-bg::after{background:linear-gradient(90deg,#fffafa 0,#fffafacc 30%,transparent 60%),linear-gradient(0deg,#fffafa99,transparent 35%)!important}
-@media (max-width:860px){.hero.has-bg::after{background:linear-gradient(0deg,#fffafa 0,#fffafa 48%,transparent 62%)!important}}
-.hero.has-bg .bg{filter:saturate(.85) brightness(1.04)}
-.rib{background:#ecc8c8!important;color:#4b3a3f!important}
-.choc,.cine{background:#fbf0f0!important;color:#2f2629!important}
-.choc .lead,.cine .lead,.cinfo .note{color:#8c7b80!important}
-.times div{background:#fff!important;border-color:#f1e1e1!important;color:#2f2629!important}
-.times b{color:#b07c84!important}
-.cinfo .panel{background:#fff!important;border-color:#f1e1e1!important;color:#2f2629!important}
-.cinfo .sm{background:#fff!important;color:#4b3a3f!important;border-color:#ecc8c8!important}
-.cinfo .hash,.hash{color:#b07c84!important}
-.arr{background:#fff!important;color:#4b3a3f!important;border-color:#ecc8c8!important}
-.dots i.on{background:#b07c84!important}
-footer{background:#fbf0f0!important;color:#8c7b80!important}
-.login{background:radial-gradient(circle at 50% 20%,#fff,#f8e4e4 75%)!important;color:#2f2629!important}
-.lbox input{background:#fff!important;color:#2f2629!important;border-color:#ecc8c8!important}
-.lbox p{color:#8c7b80!important}#l-err{color:#b07c84!important}
-.toast{background:#4b3a3f!important}
+nav{background:color-mix(in srgb,#6e1a28 96%,transparent)!important;color:#fff!important;border-bottom:0}
+nav a.l{color:#f6e9e7!important}
+nav a.l:hover,nav a.l[aria-current=page]{background:#fff!important;color:#6e1a28!important}
+.mini{background:#efe2e0;border-radius:50%}
+.btn,.tag,.inhero{background:#7b1e2e!important;color:#fff!important}
+.btn:hover{background:#5c1522!important}
+.btn.o{background:transparent!important;border-color:#7b1e2e!important;color:#6e1a28!important}
+.sm{background:#e7d0cd!important;color:#4e1019!important;border-color:#c49e9b!important}
+.hero{background:linear-gradient(180deg,#e2c6c3,#d9bab7)!important;color:#2e1418!important}
+.hero p{color:#5e3c41!important}
+.hero::after{background:linear-gradient(90deg,#d9bab7f2 0,#d9bab799 55%,#d9bab722)!important}
+.hero.has-bg::after{background:linear-gradient(90deg,#d9bab7 0,#d9bab7cc 30%,transparent 60%),linear-gradient(0deg,#d9bab799,transparent 35%)!important}
+@media (max-width:860px){.hero.has-bg::after{background:linear-gradient(0deg,#d9bab7 0,#d9bab7 48%,transparent 62%)!important}}
+.hero.has-bg .bg{filter:saturate(.85) brightness(.98)}
+.rib{background:#7b1e2e!important;color:#fff!important}
+.rib span::after{color:#e7b8bf!important}
+.choc,.cine{background:#cfaeab!important;color:#2e1418!important}
+.choc .lead,.cine .lead,.cinfo .note{color:#5e3c41!important}
+.times div{background:#e7d0cd!important;border-color:#c49e9b!important;color:#2e1418!important}
+.times b{color:#7b1e2e!important}
+.cinfo .panel{background:#e7d0cd!important;border-color:#c49e9b!important;color:#2e1418!important}
+.cinfo .sm{background:#d9bab7!important;color:#4e1019!important;border-color:#c49e9b!important}
+.cinfo .hash,.hash{color:#7b1e2e!important}
+.arr{background:#e7d0cd!important;color:#6e1a28!important;border-color:#c49e9b!important}
+.dots i.on{background:#7b1e2e!important}
+footer{background:#6e1a28!important;color:#f3e3e1!important}
+footer a,footer .sm{color:#fff!important}
+.login{background:radial-gradient(circle at 50% 20%,#e7d0cd,#c9a6a3 75%)!important;color:#2e1418!important}
+.lbox input{background:#efe2e0!important;color:#2e1418!important;border-color:#c49e9b!important}
+.lbox p{color:#5e3c41!important}#l-err{color:#7b1e2e!important}
+.toast{background:#6e1a28!important;color:#fff!important}
 .btn,.sm,.chips button,textarea,input[type=text],select,.lbox input{font-family:Jost,system-ui,sans-serif!important}
-.seal{filter:drop-shadow(0 18px 30px #b07c8433)!important}`,
+.seal{filter:drop-shadow(0 18px 30px #5c152240)!important}`,
     logo: LOGO_CRISTINA,
-    adorno: `<g class="fl"><circle cx="90" cy="112" r="34" fill="#f6dede"/><path d="M90 92c-10 12-10 24 0 34c10-10 10-22 0-34z" fill="#b07c84"/></g>`,
+    adorno: `<g class="fl"><circle cx="90" cy="112" r="34" fill="#e7d0cd"/><path d="M90 92c-10 12-10 24 0 34c10-10 10-22 0-34z" fill="#7b1e2e"/></g>`,
     anillo: "CRISTINA PRIETO · CENTRO DE BELLEZA · CUIDADO · BIENESTAR ·",
     cinta: ["Belleza", "Cuidado facial", "Bienestar", "Manicura", "Tratamientos", "Cristina Prieto"],
     ejemplo: "Ej.: queremos contar que esta semana hay huecos para tratamiento facial y que se reserva por mensaje",

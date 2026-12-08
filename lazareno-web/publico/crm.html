@@ -182,7 +182,7 @@ body.full main{padding-bottom:0}body.full .salir{display:none}
 const SES = {{SESION_JSON}};
 const $ = (s) => document.querySelector(s);
 const e = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const COL = { lazareno: "#d4af37", "cristina-prieto": "#e8b4b8" };
+const COL = { lazareno: "#d4af37", "cristina-prieto": "#d0697c" };
 const col = (id) => COL[id] || "#ffffff";
 const ini = (n) => String(n || "?").split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
 const hoyL = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };

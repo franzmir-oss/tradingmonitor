@@ -254,7 +254,15 @@ export default {
       if (!p.endsWith("/")) return ir(p + "/");
       return HTML(portalDe(mc[1]));
     }
-    if (p.startsWith("/m/")) { if (!s) return new Response("Sin acceso", { status: 401 }); return sirveArchivo(req, env, p.slice(3)); }
+    if (p.startsWith("/m/")) {
+      if (!s) return new Response("Sin acceso", { status: 401 });
+      const res = await sirveArchivo(req, env, p.slice(3)), nom = url.searchParams.get("descarga");
+      if (!nom || res.status >= 300) return res;
+      // ?descarga=nombre: el navegador lo guarda como archivo, sin cargarlo entero en memoria (vídeos originales de cientos de MB).
+      const h = new Headers(res.headers), limpio = nom.replace(/[^\w.\-]+/g, "-").slice(0, 120) || "archivo";
+      h.set("content-disposition", `attachment; filename="${limpio}"; filename*=UTF-8''${encodeURIComponent(nom.slice(0, 120))}`);
+      return new Response(res.body, { status: res.status, headers: h });
+    }
     if (!p.startsWith("/api/")) return ir("/");
     if (!s) return json({ error: "Entra con tu usuario" }, 401);
 

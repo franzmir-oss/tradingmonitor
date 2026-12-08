@@ -361,7 +361,7 @@ footer{background:var(--choc)
  <div class="det">
   <div>
    <div class="phone"><div class="scr" id="d-media"></div></div>
-   <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="d-dl">Descargar en alta calidad</button></div>
+   <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="d-dl">Descargar en alta calidad</button><button class="btn o" id="d-orig" hidden>Original</button></div>
    <div class="row" style="justify-content:center;margin-top:10px"><button class="sm admin-only" id="d-hero">Añadir a la portada</button><button class="sm admin-only" id="d-del">Eliminar</button></div>
   </div>
   <div>
@@ -498,7 +498,7 @@ const loadNames=async ids=>{if(!S.user)return;const miss=ids.filter(i=>i&&!(i in
 /* detail */
 const pick=id=>S.media.find(m=>m.id===id);
 const prevText=t=>{const c=$('#d-media .cap');if(c)c.textContent=t};
-const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;
+const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;{const o=$('#d-orig'),g=m.kind==='video'&&m.originalId;o.hidden=!g;if(g)o.textContent='Original · '+(m.originalSize>1e9?(m.originalSize/1e9).toFixed(1)+' GB':Math.round(m.originalSize/1e6)+' MB')}
  $('#d-title').textContent=m.title||'Sin título';
  $('#d-info').textContent=`${m.kind==='video'?'Vídeo':'Foto'} · ${fmtDate(m.createdAt)}${(m.originalSize||m.size)?' · '+((m.originalSize||m.size)/1048576).toFixed(1)+' MB'+(m.originalId?' · original en máxima calidad':''):''}`;
  $('#d-cap').textContent=m.caption||'Aún no hay texto sugerido para esta pieza.';
@@ -523,13 +523,25 @@ document.querySelector('#ov-det').addEventListener('click',e=>{const b=e.target.
  if(b.dataset.prev==='sug')prevText(m.caption||'')});
 
 /* download in high quality */
-const ext=m=>{const ct=m.originalType||m.contentType||'';return ct.includes('png')?'png':ct.includes('webp')?'webp':ct.includes('webm')?'webm':ct.includes('jpeg')||ct.includes('jpg')?'jpg':m.kind==='video'?'mp4':'jpg'};
-const download=async m=>{if(!m)return;const name=`{{ID}}-${(m.title||m.kind).normalize('NFD').replace(/[^\w]+/g,'-').toLowerCase()}.${ext(m)}`;
+const ext=(m,ct)=>{ct=ct||m.originalType||m.contentType||'';return ct.includes('png')?'png':ct.includes('webp')?'webp':ct.includes('webm')?'webm':ct.includes('quicktime')?'mov':ct.includes('jpeg')||ct.includes('jpg')?'jpg':m.kind==='video'?'mp4':'jpg'};
+/* Descargas.
+   - Móvil: se guarda en la galería con «Compartir → Guardar vídeo». Para eso el archivo se carga entero en memoria, así que
+     si el original es muy grande (vídeos 4K de cientos de MB) se usa la versión para redes en 1080p, la que piden Instagram y TikTok.
+   - Ordenador, o el botón «Original»: el navegador lo guarda como archivo, sin cargarlo en memoria, a máxima calidad. */
+const MOVIL=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+const MAXMEM=150e6;
+const nombreDescarga=(m,e)=>`{{ID}}-${(m.title||m.kind).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||m.kind}.${e}`;
+const enlace=(id,name)=>{const a=Object.assign(document.createElement('a'),{href:blob(id)+'?descarga='+encodeURIComponent(name),download:name});document.body.append(a);a.click();a.remove()};
+const download=async(m,original=false)=>{if(!m)return;
  if(!S.dl){toast('La descarga no está disponible en esta vista');return}
- toast(m.originalId||(m.size>20e6)?'Descargando el original en máxima calidad… puede tardar un poco':'Preparando el archivo original…');
- try{const r=await fetch(blob(m.originalId||m.assetId));if(!r.ok)throw 0;const b=await r.blob();await S.dl.save({filename:name,data:b});toast('Descargado')}
- catch(e){toast(e?.code==='declined'?'Descarga cancelada':'No se pudo descargar. Probad de nuevo')}};
+ const oid=m.originalId||m.assetId,grande=(m.originalSize||m.size||0)>MAXMEM;
+ if(original||!MOVIL){enlace(oid,nombreDescarga(m,ext(m)));toast(m.originalId?'Descargando el original en máxima calidad… mirad en Descargas':'Descargando…');return}
+ const id=grande?m.assetId:oid,name=grande?nombreDescarga(m,ext(m,m.contentType)):nombreDescarga(m,ext(m));
+ toast(grande?'Preparando el vídeo para redes (1080p)…':'Preparando el archivo…');
+ try{const r=await fetch(blob(id));if(!r.ok)throw 0;const b=await r.blob();await S.dl.save({filename:name,data:b});toast(grande?'Guardado en calidad para redes (1080p)':'Descargado')}
+ catch(e){if(e?.code==='declined'){toast('Descarga cancelada');return}enlace(id,name);toast('Descargando como archivo… mirad en Descargas')}};
 $('#d-dl').onclick=()=>download(S.cur);
+$('#d-orig').onclick=()=>download(S.cur,true);
 
 /* chips */
 for(const g of ['#plat','#tone'])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(g).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -851,7 +863,7 @@ Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","tex
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')entra();else{ev('salida');localStorage.setItem(K,Date.now())}});
  addEventListener('pagehide',()=>ev('salida'));
  // Descargas
- document.addEventListener('click',e=>{const t=e.target.closest('[data-dl],#d-dl');if(!t)return;
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-dl],#d-dl,#d-orig');if(!t)return;
   const hayS=typeof S!=='undefined';const id=t.dataset.dl||(hayS&&S.cur&&S.cur.id)||'';const m=(hayS&&S.media||[]).find(x=>x.id===id);
   ev('descarga',{id,titulo:m?.title||'',kind:m?.kind||''})},true);
  // Avisos de contenido nuevo
