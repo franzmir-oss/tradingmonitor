@@ -606,7 +606,7 @@ const instagram = async (forzar) => {
       const nums = i.estado === "publicada" ? (m.error ? `<span class="ig-mal">${e(m.error)}</span>` : `<div class="ig-met">${[["views", "Reproducciones"], ["reach", "Alcance"], ["likes", "Me gusta"], ["comments", "Comentarios"], ["saved", "Guardados"], ["shares", "Compartidos"]].filter(([k]) => k in m).map(([k, n]) => `<span><b>${igNum(m[k])}</b>${n}</span>`).join("")}</div>`) : "";
       return `<div class="ig-it"><div class="ig-it-c"><span class="ig-chip ig-${e(i.estado)}">${e(IGE[i.estado] || i.estado)}</span><b>${e(i.titulo || "Sin título")}</b><small>${e(hora(i.estado === "publicada" ? i.publicada || i.cuando : i.cuando))}${i.por ? " · " + e(i.por) : ""}</small><span class="sp"></span>${i.enlace ? `<a class="b s" href="${e(i.enlace)}" target="_blank" rel="noopener">Ver ↗</a>` : ""}${i.estado === "programada" ? `<button class="b s" data-igcan="${e(c.id)}|${e(i.id)}">Cancelar</button>` : ""}</div>${i.estado === "error" ? `<p class="ig-mal">${e(i.error || "")}</p>` : ""}${nums}</div>`;
     }).join("") || '<p class="nota-m">Todavía no ha publicado nada desde su web.</p>';
-    return `<div class="ig-card" ${acc(c.id)}><div class="ig-h"><h3>${e(c.nombre)}</h3><span class="sp"></span><button class="b s" data-igrec>↻ Actualizar</button></div><p class="ig-sub">${cab}</p>${items}</div>`;
+    return `<div class="ig-card" ${acc(c.id)}><div class="ig-h"><h3>${e(c.nombre)}</h3><span class="sp"></span>${ie.configurado && !ie.conectado ? `<a class="b s" href="/api/c/${e(c.id)}/ig/conectar">Conectar su Instagram</a>` : ""}<button class="b s" data-igrec>↻ Actualizar</button></div><p class="ig-sub">${cab}</p>${items}</div>`;
   }).join("");
 };
 $("#t-instagram").addEventListener("click", async (ev) => {
