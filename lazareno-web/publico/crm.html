@@ -673,7 +673,8 @@ const bibIA = async () => {
     const { text } = await pide("POST", `/api/c/${BIB.cli}/ia`, { prompt, imagen });
     const j = JSON.parse((String(text).match(/\{[\s\S]*\}/) || ["{}"])[0]);
     const pon = (sel, v) => { if (!v) return; const el = $(sel); el.value = String(v).trim(); el.closest(".bib-f").classList.remove("nuevo"); void el.offsetWidth; el.closest(".bib-f").classList.add("nuevo"); };
-    pon("#bib-e-t", j.titulo); pon("#bib-e-c", j.texto); pon("#bib-e-ht", j.hashtags); pon("#bib-e-ho", j.hora);
+    const tags = (Array.isArray(j.hashtags) ? j.hashtags : String(j.hashtags || "").split(/[\s,]+/)).map((x) => String(x).trim().replace(/^#*/, "")).filter(Boolean).map((x) => "#" + x.replace(/\s+/g, "")).join(" ");
+    pon("#bib-e-t", j.titulo); pon("#bib-e-c", j.texto); pon("#bib-e-ht", tags); pon("#bib-e-ho", j.hora);
     toast(j.titulo || j.texto ? "Propuesta lista · revisa y pulsa Guardar" : "La IA no devolvió una propuesta clara; prueba otra vez");
   } catch (err) { toast(err.message || "La IA no respondió"); }
   b.disabled = false; b.classList.remove("pensando"); b.textContent = "✨ Sugerir con IA";
