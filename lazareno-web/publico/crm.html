@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Estudio · Franz Mir Studio</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#F1F2F4">
+<meta name="theme-color" content="#B9C3CF">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Franz Mir Studio">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icono-180.png?v=2">
@@ -138,14 +138,14 @@ body.full main{padding-bottom:0}body.full .salir{display:none}
 @media(max-width:420px){.nums strong{font-size:17px}.b{padding:0 12px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@300;400;500;600&family=Urbanist:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/diseno.css?v=2">
+<link rel="stylesheet" href="/diseno.css?v=3">
 <style id="capa-estudio">
 /* Mismo lenguaje que la entrada y los portales: perla, titulares anchos, píldoras finas, tinta oscura y acento burdeos. */
 :root{--bg:var(--fondo);--card:#ffffffb8;--card2:#ffffff;--line:#10182018;--ink:var(--tinta);--soft:var(--gris);--ok:#1f8a4c;--mal:#b3261e;--amb:#b7791f}
-body{background:var(--fondo-degradado);background-attachment:fixed;color:var(--tinta);font-family:var(--texto-f);font-size:15px}
+body{background:transparent;color:var(--tinta);font-family:var(--texto-f);font-size:15px}
 h1,h2,h3{font-family:var(--titular)!important;letter-spacing:.015em!important;font-weight:400!important;color:var(--tinta)}
 h2{font-size:clamp(24px,2.6vw,34px)}h2 small{font-family:var(--texto-f)!important}
-header{background:color-mix(in srgb,#f4f5f6 75%,transparent)!important;border-bottom:1px solid #10182012}
+header{background:color-mix(in srgb,#d3dae2 70%,transparent)!important;border-bottom:1px solid #10182012}
 .sello{border:1px solid #10182033;border-radius:50%;color:var(--tinta);font:600 11px var(--titular)!important;letter-spacing:.12em}
 .marca b,.marca strong,header h1{font-family:var(--titular)!important}
 .chip{font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.14em;background:transparent;border-color:#10182033}
@@ -178,7 +178,7 @@ header h1 em{font-style:normal;font-weight:300}
 </head>
 <body>
 <header>
- <div class="top"><div class="sello">FM</div><h1>Franz Mir <em>Studio</em><small>Estudio · clientes</small></h1>
+ <div class="top"><div class="navapp" aria-label="Navegación"><button type="button" id="na-atras" aria-label="Atrás" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="na-adel" aria-label="Adelante" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="sello">FM</div><h1>Franz Mir <em>Studio</em><small>Estudio · clientes</small></h1>
   <button class="ib" id="campana" aria-label="Avisos">🔔<span class="bad" id="bad"></span></button></div>
  <div class="chips" id="chips" role="group" aria-label="Cliente"></div>
  <nav class="tabs" role="tablist" id="tabs">
@@ -442,6 +442,24 @@ addEventListener("hashchange", () => { leeHash(); pinta(); });
 setInterval(() => { if (document.visibilityState === "visible") carga(); }, 8000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") carga(); else if (tab === "avisos") localStorage.setItem(VISTO, Date.now()); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+<script>
+// Atrás y adelante dentro de la app (cuando está instalada no hay botones del navegador).
+(()=>{const R=document.documentElement;if(window.top!==window)R.classList.add("en-marco");if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)R.classList.add("app");
+const K="fms-nav-max",at=document.getElementById("na-atras"),ad=document.getElementById("na-adel");if(!at)return;
+const pos=()=>(history.state&&typeof history.state.fmsI==="number")?history.state.fmsI:null;
+const max=()=>+(sessionStorage.getItem(K)||0);
+const marca=()=>{if(history.state&&history.state.fmsOv)return;if(pos()===null){const i=(+(sessionStorage.getItem("fms-nav-ult")||-1))+1;history.replaceState({...(history.state||{}),fmsI:i},"");sessionStorage.setItem(K,i)}sessionStorage.setItem("fms-nav-ult",pos());pinta()};
+const pinta=()=>{const i=pos()||0;at.disabled=i<=0&&!document.querySelector(".ov.on,.velo:not([hidden])");ad.disabled=i>=max()};
+addEventListener("popstate",()=>setTimeout(()=>{if(!(history.state&&history.state.fmsOv))marca()},0));addEventListener("hashchange",()=>setTimeout(marca,0));
+at.onclick=()=>{const ov=document.querySelector(".ov.on");if(ov){const x=ov.querySelector(".x,[data-cerrar],.cerrar");if(x){x.click();setTimeout(pinta,50);return}}if((pos()||0)>0)history.back()};
+ad.onclick=()=>history.forward();
+// Fichas abiertas: el gesto o botón «atrás» del teléfono las cierra, como en una app.
+let ovAbierta=false,ignora=false;
+const vigila=()=>{const ov=document.querySelector(".ov.on");if(ov&&!ovAbierta){ovAbierta=true;history.pushState({...(history.state||{}),fmsOv:1},"")}else if(!ov&&ovAbierta){ovAbierta=false;if(history.state&&history.state.fmsOv){ignora=true;history.back()}}pinta()};
+addEventListener("popstate",()=>{if(ignora){ignora=false;return}const ov=document.querySelector(".ov.on");if(ov&&ovAbierta){ovAbierta=false;const x=ov.querySelector(".x,[data-close],[data-cerrar]");if(x)x.click()}});
+new MutationObserver(vigila).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+marca()})();
 </script>
 </body>
 </html>

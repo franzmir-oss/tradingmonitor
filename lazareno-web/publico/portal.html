@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{NOMBRE}} · Franz Mir Studio</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#FAF8F6">
+<meta name="theme-color" content="#B9C3CF">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="icon" href="/icono-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Franz Mir Studio">
 <link href="https://fonts.googleapis.com/css2?{{FUENTES}}&display=swap" rel="stylesheet">
 <style>
@@ -215,7 +215,7 @@ footer{background:var(--choc)
 </style>
 <style>{{TEMA}}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@300;400;500;600&family=Urbanist:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/diseno.css?v=2">
+<link rel="stylesheet" href="/diseno.css?v=3">
 <style>body:not(.admin) #nav-est{display:none!important}</style>
 <script>window.FMS_VC=new URLSearchParams(location.search).get("vista")==="cliente";window.FMS_IN=window.top!==window;</script>
 </head>
@@ -230,6 +230,7 @@ footer{background:var(--choc)
 </defs></svg>
 
 <nav aria-label="Páginas">
+ <div class="navapp" aria-label="Navegación"><button type="button" id="na-atras" aria-label="Atrás" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="na-adel" aria-label="Adelante" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
  <a class="brand" href="#inicio"><svg class="mini" viewBox="0 0 600 600" aria-hidden="true"><use href="#logo"/></svg>{{NOMBRE}}</a>
  <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Reels</a><a class="l" href="#carruseles">Carruseles</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#agenda">Agenda</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
 </nav>
@@ -982,7 +983,7 @@ input[type=date],input[type=time]{width:100%;font:16px Manrope,sans-serif;color:
    botón oscuro con flecha, secciones negras para el contenido y el nombre en gigante al pie. */
 :root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:var(--fondo);--ink:var(--tinta);--soft:var(--gris);--card:#ffffffcc;--line:var(--linea);--choc:var(--tinta);--fresa:var(--burdeos);--fresa2:var(--burdeos-vivo);--butter:#e9c7cf;--sombra:#10182022}
 html{background:var(--fondo)}
-body{font-family:var(--texto-f);font-size:16px;background:var(--fondo-degradado);background-attachment:fixed;color:var(--tinta);letter-spacing:.005em}
+body{font-family:var(--texto-f);font-size:16px;background:transparent;color:var(--tinta);letter-spacing:.005em}
 h1,h2,h3,nav .brand{font-family:var(--titular);font-weight:500;letter-spacing:.015em;color:var(--tinta);font-style:normal}
 h1{line-height:.95}h2{font-size:clamp(28px,3.4vw,50px);line-height:1;font-weight:400}h3{font-size:17px;line-height:1.25;font-weight:500}
 .ligera{display:block;font-weight:300}
@@ -991,7 +992,7 @@ h1{line-height:.95}h2{font-size:clamp(28px,3.4vw,50px);line-height:1;font-weight
 ::selection{background:var(--burdeos);color:#fff}
 
 /* Barra superior: limpia, transparente, etiquetas pequeñas */
-nav{background:color-mix(in srgb,#f4f5f6 72%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--tinta)!important;border-bottom:1px solid #10182012;padding-block:14px}
+nav{background:color-mix(in srgb,#c9d1da 62%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--tinta)!important;border-bottom:1px solid #10182012;padding-block:14px}
 nav .brand{font-size:13px;text-transform:uppercase;letter-spacing:.18em;font-weight:500;gap:12px}
 nav .brand::after{content:"";width:1px;height:14px;background:var(--tinta);opacity:.5;margin-left:6px}
 nav a.l{color:var(--tinta)!important;font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.16em;padding:9px 14px;border-radius:99px;position:relative}
@@ -1012,9 +1013,9 @@ nav a.l[aria-current=page]{background:var(--tinta)!important;color:#fff!importan
 .new{background:var(--burdeos)!important;color:#fff!important;font:500 10px var(--texto-f)!important;text-transform:uppercase;letter-spacing:.16em}
 
 /* Portada: fondo perla, brillo cálido detrás del sello y sombra en el suelo */
-.hero{background:radial-gradient(60% 70% at 72% 42%,#fff 0,#eef0f2 45%,transparent 75%),var(--fondo-degradado)!important;color:var(--tinta)!important;align-items:end;padding-bottom:clamp(40px,7vw,90px)}
-.hero::after{background:linear-gradient(90deg,#f1f2f4 0,#f1f2f4e0 30%,#f1f2f400 60%)!important}
-.hero.has-bg::after{background:linear-gradient(90deg,#f1f2f4 0,#f1f2f4d9 32%,transparent 62%),linear-gradient(0deg,#f1f2f4,transparent 30%)!important}
+.hero{background:radial-gradient(55% 65% at 72% 48%,#ffffffd0 0,#ffffff00 70%)!important;color:var(--tinta)!important;align-items:end;padding-bottom:clamp(40px,7vw,90px)}
+.hero::after{background:none!important}
+.hero.has-bg::after{background:linear-gradient(90deg,#d6dde4 0,#d6dde4d9 32%,transparent 62%),linear-gradient(0deg,#e6eaef,transparent 30%)!important}
 .hero h1{font-size:clamp(40px,5.6vw,84px)}
 .hero p{color:var(--gris)!important;font-size:clamp(16px,1.3vw,19px);line-height:1.35;max-width:46ch}
 .hero .seal{filter:drop-shadow(0 40px 50px #6d0f2b30)!important}
@@ -1052,7 +1053,7 @@ nav a.l[aria-current=page]{background:var(--tinta)!important;color:#fff!importan
 .times b{font:300 clamp(34px,3.6vw,52px) var(--titular)!important;color:#f3f3f1!important;letter-spacing:.02em;margin-bottom:6px}
 
 /* Detalle de una pieza */
-.ov{background:#e9ebee99!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ov{background:#c9d1da99!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .box{background:#f6f7f8!important;border:1px solid #fff;box-shadow:0 40px 100px #10182026}
 textarea,input[type=text],select,input[type=date],input[type=time]{font-family:var(--texto-f)!important;background:transparent!important;border:0!important;border-bottom:1px solid #10182033!important;border-radius:0!important;padding:10px 2px!important;color:var(--tinta)!important}
 textarea:focus,input:focus,select:focus{outline:0!important;border-bottom-color:var(--burdeos)!important}
@@ -1083,6 +1084,8 @@ h2.revela,.revela h2{transition:opacity .9s var(--ease),transform .9s var(--ease
 .revela:not(.visible) h2{filter:blur(8px)}
 @media(max-width:860px){.hero::before{right:-10%;top:6%;width:90vw}nav .brand::after{display:none}}
 @media(max-width:600px){nav a.l{font-size:10.5px;letter-spacing:.08em;padding:8px 9px}nav{gap:0;padding-inline:8px}}
+@media(max-width:600px){nav{flex-wrap:wrap!important;justify-content:space-between!important;row-gap:8px}nav .brand{width:auto!important;flex:1 1 calc(100% - 96px);margin-right:0!important;justify-content:flex-start!important;font-size:11px;letter-spacing:.14em}nav .navapp{margin-right:10px}nav a.l{font-size:10px;letter-spacing:.05em;padding:8px 7px}}
+nav .navapp{margin-right:14px}
 @media(prefers-reduced-motion:reduce){.hero::before{animation:none}}
 </style>
 <script>
@@ -1090,6 +1093,24 @@ h2.revela,.revela h2{transition:opacity .9s var(--ease),transform .9s var(--ease
 (()=>{if(!("IntersectionObserver" in window))return;const obs=new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting){e.target.classList.add("visible");obs.unobserve(e.target)}}),{threshold:0,rootMargin:"0px 0px -6% 0px"});
 const pie=document.querySelector("footer");if(pie)pie.style.setProperty("--n",Math.max(6,"{{CORTO}}".length));
 document.querySelectorAll("#v-inicio > section.band > .in, .steps > .card, .times > *").forEach((el)=>{el.classList.add("revela");obs.observe(el)})})();
+</script>
+<script>
+// Atrás y adelante dentro de la app (cuando está instalada no hay botones del navegador).
+(()=>{const R=document.documentElement;if(window.top!==window)R.classList.add("en-marco");if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)R.classList.add("app");
+const K="fms-nav-max",at=document.getElementById("na-atras"),ad=document.getElementById("na-adel");if(!at)return;
+const pos=()=>(history.state&&typeof history.state.fmsI==="number")?history.state.fmsI:null;
+const max=()=>+(sessionStorage.getItem(K)||0);
+const marca=()=>{if(history.state&&history.state.fmsOv)return;if(pos()===null){const i=(+(sessionStorage.getItem("fms-nav-ult")||-1))+1;history.replaceState({...(history.state||{}),fmsI:i},"");sessionStorage.setItem(K,i)}sessionStorage.setItem("fms-nav-ult",pos());pinta()};
+const pinta=()=>{const i=pos()||0;at.disabled=i<=0&&!document.querySelector(".ov.on,.velo:not([hidden])");ad.disabled=i>=max()};
+addEventListener("popstate",()=>setTimeout(()=>{if(!(history.state&&history.state.fmsOv))marca()},0));addEventListener("hashchange",()=>setTimeout(marca,0));
+at.onclick=()=>{const ov=document.querySelector(".ov.on");if(ov){const x=ov.querySelector(".x,[data-cerrar],.cerrar");if(x){x.click();setTimeout(pinta,50);return}}if((pos()||0)>0)history.back()};
+ad.onclick=()=>history.forward();
+// Fichas abiertas: el gesto o botón «atrás» del teléfono las cierra, como en una app.
+let ovAbierta=false,ignora=false;
+const vigila=()=>{const ov=document.querySelector(".ov.on");if(ov&&!ovAbierta){ovAbierta=true;history.pushState({...(history.state||{}),fmsOv:1},"")}else if(!ov&&ovAbierta){ovAbierta=false;if(history.state&&history.state.fmsOv){ignora=true;history.back()}}pinta()};
+addEventListener("popstate",()=>{if(ignora){ignora=false;return}const ov=document.querySelector(".ov.on");if(ov&&ovAbierta){ovAbierta=false;const x=ov.querySelector(".x,[data-close],[data-cerrar]");if(x)x.click()}});
+new MutationObserver(vigila).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+marca()})();
 </script>
 </body>
 </html>

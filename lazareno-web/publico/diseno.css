@@ -3,8 +3,10 @@
    titulares anchos en dos pesos (Lexend Exa), texto geométrico (Urbanist), grises tranquilos,
    un acento burdeos y movimientos lentos y suaves. */
 :root{
-  --fondo:#F1F2F4; --superficie:#FFFFFF;
-  --fondo-degradado:radial-gradient(120% 80% at 50% 0%,#ffffff 0,#f1f2f4 45%,#e7e9ec 100%);
+  /* Azul grisáceo que se funde en blanco */
+  --fondo:#EEF1F4; --superficie:#FFFFFF;
+  --azul:#93A4B8; --azul-claro:#B9C3CF; --azul-niebla:#DCE2E8;
+  --fondo-degradado:linear-gradient(180deg,#B9C3CF 0,#D3DAE2 18%,#E9EDF1 42%,#F6F7F9 70%,#FFFFFF 100%);
   --tinta:#101820; --gris:#8A8F8D; --linea:#DADDE1;
   --burdeos:#6D0F2B; --burdeos-vivo:#8C1D3F;
   /* nombres anteriores, por compatibilidad */
@@ -16,7 +18,8 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--fondo);color:var(--tinta);
+html{background:var(--fondo);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:transparent;color:var(--tinta);overscroll-behavior-y:none;
   font-family:var(--texto-f);font-size:16px;line-height:1.5;
   -webkit-font-smoothing:antialiased}
 h1,h2{font-family:var(--titular);letter-spacing:.015em;line-height:.95;font-weight:500}
@@ -26,6 +29,8 @@ a{color:var(--burdeos);text-decoration:none}
 a:hover{color:var(--burdeos-vivo)}
 .ligera{display:block;font-weight:300}
 .etiqueta{font:500 10.5px var(--texto-f);text-transform:uppercase;letter-spacing:.22em;color:var(--tinta)}
+/* Fondo azul grisáceo fijo detrás de todo (también en iPhone, que no admite fondos fijos) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--fondo-degradado);pointer-events:none}
 /* Entrada suave de cada bloque */
 .revela{opacity:0;transform:translateY(22px);
   transition:opacity .9s var(--ease),transform .9s var(--ease)}
@@ -33,3 +38,15 @@ a:hover{color:var(--burdeos-vivo)}
 @media (prefers-reduced-motion: reduce){
   .revela{transition:none;opacity:1;transform:none}
 }
+/* Sensación de aplicación en el teléfono */
+button,nav,.navapp,label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
+/* Botones de atrás y adelante: se ven en la app instalada y en pantallas táctiles */
+.navapp{display:none;gap:6px;align-items:center}
+.navapp button{width:34px;height:34px;border-radius:50%;border:1px solid #10182024;background:#ffffff99;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--tinta);display:grid;place-items:center;cursor:pointer;padding:0;transition:opacity .3s var(--ease),transform .3s var(--ease),background .3s var(--ease)}
+.navapp button svg{width:14px;height:14px}
+.navapp button:active{transform:scale(.92);background:#fff}
+.navapp button:disabled{opacity:.3;cursor:default}
+@media (display-mode:standalone),(pointer:coarse){.navapp{display:flex}}
+html.app .navapp{display:flex}
+html.en-marco .navapp{display:none!important}

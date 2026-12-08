@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Franz Mir Studio</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#F1F2F4">
+<meta name="theme-color" content="#B9C3CF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Franz Mir Studio">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icono-180.png?v=2">
 <link rel="icon" href="/icono-192.png?v=2">
-<link rel="stylesheet" href="/diseno.css?v=2">
+<link rel="stylesheet" href="/diseno.css?v=3">
 <style>
 html,body{height:100%}
-body{overflow:hidden;background:var(--fondo-degradado)}
+body{overflow:hidden;background:transparent;overscroll-behavior:none}
 #lienzo-particulas{position:fixed;inset:0;z-index:0;pointer-events:none}
 /* Cabecera mínima: marca, separador y botón redondo (acceso discreto al estudio) */
 .cab{position:fixed;z-index:3;top:max(22px,env(safe-area-inset-top));left:clamp(18px,2.6vw,38px);display:flex;align-items:center;gap:18px}
@@ -124,6 +124,6 @@ $("#f").onsubmit = async (e) => {
 };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 </script>
-<script src="/particulas.js?v=2" defer></script>
+<script src="/particulas.js?v=3" defer></script>
 </body>
 </html>
