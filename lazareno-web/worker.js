@@ -191,6 +191,52 @@ async function avisa(env, donde, datos) {
   }));
   return ok;
 }
+// ── Instagram (API oficial de Meta). El cliente decide qué publica y cuándo; el gestor ve la cola y las métricas. ──
+// Nunca se guardan contraseñas: el cliente da permiso en Facebook y aquí solo queda el token de su página.
+const GV = "v22.0";
+const IG_SCOPE = "instagram_basic,instagram_content_publish,instagram_manage_insights,pages_show_list,pages_read_engagement,business_management";
+async function gpide(env, ruta, params = {}, metodo = "GET") {
+  const u = new URL((env.GRAPH_BASE || "https://graph.facebook.com") + "/" + GV + ruta);
+  let body;
+  if (metodo === "GET") for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  else body = new URLSearchParams(params);
+  const r = await fetch(u, { method: metodo, body });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error?.error_user_msg || j.error?.message || "Instagram respondió " + r.status);
+  return j;
+}
+// Enlace público y con caducidad (2 días) para que Instagram descargue el archivo.
+const pubURL = async (env, id) => { const e = Date.now() + 2 * 864e5; return `${DOMINIO}/pub/${encodeURIComponent(id)}?e=${e}&f=${await firma(env.CLAVE, "pub:" + id + ":" + e)}`; };
+const tipoDe = async (env, id) => { const x = await env.MEDIA.getWithMetadata("m:" + id, { type: "stream" }); try { await x.value?.cancel(); } catch {} return x.metadata?.tipo || ""; };
+const fechaHora = (t) => new Date(t).toLocaleString("es-ES", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
+// Avanza una publicación: crea el contenedor, espera a que Instagram procese los vídeos y publica. Devuelve "hecho" o "espera".
+async function igPaso(env, ig, it) {
+  const tok = ig.token, uid = ig.id, url = (p) => pubURL(env, p.video ? p.assetId : p.jpg || p.assetId);
+  if (!it.contenedor && !it.hijos) {
+    if (it.kind === "carrusel" && it.piezas.length > 1) {
+      it.hijos = [];
+      for (const p of it.piezas) it.hijos.push((await gpide(env, `/${uid}/media`, p.video ? { media_type: "VIDEO", video_url: await url(p), is_carousel_item: "true", access_token: tok } : { image_url: await url(p), is_carousel_item: "true", access_token: tok }, "POST")).id);
+    } else {
+      const p = it.piezas[0];
+      it.contenedor = (await gpide(env, `/${uid}/media`, p.video ? { media_type: "REELS", video_url: await url(p), caption: it.caption, share_to_feed: "true", access_token: tok } : { image_url: await url(p), caption: it.caption, access_token: tok }, "POST")).id;
+    }
+  }
+  if (!it.contenedor) {
+    for (const h of it.hijos) {
+      const s = (await gpide(env, "/" + h, { fields: "status_code,status", access_token: tok })).status_code;
+      if (s === "ERROR" || s === "EXPIRED") throw new Error("Instagram no aceptó un elemento del carrusel");
+      if (s && s !== "FINISHED") return "espera";
+    }
+    it.contenedor = (await gpide(env, `/${uid}/media`, { media_type: "CAROUSEL", children: it.hijos.join(","), caption: it.caption, access_token: tok }, "POST")).id;
+  }
+  const s = await gpide(env, "/" + it.contenedor, { fields: "status_code,status", access_token: tok });
+  if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error("Instagram no pudo procesar el archivo" + (s.status ? " (" + s.status + ")" : ""));
+  if (s.status_code && s.status_code !== "FINISHED") return "espera";
+  const pub = await gpide(env, `/${uid}/media_publish`, { creation_id: it.contenedor, access_token: tok }, "POST");
+  it.igId = pub.id;
+  try { it.enlace = (await gpide(env, "/" + pub.id, { fields: "permalink", access_token: tok })).permalink || ""; } catch {}
+  return "hecho";
+}
 const dispositivo = (ua = "") => /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "PC" : "Navegador";
 const diaDe = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
 // «vie 12 dic · 10:30» para los avisos de la agenda.
@@ -275,6 +321,12 @@ export default {
       h.set("content-disposition", `attachment; filename="${limpio}"; filename*=UTF-8''${encodeURIComponent(nom.slice(0, 120))}`);
       return new Response(res.body, { status: res.status, headers: h });
     }
+    // Archivo público con enlace firmado y caducidad: solo para que Instagram descargue lo que el cliente publica.
+    if (p.startsWith("/pub/") && (metodo === "GET" || metodo === "HEAD")) {
+      const id = decodeURIComponent(p.slice(5)), e = Number(url.searchParams.get("e")) || 0, f = url.searchParams.get("f") || "";
+      if (!/^[\w-]{4,60}$/.test(id) || e < Date.now() || !igual(f, await firma(env.CLAVE, "pub:" + id + ":" + e))) return new Response("Enlace caducado", { status: 403 });
+      return sirveArchivo(req, env, id);
+    }
     if (!p.startsWith("/api/")) return ir("/");
     if (!s) return json({ error: "Entra con tu usuario" }, 401);
 
@@ -338,6 +390,27 @@ export default {
       return json({ ok: true });
     }
     if (p === "/api/clientes" && metodo === "GET") { if (!admin) return json({ error: "Solo el gestor" }, 403); return json(Object.entries(CLIENTES).map(([id, c]) => ({ id, nombre: c.nombre, corto: c.corto, marca: c.marca }))); }
+
+    // Vuelta de Facebook tras dar permiso: guarda la cuenta de Instagram del cliente.
+    if (p === "/api/ig/vuelta" && metodo === "GET") {
+      const [icli, exp, f] = String(url.searchParams.get("state") || "").split(".");
+      if (!CLIENTES[icli] || Number(exp) < Date.now() || !igual(f || "", await firma(env.CLAVE, "ig:" + icli + ":" + exp))) return json({ error: "El enlace ha caducado: vuelve a pulsar «Conectar Instagram»" }, 400);
+      if (!admin && s.cliente !== icli) return json({ error: "Sin acceso" }, 403);
+      const vuelve = (q) => ir((admin ? "/crm?ig=" : "/c/" + icli + "/?ig=") + q + (admin ? "#instagram" : "#inicio"));
+      if (url.searchParams.get("error") || !url.searchParams.get("code")) return vuelve("cancelado");
+      try {
+        const base = { client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET };
+        const t1 = await gpide(env, "/oauth/access_token", { ...base, redirect_uri: DOMINIO + "/api/ig/vuelta", code: url.searchParams.get("code") });
+        const t2 = await gpide(env, "/oauth/access_token", { ...base, grant_type: "fb_exchange_token", fb_exchange_token: t1.access_token });
+        const pags = await gpide(env, "/me/accounts", { fields: "name,access_token,instagram_business_account{id,username}", limit: "50", access_token: t2.access_token });
+        const pg = (pags.data || []).find((x) => x.instagram_business_account?.id);
+        if (!pg) return vuelve("sin-cuenta");
+        const cta = pg.instagram_business_account;
+        await pideEn(env, icli, "igPon", { ig: { cli: icli, id: cta.id, username: cta.username || "", pagina: pg.name || "", token: pg.access_token, conectado: Date.now(), por: s.nombre } });
+        ctx.waitUntil(avisa(env, "_studio", { titulo: "📲 Instagram conectado", cuerpo: CLIENTES[icli].nombre + (cta.username ? " · @" + cta.username : ""), url: "/crm#instagram", tag: "igcon-" + icli }));
+        return vuelve("ok");
+      } catch { return vuelve("error"); }
+    }
 
     // ── API de cada cliente: /api/c/<cliente>/… ──
     const ma = p.match(/^\/api\/c\/([a-z0-9-]+)(\/.*)$/);
@@ -427,6 +500,67 @@ export default {
       if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 2000) return json({ error: "Lista no válida" }, 400);
       return json(await pideDB("ordena", { ids: b.ids }));
     }
+    // ── Instagram del cliente ──
+    if (r === "/ig" && metodo === "GET") return json({ configurado: !!(env.META_APP_ID && env.META_APP_SECRET), ...(await pideDB("igLeer", {})) });
+    if (r === "/ig/conectar" && metodo === "GET") {
+      if (!env.META_APP_ID || !env.META_APP_SECRET) return ir(admin ? "/crm?ig=sin-app#instagram" : "/c/" + cli + "/?ig=sin-app#inicio");
+      const exp = Date.now() + 20 * 60e3, state = cli + "." + exp + "." + (await firma(env.CLAVE, "ig:" + cli + ":" + exp));
+      return ir((env.FB_DIALOG || "https://www.facebook.com") + "/" + GV + "/dialog/oauth?" + new URLSearchParams({ client_id: env.META_APP_ID, redirect_uri: DOMINIO + "/api/ig/vuelta", state, scope: IG_SCOPE, response_type: "code" }));
+    }
+    if (r === "/ig/desconectar" && metodo === "POST") return json(await pideDB("igQuita", {}));
+    // JPG preparado por el navegador del cliente (Instagram solo acepta JPG y proporciones de 4:5 a 1,91:1).
+    if (r === "/ig/imagen" && metodo === "POST") {
+      if ((req.headers.get("content-type") || "") !== "image/jpeg") return json({ error: "Solo JPG" }, 400);
+      const datos = await req.arrayBuffer();
+      if (!datos.byteLength || datos.byteLength > 8e6) return json({ error: "Imagen no válida" }, 400);
+      const id = "ig" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+      await env.MEDIA.put("m:" + id, datos, { metadata: { tipo: "image/jpeg", tam: datos.byteLength } });
+      return json({ id });
+    }
+    if (r === "/ig/publicar" && metodo === "POST") {
+      if (admin) return json({ error: "La decisión de publicar es del cliente: se hace desde su web" }, 403);
+      const b = await req.json().catch(() => ({}));
+      const ig = await pideDB("igLeer", {});
+      if (!ig.conectado) return json({ error: "Primero conectad vuestra cuenta de Instagram" }, 400);
+      const m = ((await pideDB("leer", {})).media || []).find((x) => x.id === String(b.mediaId || ""));
+      if (!m || m.uso === "animacion") return json({ error: "Esa pieza ya no existe" }, 404);
+      const caption = String(b.caption || "").trim();
+      if (caption.length > 2200) return json({ error: "El texto pasa de 2.200 caracteres, el límite de Instagram" }, 400);
+      if ((caption.match(/#[^\s#]+/g) || []).length > 30) return json({ error: "Instagram admite como mucho 30 hashtags" }, 400);
+      const ahora = Date.now(), cuando = Math.max(ahora, Number(b.cuando) || ahora);
+      if (cuando > ahora + 75 * 864e5) return json({ error: "Se puede programar como mucho con 75 días" }, 400);
+      const jpg = b.jpg && typeof b.jpg === "object" ? b.jpg : {};
+      const lista = m.kind === "carrusel" ? (m.assets?.length ? m.assets : [{ assetId: m.assetId }]).slice(0, 10) : [{ assetId: m.assetId }];
+      const piezas = [], faltan = [];
+      for (const a of lista) {
+        const video = (await tipoDe(env, a.assetId)).startsWith("video/");
+        const j = String(jpg[a.assetId] || "");
+        if (!video && !/^ig[0-9a-f]{16}$/.test(j)) faltan.push(a.assetId);
+        piezas.push({ assetId: a.assetId, video, ...(video ? {} : { jpg: j }) });
+      }
+      if (faltan.length) return json({ necesitaJpg: [...new Set(faltan)] });
+      const it = { id: crypto.randomUUID().slice(0, 12), mediaId: m.id, kind: m.kind, titulo: String(m.title || "").slice(0, 120), caption, piezas, cuando, estado: "programada", creado: ahora, por: s.nombre };
+      const res = await pideDB("igCola", { it, cli });
+      if (res.error) return json(res, 400);
+      const ya = cuando - ahora < 120e3;
+      ctx.waitUntil(avisa(env, "_studio", { titulo: "📲 " + CLIENTES[cli].corto + (ya ? " publica en Instagram" : " programa en Instagram"), cuerpo: "«" + corta(it.titulo || "Una pieza", 60) + "»" + (ya ? "" : " · " + fechaHora(cuando)), url: "/crm#instagram", tag: "igc-" + it.id }));
+      return json(res);
+    }
+    if (r.startsWith("/ig/cola/") && (metodo === "DELETE" || metodo === "POST")) return json(await pideDB(metodo === "DELETE" ? "igCancela" : "igReintenta", { id: decodeURIComponent(r.split("/").pop()) }));
+    if (r === "/ig/metricas" && metodo === "GET") {
+      if (!admin) return soloGestor();
+      const x = await pideDB("igLeer", { conToken: true });
+      if (!x.conectado) return json({ conectado: false });
+      let cuenta = {};
+      try { cuenta = await gpide(env, "/" + x.id, { fields: "username,followers_count,media_count", access_token: x.token }); } catch (e) { cuenta = { error: e.message }; }
+      const pubs = x.cola.filter((i) => i.estado === "publicada" && i.igId).slice(0, 30);
+      const metricas = await Promise.all(pubs.map(async (i) => {
+        const lee = async (mt) => Object.fromEntries(((await gpide(env, "/" + i.igId + "/insights", { metric: mt, access_token: x.token })).data || []).map((d) => [d.name, d.values?.[0]?.value ?? d.total_value?.value ?? 0]));
+        try { return { id: i.id, ...(await lee("views,reach,likes,comments,saved,shares,total_interactions")) }; }
+        catch { try { return { id: i.id, ...(await lee("reach,likes,comments,saved,shares")) }; } catch (e) { return { id: i.id, error: e.message }; } }
+      }));
+      return json({ conectado: true, cuenta, metricas });
+    }
     if (r === "/site" && metodo === "PUT") {
       if (!admin) return soloGestor();
       const actual = (await pideDB("leer", {})).site || {};
@@ -458,19 +592,59 @@ export default {
 // ── Durable Object: la biblioteca ──
 export class Almacen {
   constructor(state, env) { this.st = state.storage; this.env = env; }
-  // Avisa al cliente del contenido nuevo, agrupando lo que llega en el mismo par de minutos.
-  async alarm() {
-    const st = this.st, n = (await st.get("novedades")) || { cli: "", piezas: [] };
-    await st.delete("novedades");
-    if (!n.piezas.length || !n.cli) return;
-    const nombres = { video: "reel", foto: "foto", carrusel: "carrusel" };
-    const uno = n.piezas.length === 1, x = n.piezas[0];
-    const datos = uno ? { titulo: "Nuevo " + (nombres[x.kind] || "contenido") + " listo ✨", cuerpo: (x.titulo ? "«" + x.titulo + "»: " : "") + "ya podéis descargarlo y publicarlo." }
-      : { titulo: n.piezas.length + " piezas nuevas listas ✨", cuerpo: "Tenéis contenido nuevo para publicar: " + [...new Set(n.piezas.map((p) => (nombres[p.kind] || "pieza") + "s"))].join(", ") + "." };
-    const subs = (await st.get("subs")) || [];
-    const vivos = [];
-    for (const sb of subs) { try { const s2 = await enviaPush(this.env, sb, { ...datos, url: "/c/" + n.cli + "/", tag: "nuevo" }); if (s2 !== 404 && s2 !== 410) vivos.push(sb); } catch { vivos.push(sb); } }
+  // Avisos a los teléfonos de este almacén (cliente o estudio).
+  async pushLocal(datos) {
+    const st = this.st, subs = (await st.get("subs")) || [], vivos = [];
+    for (const sb of subs) { try { const s2 = await enviaPush(this.env, sb, datos); if (s2 !== 404 && s2 !== 410) vivos.push(sb); } catch { vivos.push(sb); } }
     if (vivos.length !== subs.length) await st.put("subs", vivos);
+  }
+  // Un solo despertador para todo: avisos de contenido nuevo y publicaciones de Instagram.
+  async agenda() {
+    const st = this.st, n = await st.get("novedades"), cola = (await st.get("igcola")) || [], ts = [];
+    if (n?.piezas?.length) ts.push(n.hasta || Date.now());
+    for (const x of cola) { if (x.estado === "programada") ts.push(x.cuando); if (x.estado === "procesando") ts.push(x.siguiente || Date.now()); }
+    if (!ts.length) return;
+    const t = Math.max(Date.now() + 1000, Math.min(...ts)), ya = await st.getAlarm();
+    if (!ya || ya > t || ya < Date.now()) await st.setAlarm(t);
+  }
+  async alarm() {
+    const st = this.st, n = await st.get("novedades");
+    // Avisa al cliente del contenido nuevo, agrupando lo que llega en el mismo par de minutos.
+    if (n && (!n.hasta || n.hasta <= Date.now() + 1000)) {
+      await st.delete("novedades");
+      if (n.piezas?.length && n.cli) {
+        const nombres = { video: "reel", foto: "foto", carrusel: "carrusel" };
+        const uno = n.piezas.length === 1, x = n.piezas[0];
+        const datos = uno ? { titulo: "Nuevo " + (nombres[x.kind] || "contenido") + " listo ✨", cuerpo: (x.titulo ? "«" + x.titulo + "»: " : "") + "ya podéis descargarlo y publicarlo." }
+          : { titulo: n.piezas.length + " piezas nuevas listas ✨", cuerpo: "Tenéis contenido nuevo para publicar: " + [...new Set(n.piezas.map((p) => (nombres[p.kind] || "pieza") + "s"))].join(", ") + "." };
+        await this.pushLocal({ ...datos, url: "/c/" + n.cli + "/", tag: "nuevo" });
+      }
+    }
+    await this.igTrabaja();
+    await this.agenda();
+  }
+  // Publica en Instagram lo que toca. Guarda cada pieza por separado para no pisar cambios hechos mientras tanto.
+  async igTrabaja() {
+    const st = this.st, ig = await st.get("ig"), ahora = Date.now();
+    const toca = ((await st.get("igcola")) || []).filter((x) => (x.estado === "programada" && x.cuando <= ahora + 5000) || (x.estado === "procesando" && (x.siguiente || 0) <= ahora + 5000));
+    for (const it of toca) {
+      const fresco = ((await st.get("igcola")) || []).find((x) => x.id === it.id);
+      if (!fresco || fresco.estado === "cancelada") continue;
+      const cli = ig?.cli || (await st.get("igcli")) || "", tit = "«" + corta(it.titulo || "Una pieza", 60) + "»";
+      let aviso = null;
+      try {
+        if (!ig) throw new Error("La cuenta de Instagram no está conectada");
+        it.estado = "procesando";
+        if ((await igPaso(this.env, ig, it)) === "hecho") { it.estado = "publicada"; it.publicada = Date.now(); aviso = { titulo: "✅ Publicado en Instagram", cuerpo: tit }; }
+        else { it.intentos = (it.intentos || 0) + 1; if (it.intentos > 80) throw new Error("Instagram está tardando demasiado en procesar el vídeo"); it.siguiente = Date.now() + 30e3; }
+      } catch (e) { it.estado = "error"; it.error = String(e.message || e).slice(0, 300); aviso = { titulo: "⚠️ No se pudo publicar en Instagram", cuerpo: tit + ": " + it.error }; }
+      const cola = (await st.get("igcola")) || [], i = cola.findIndex((x) => x.id === it.id);
+      if (i >= 0) { if (cola[i].estado === "cancelada") continue; cola[i] = it; await st.put("igcola", cola); }
+      if (aviso) {
+        try { await this.pushLocal({ ...aviso, url: "/c/" + cli + "/", tag: "ig-" + it.id }); } catch {}
+        try { await avisa(this.env, "_studio", { ...aviso, titulo: aviso.titulo + (CLIENTES[cli] ? " · " + CLIENTES[cli].corto : ""), url: "/crm#instagram", tag: "ig-" + it.id }); } catch {}
+      }
+    }
   }
   async fetch(req) {
     const d = await req.json(), st = this.st;
@@ -517,6 +691,25 @@ export class Almacen {
       case "syncLeer": { const s = (await st.get("sync")) || {}; if (d.latido) { s.visto = Date.now(); await st.put("sync", s); } return r({ ...s, ver: (await st.get("ver")) || 0 }); }
       case "syncPedir": { const s = (await st.get("sync")) || {}; s.pedido = Date.now(); await st.put("sync", s); return r(s); }
       case "syncInforme": { const s = (await st.get("sync")) || {}; s.informe = { ...d.informe, at: Date.now() }; s.visto = Date.now(); await st.put("sync", s); return r(s); }
+      case "igPon": await st.put("ig", d.ig); await st.put("igcli", d.ig.cli); return r({ ok: true });
+      case "igQuita": await st.delete("ig"); return r({ ok: true });
+      case "igLeer": {
+        const ig = (await st.get("ig")) || null, o = { conectado: !!ig, username: ig?.username || "", pagina: ig?.pagina || "", desde: ig?.conectado || 0, cola: ((await st.get("igcola")) || []).filter((x) => x.estado !== "cancelada") };
+        if (d.conToken && ig) { o.token = ig.token; o.id = ig.id; }
+        return r(o);
+      }
+      case "igCola": {
+        const cola = (await st.get("igcola")) || [];
+        if (cola.some((x) => x.mediaId === d.it.mediaId && ["programada", "procesando"].includes(x.estado))) return r({ error: "Esta pieza ya está programada" });
+        cola.unshift(d.it); await st.put("igcola", cola.slice(0, 300)); await st.put("igcli", d.cli);
+        await this.agenda(); return r({ ok: true, it: d.it });
+      }
+      case "igCancela": case "igReintenta": {
+        const cola = (await st.get("igcola")) || [], it = cola.find((x) => x.id === d.id);
+        if (d.op === "igCancela") { if (!it || it.estado !== "programada") return r({ error: "Ya no se puede cancelar" }); it.estado = "cancelada"; }
+        else { if (!it || it.estado !== "error") return r({ error: "No hay nada que reintentar" }); Object.assign(it, { estado: "programada", cuando: Date.now() }); for (const k of ["contenedor", "hijos", "error", "intentos", "siguiente"]) delete it[k]; }
+        await st.put("igcola", cola); await this.agenda(); return r({ ok: true });
+      }
       case "subs": return r({ subs: (await st.get("subs")) || [] });
       case "subAdd": {
         const l = ((await st.get("subs")) || []).filter((x) => x.endpoint !== d.sub.endpoint);
@@ -526,8 +719,8 @@ export class Almacen {
       case "subDel": { const l = ((await st.get("subs")) || []).filter((x) => x.endpoint !== d.endpoint); await st.put("subs", l); return r({ ok: true }); }
       case "novedad": {
         const n = (await st.get("novedades")) || { cli: d.cli, piezas: [] };
-        n.cli = d.cli; n.piezas.push({ titulo: d.titulo, kind: d.kind }); await st.put("novedades", n);
-        if (!(await st.getAlarm())) await st.setAlarm(Date.now() + 120e3);
+        n.cli = d.cli; n.hasta = n.hasta || Date.now() + 120e3; n.piezas.push({ titulo: d.titulo, kind: d.kind }); await st.put("novedades", n);
+        await this.agenda();
         return r({ ok: true });
       }
       case "evento": {

@@ -213,6 +213,10 @@ footer{background:var(--choc)
 @media(max-width:860px){.hero,.det{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.seal{max-width:320px}.phone{position:static}}
 @media(max-width:600px){nav{justify-content:center}nav .brand{width:100%;justify-content:center}nav a.l{padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.ig-p textarea{width:100%;min-height:150px;padding:12px;border:1px solid var(--line,rgba(16,24,32,.12));border-radius:14px;font:300 14px/1.55 var(--texto-f);background:#fff;resize:vertical}
+.ig-p .ig-est{margin:0 0 10px;font:300 14px/1.5 var(--texto-f)}.ig-p .ig-est.mal{color:#9b2c3b}
+.ig-cuando{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:10px 0}.ig-cuando label{display:flex;gap:6px;align-items:center;font:400 13px var(--texto-f)}.ig-cuando input[type=datetime-local]{padding:8px 10px;border:1px solid var(--line,rgba(16,24,32,.12));border-radius:12px;font:400 14px var(--texto-f)}
 </style>
 <style>{{TEMA}}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600&display=swap">
@@ -377,6 +381,7 @@ footer{background:var(--choc)
     <p class="note" id="d-time"></p>
     <div class="row"><button class="sm" data-copy="all">Copiar todo</button><button class="sm" data-copy="cap">Solo texto</button><button class="sm" data-copy="hash">Solo hashtags</button></div>
    </div>
+   <div class="panel ig-p" id="d-ig" hidden></div>
    <div class="panel">
     <h3>Habla con la IA</h3>
     <p class="note" style="margin:0">Contadle qué queréis publicar, como si fuera un mensaje: escrito o con el micrófono. Os entiende, os pregunta si le falta algo y os da el texto listo para copiar.</p>
@@ -427,7 +432,7 @@ footer{background:var(--choc)
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
-const S={media:[],vers:[],site:{},names:{},cur:null,canEdit:false,me:null};
+const S={media:[],vers:[],site:{},names:{},cur:null,canEdit:false,me:null};window.FMS_S=S;
 const blob=id=>'/m/'+encodeURIComponent(id);
 const BRAND={{MARCA_JSON}};
 
@@ -510,7 +515,7 @@ const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;{const o=$('#d-orig'),g
  $('#d-time').textContent=m.hora?'Mejor momento: '+m.hora:'';
  $('#d-media').innerHTML=(m.kind==='video'?`<video src="${esc(blob(m.assetId))}" ${m.posterId?`poster="${esc(blob(m.posterId))}"`:''} controls playsinline loop></video>`:`<img src="${esc(blob(m.assetId))}" alt="${esc(m.title)}">`)+
   `<div class="side" aria-hidden="true"><span>♥<br>Me gusta</span><span>💬<br>Coment.</span><span>➤<br>Enviar</span></div><div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>{{NOMBRE}}</div><div class="cap"></div></div>`;
- prevText(m.caption||'');setHeroBtn();S.fillEdit?.(m);S.resetChat?.(m);S.carrDet?.(m);$('#my').value='';$('#opts').innerHTML='';renderVers();
+ prevText(m.caption||'');setHeroBtn();S.fillEdit?.(m);S.resetChat?.(m);S.carrDet?.(m);window.FMS_IG?.carga();window.FMS_IG?.pinta();$('#my').value='';$('#opts').innerHTML='';renderVers();
  $('#ov-det').classList.add('on');document.body.style.overflow='hidden';$('#ov-det .x').focus()};
 const closeAll=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));document.body.style.overflow='';$('#d-media').innerHTML='';stopMic()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-dl],[data-close],[data-up]');if(!t)return;
@@ -1115,6 +1120,60 @@ new MutationObserver(vigila).observe(document.body,{subtree:true,attributes:true
 marca()})();
 </script>
 <script>/* Barra superior: se difumina al bajar y vuelve al subir */(function(){var b=document.querySelector("nav[aria-label=\"Páginas\"]")||document.querySelector("body>header");if(!b)return;b.classList.add("barra-auto");var y0=scrollY;addEventListener("scroll",function(){var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;var ov=document.querySelector(".ov.on");if(y<90||d<0||ov)b.classList.remove("oculta");else b.classList.add("oculta");y0=y},{passive:true})})();</script>
+<script>
+/* Instagram: el cliente decide qué publica y cuándo. Conecta su cuenta una vez (permiso oficial de Meta, sin contraseñas). */
+(function(){
+const CLI=location.pathname.split('/')[2]||'';const S={get cur(){return window.FMS_S?.cur}};const blob=id=>'/m/'+encodeURIComponent(id);const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};const IG={est:null,ocupado:false};
+const escH=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const api=(m,r,b,bin)=>fetch('/api/c/'+encodeURIComponent(CLI)+'/ig'+r,{method:m,credentials:'same-origin',headers:b?{'content-type':bin?'image/jpeg':'application/json'}:{},body:b?(bin?b:JSON.stringify(b)):undefined}).then(async x=>{const j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.error||'No se pudo');return j});
+const fecha=t=>new Date(t).toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const esAdmin=()=>document.body.classList.contains('admin');
+const textoDe=m=>[m.caption||'',m.hashtags||''].map(x=>String(x).trim()).filter(Boolean).join('\n\n');
+const p2=n=>String(n).padStart(2,'0');
+const porDefecto=m=>{const d=new Date(Date.now()+36e5);const h=/(\d{1,2})[:.h](\d{2})/.exec(m.hora||'');if(h){d.setHours(+h[1],+h[2],0,0);if(d<Date.now()+6e5)d.setDate(d.getDate()+1)}else d.setMinutes(0,0,0);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const cuenta=t=>{const n=(t.match(/#[^\s#]+/g)||[]).length;return `${t.length} / 2.200 caracteres · ${n} / 30 hashtags`};
+const pinta=()=>{const box=document.getElementById('d-ig'),m=S.cur;if(!box)return;const e=IG.est;if(!m||!e||m.uso==='animacion'){box.hidden=true;return}box.hidden=false;
+ const it=(e.cola||[]).find(x=>x.mediaId===m.id);let h='<h3>Instagram</h3>';
+ if(it&&it.estado==='programada')h+=`<p class="ig-est">⏳ Programada para <b>${escH(fecha(it.cuando))}</b>.</p><div class="row"><button class="sm" data-ig="cancela" data-id="${escH(it.id)}">Cancelar</button></div>`;
+ else if(it&&it.estado==='procesando')h+='<p class="ig-est">Publicando… Instagram está preparando el archivo. Os avisamos al terminar.</p>';
+ else if(it&&it.estado==='publicada')h+=`<p class="ig-est">✅ Publicada el ${escH(fecha(it.publicada||it.cuando))}${it.enlace?` · <a href="${escH(it.enlace)}" target="_blank" rel="noopener">Ver en Instagram ↗</a>`:''}</p>`;
+ else{if(it&&it.estado==='error')h+=`<p class="ig-est mal">No se pudo publicar: ${escH(it.error||'')}</p>`+(esAdmin()?'':`<div class="row"><button class="sm" data-ig="reintenta" data-id="${escH(it.id)}">Reintentar</button></div>`);
+  if(esAdmin())h+='<p class="note">Publicar lo decide el cliente: este botón le aparece a él en su web.'+(e.conectado?' Cuenta conectada: @'+escH(e.username)+'.':' Aún no ha conectado su Instagram.')+'</p>';
+  else if(!e.configurado)h+='<p class="note">Muy pronto podréis publicar desde aquí directamente en Instagram.</p>';
+  else if(!e.conectado)h+=`<p class="note">Conectad una vez vuestra cuenta de Instagram (de empresa o creador, unida a vuestra página de Facebook) y podréis publicar o programar desde aquí. Os llevará a Facebook para dar permiso: nunca vemos vuestra contraseña.</p><div class="row"><a class="btn" href="/api/c/${encodeURIComponent(CLI)}/ig/conectar">Conectar Instagram</a></div>`;
+  else if(!(it&&it.estado==='error'))h+=`<p class="note">Se publicará en <b>@${escH(e.username)}</b>. Revisad el texto: saldrá tal cual.</p>
+<textarea id="ig-t" rows="7" maxlength="2200">${escH(textoDe(m))}</textarea><small class="note" id="ig-n">${cuenta(textoDe(m))}</small>
+<div class="ig-cuando"><label><input type="radio" name="ig-c" value="ya" checked> Ahora</label><label><input type="radio" name="ig-c" value="luego"> Programar</label><input type="datetime-local" id="ig-f" value="${porDefecto(m)}" hidden></div>
+<div class="row"><button class="btn" data-ig="publica">Publicar ahora</button></div>`}
+ box.innerHTML=h};
+const carga=async()=>{try{IG.est=await api('GET','')}catch{IG.est=null}pinta()};
+// Instagram solo acepta JPG y proporciones entre 4:5 y 1,91:1: el navegador prepara la foto (recorta al centro si hace falta).
+const aJpg=async id=>{const b=await (await fetch(blob(id),{credentials:'same-origin'})).blob();const im=await createImageBitmap(b);
+ let w=im.width,h=im.height,sx=0,sy=0,r=w/h;if(r<.8){const nh=w/.8;sy=(h-nh)/2;h=nh}else if(r>1.91){const nw=h*1.91;sx=(w-nw)/2;w=nw}
+ const k=Math.min(1,1440/w),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,sx,sy,w,h,0,0,c.width,c.height);
+ const j=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));return (await api('POST','/imagen',j,true)).id};
+document.addEventListener('input',ev=>{if(ev.target.id==='ig-t'){const n=document.getElementById('ig-n');if(n)n.textContent=cuenta(ev.target.value)}});
+document.addEventListener('change',ev=>{if(ev.target.name==='ig-c'){const l=ev.target.value==='luego';document.getElementById('ig-f').hidden=!l;const b=document.querySelector('[data-ig=publica]');if(b)b.textContent=l?'Programar':'Publicar ahora'}});
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ig]');if(!b||IG.ocupado)return;const m=S.cur;if(!m)return;const q=b.dataset.ig;
+ try{IG.ocupado=true;
+  if(q==='cancela'){if(!confirm('¿Cancelar esta publicación programada?'))return;await api('DELETE','/cola/'+encodeURIComponent(b.dataset.id));toast('Cancelada')}
+  if(q==='reintenta'){await api('POST','/cola/'+encodeURIComponent(b.dataset.id));toast('Lo intentamos otra vez')}
+  if(q==='publica'){const caption=document.getElementById('ig-t').value.trim(),luego=document.querySelector('[name=ig-c]:checked').value==='luego';
+   let cuando=Date.now();if(luego){cuando=new Date(document.getElementById('ig-f').value).getTime();if(!cuando||cuando<Date.now()+60e3)return toast('Elige una fecha y hora futuras')}
+   if(!confirm(luego?'¿Programar esta publicación para el '+fecha(cuando)+'?':'¿Publicar ahora en Instagram (@'+IG.est.username+')?'))return;
+   const t0=b.textContent;b.disabled=true;b.textContent='Preparando…';
+   try{let res=await api('POST','/publicar',{mediaId:m.id,caption,cuando});
+    if(res.necesitaJpg){const jpg={};for(const id of res.necesitaJpg)jpg[id]=await aJpg(id);res=await api('POST','/publicar',{mediaId:m.id,caption,cuando,jpg})}
+    toast(luego?'Programada ✓':'Enviada a Instagram ✓ Os avisamos al publicarse')}
+   finally{b.disabled=false;b.textContent=t0}}
+  await carga()}catch(err){toast(err.message||'No se pudo')}finally{IG.ocupado=false}});
+window.FMS_IG={carga,pinta};
+const q=new URLSearchParams(location.search).get('ig');
+if(q){const t={ok:'Instagram conectado ✓ Ya podéis publicar desde cada pieza',cancelado:'No se conectó Instagram',error:'No se pudo conectar Instagram; probad otra vez','sin-cuenta':'No encontramos una cuenta de Instagram de empresa unida a vuestra página de Facebook','sin-app':'La publicación en Instagram aún no está activada'}[q];
+ setTimeout(()=>t&&toast(t),800);history.replaceState(history.state,'',location.pathname+location.hash)}
+carga();setInterval(()=>{if(document.querySelector('#ov-det.on'))carga()},20000);
+})();
+</script>
 <script>
 /* Modo edición con pincel (solo el estudio): cambiar textos, borrar, mover botones y bloques, deshacer y rehacer.
    Los cambios se guardan en el sitio de cada cliente (site.ajustes) y se aplican a todo el que abre la web. */

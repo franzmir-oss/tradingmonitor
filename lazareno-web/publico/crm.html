@@ -288,6 +288,14 @@ body.bib-abierto{overflow:hidden}
 .dis-m.yo{align-self:flex-end;background:var(--tinta);color:#fff}.dis-m.ia{align-self:flex-start;background:#fff;box-shadow:var(--sombra2)}
 .dis-pet{margin:0 0 14px;padding:16px 20px;border-radius:20px;background:#fff;box-shadow:var(--sombra2)}.dis-pet h3{margin:0 0 8px;font:500 10px var(--texto-f);letter-spacing:.2em;text-transform:uppercase;color:var(--gris)}
 .dis-p{padding:8px 0;border-top:1px solid rgba(16,24,32,.06)}.dis-p p{margin:0;font:300 14px var(--texto-f)}.dis-p small{color:var(--gris)}
+
+.ig-card{margin:0 0 18px;padding:20px 22px;border-radius:24px;background:rgba(255,255,255,.78);border:1px solid #fff;box-shadow:var(--sombra2)}
+.ig-h{display:flex;align-items:center;gap:10px}.ig-h h3{margin:0;font:400 22px var(--titular)}.ig-h .sp,.ig-it-c .sp{flex:1}
+.ig-sub{margin:6px 0 14px;color:var(--gris);font:400 13px var(--texto-f)}.ig-mal{color:#9b2c3b;font:400 13px var(--texto-f)}
+.ig-it{padding:12px 0;border-top:1px solid rgba(16,24,32,.07)}.ig-it-c{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ig-it-c b{font:400 15px var(--texto-f)}.ig-it-c small{color:var(--gris)}
+.ig-chip{font:500 9.5px var(--texto-f);letter-spacing:.16em;text-transform:uppercase;padding:5px 10px;border-radius:99px;background:#eef1f4;color:var(--tinta)}
+.ig-chip.ig-publicada{background:var(--tinta);color:#fff}.ig-chip.ig-error{background:#f6e3e7;color:#9b2c3b}
+.ig-met{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}.ig-met span{display:flex;flex-direction:column;font:400 10px var(--texto-f);letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}.ig-met b{font:300 22px var(--titular);letter-spacing:0;color:var(--tinta);text-transform:none}
 </style>
 
 </head>
@@ -300,6 +308,7 @@ body.bib-abierto{overflow:hidden}
   <button class="tab" role="tab" data-t="resumen">Resumen</button>
   <button class="tab" role="tab" data-t="biblioteca">Biblioteca</button>
   <button class="tab" role="tab" data-t="diseno">Diseño</button>
+  <button class="tab" role="tab" data-t="instagram">Instagram</button>
   <button class="tab" role="tab" data-t="agenda">Agenda <span class="n" id="n-agenda"></span></button>
   <button class="tab" role="tab" data-t="sugerencias">Sugerencias <span class="n" id="n-sug"></span></button>
   <button class="tab" role="tab" data-t="avisos">Avisos <span class="n" id="n-av"></span></button>
@@ -341,6 +350,7 @@ body.bib-abierto{overflow:hidden}
   <div id="dis-pet"></div>
   <div id="dis-fr"></div>
  </section>
+ <section class="vista" id="t-instagram" hidden><div class="bib-cab"><div><span class="eti">// Instagram</span><h2>Instagram</h2><p class="bib-sub">Lo que cada cliente decide publicar o programar desde su web, y cómo le va. Las métricas solo las ves tú.</p></div></div><div id="ig-l"></div></section>
  <section class="vista" id="t-webs" hidden><p class="nota-m">Así ven ellos su web ahora mismo. Lo que cambies en «Biblioteca» o «Subir» les aparece solo en unos segundos.</p><div class="webs" id="webs"></div></section>
  <section class="vista" id="t-estudio" hidden><p class="nota-m" id="est-n"></p><div id="est-fr"></div></section>
  <button class="salir" id="salir">Cerrar sesión</button>
@@ -517,7 +527,7 @@ const pinta = () => {
   document.querySelectorAll(".vista").forEach((s) => (s.hidden = s.id !== "t-" + tab));
   const np = pendientes().length, ns = ideasNuevas().length, nl = sinLeer();
   $("#n-agenda").textContent = np || ""; $("#n-sug").textContent = ns || ""; $("#n-av").textContent = nl || ""; $("#bad").textContent = (np + ns + nl) || "";
-  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio(); else if (tab === "biblioteca") bibCarga(); else if (tab === "diseno") diseno();
+  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio(); else if (tab === "biblioteca") bibCarga(); else if (tab === "diseno") diseno(); else if (tab === "instagram") instagram();
   document.body.classList.toggle("full", tab === "webs" || tab === "estudio"); altoCab();
   if (navigator.setAppBadge) navigator.setAppBadge(np + ns + nl).catch(() => {});
 };
@@ -569,6 +579,41 @@ Responde SOLO con JSON válido: {"respuesta":"frase corta en español de lo que 
     if (hechas) $("#dis-q").value = "";
   } catch (err) { disLog("ia", "No se pudo: " + err.message); }
   b.disabled = false; b.textContent = "Hacer";
+});
+
+// ── Instagram: lo que cada cliente publica o programa desde su web, y cómo le va (las métricas solo las ve el gestor) ──
+const IGE = { programada: "Programada", procesando: "Publicando", publicada: "Publicada", error: "Error" };
+const igNum = (n) => n == null ? "—" : Number(n) >= 1e4 ? (Number(n) / 1e3).toFixed(1).replace(".0", "").replace(".", ",") + " mil" : String(n);
+const IGC = { t: 0, cli: "" };
+const instagram = async (forzar) => {
+  const cont = $("#ig-l");
+  // Meta limita las consultas: solo se vuelven a pedir al pulsar «Actualizar», al cambiar de cliente o cada 5 minutos.
+  if (!forzar && IGC.cli === cli && Date.now() - IGC.t < 300e3 && cont.innerHTML) return;
+  IGC.t = Date.now(); IGC.cli = cli;
+  const q = new URLSearchParams(location.search).get("ig");
+  if (q) { toast({ ok: "Instagram conectado ✓", "sin-app": "Falta activar la app de Meta", "sin-cuenta": "Esa cuenta no tiene Instagram de empresa unido a una página", error: "No se pudo conectar", cancelado: "Conexión cancelada" }[q] || ""); history.replaceState(history.state, "", location.pathname + location.hash); }
+  cont.innerHTML = '<p class="nota-m">Cargando…</p>';
+  const filas = await Promise.all(clientes().map(async (c) => {
+    try { const ie = await pide("GET", `/api/c/${c.id}/ig`); const mt = ie.conectado ? await pide("GET", `/api/c/${c.id}/ig/metricas`).catch((x) => ({ cuenta: { error: x.message }, metricas: [] })) : null; return { c, ie, mt }; }
+    catch (x) { return { c, err: x.message }; }
+  }));
+  cont.innerHTML = filas.map(({ c, ie, mt, err }) => {
+    if (err) return `<div class="ig-card" ${acc(c.id)}><h3>${e(c.nombre)}</h3><p class="nota-m">${e(err)}</p></div>`;
+    const met = Object.fromEntries(((mt && mt.metricas) || []).map((x) => [x.id, x])), cu = (mt && mt.cuenta) || {};
+    const cab = !ie.configurado ? "Falta activar la app de Meta." : ie.conectado ? `@${e(ie.username)} · ${e(ie.pagina)}${cu.followers_count != null ? ` · <b>${igNum(cu.followers_count)}</b> seguidores` : ""}${cu.error ? ` · <span class="ig-mal">${e(cu.error)}</span>` : ""}` : "Aún no ha conectado su Instagram.";
+    const items = (ie.cola || []).map((i) => {
+      const m = met[i.id] || {};
+      const nums = i.estado === "publicada" ? (m.error ? `<span class="ig-mal">${e(m.error)}</span>` : `<div class="ig-met">${[["views", "Reproducciones"], ["reach", "Alcance"], ["likes", "Me gusta"], ["comments", "Comentarios"], ["saved", "Guardados"], ["shares", "Compartidos"]].filter(([k]) => k in m).map(([k, n]) => `<span><b>${igNum(m[k])}</b>${n}</span>`).join("")}</div>`) : "";
+      return `<div class="ig-it"><div class="ig-it-c"><span class="ig-chip ig-${e(i.estado)}">${e(IGE[i.estado] || i.estado)}</span><b>${e(i.titulo || "Sin título")}</b><small>${e(hora(i.estado === "publicada" ? i.publicada || i.cuando : i.cuando))}${i.por ? " · " + e(i.por) : ""}</small><span class="sp"></span>${i.enlace ? `<a class="b s" href="${e(i.enlace)}" target="_blank" rel="noopener">Ver ↗</a>` : ""}${i.estado === "programada" ? `<button class="b s" data-igcan="${e(c.id)}|${e(i.id)}">Cancelar</button>` : ""}</div>${i.estado === "error" ? `<p class="ig-mal">${e(i.error || "")}</p>` : ""}${nums}</div>`;
+    }).join("") || '<p class="nota-m">Todavía no ha publicado nada desde su web.</p>';
+    return `<div class="ig-card" ${acc(c.id)}><div class="ig-h"><h3>${e(c.nombre)}</h3><span class="sp"></span><button class="b s" data-igrec>↻ Actualizar</button></div><p class="ig-sub">${cab}</p>${items}</div>`;
+  }).join("");
+};
+$("#t-instagram").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-igcan],[data-igrec]"); if (!b) return; ev.stopPropagation();
+  if (b.dataset.igrec !== undefined) return instagram(true);
+  const [c, id] = b.dataset.igcan.split("|"); if (!confirm("¿Cancelar esta publicación programada por el cliente?")) return;
+  try { await pide("DELETE", `/api/c/${c}/ig/cola/${encodeURIComponent(id)}`); toast("Cancelada"); instagram(true); } catch (x) { toast(x.message); }
 });
 
 // ── Biblioteca: la herramienta que mueve todo (ordenar, renombrar, textos con IA, carpetas, portada, borrar) ──
