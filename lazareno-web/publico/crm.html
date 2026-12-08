@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Estudio · Franz Mir Studio</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#B9C3CF">
+<meta name="theme-color" content="#05080C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Franz Mir Studio">
@@ -138,42 +138,155 @@ body.full main{padding-bottom:0}body.full .salir{display:none}
 @media(max-width:820px){.cal-wrap{grid-template-columns:1fr}h2{font-size:26px}.top h1{font-size:18px}}
 @media(max-width:420px){.nums strong{font-size:17px}.b{padding:0 12px}}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/diseno.css?v=6">
 <style id="capa-estudio">
-/* Mismo lenguaje que la entrada y los portales: perla, titulares anchos, píldoras finas, tinta oscura y acento burdeos. */
-:root{--bg:var(--fondo);--card:#ffffffb8;--card2:#ffffff;--line:#10182018;--ink:var(--tinta);--soft:var(--gris);--ok:#1f8a4c;--mal:#b3261e;--amb:#b7791f}
-body{background:transparent;color:var(--tinta);font-family:var(--texto-f);font-size:15px}
-h1,h2,h3{font-family:var(--titular)!important;letter-spacing:.015em!important;font-weight:400!important;color:var(--tinta)}
+/* Modo estudio · futurista, oscuro y práctico: centro de mando sobre azul noche, cristal, líneas de luz y acento burdeos neón. */
+:root{color-scheme:dark;--bg:#05080C;--card:rgba(255,255,255,.035);--card2:rgba(255,255,255,.065);--line:rgba(185,195,207,.14);--ink:#EEF2F6;--soft:#8C98A7;--ok:#34D399;--mal:#FF5C7A;--amb:#F5B942;
+ --neon:#E4577F;--hielo:#B9C3CF;--brillo:0 0 0 1px rgba(228,87,127,.35),0 0 24px rgba(228,87,127,.25);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+html{background:#05080C}
+body{background:transparent;color:var(--ink);font-family:var(--texto-f);font-size:15px;font-weight:300}
+body::before{background:
+ radial-gradient(55% 45% at 8% -8%,rgba(147,164,184,.22),transparent 62%),
+ radial-gradient(45% 40% at 100% 0%,rgba(140,29,63,.32),transparent 62%),
+ radial-gradient(60% 50% at 50% 115%,rgba(147,164,184,.12),transparent 60%),
+ linear-gradient(rgba(185,195,207,.045) 1px,transparent 1px) 0 0/44px 44px,
+ linear-gradient(90deg,rgba(185,195,207,.045) 1px,transparent 1px) 0 0/44px 44px,#05080C!important}
+::selection{background:var(--neon);color:#fff}
+h1,h2,h3{font-family:var(--titular)!important;letter-spacing:.02em!important;font-weight:400!important;color:var(--ink)}
 h2{font-size:clamp(24px,2.6vw,34px)}h2 small{font-family:var(--texto-f)!important}
-header{padding-top:calc(var(--sat,0px) + 10px)!important;background:color-mix(in srgb,#d3dae2 90%,transparent)!important;border-bottom:1px solid #10182012}
-.sello{border:1px solid #10182033;border-radius:50%;color:var(--tinta);font:600 11px var(--titular)!important;letter-spacing:.12em}
-.marca b,.marca strong,header h1{font-family:var(--titular)!important}
-.chip{font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.14em;background:transparent;border-color:#10182033}
-.chip[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
-.tab{font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.14em;color:var(--gris)}
-.tab[aria-selected=true],.tab.on{color:var(--tinta);border-bottom-color:var(--tinta)}
-.b{font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.12em;background:transparent;border-color:#10182033;color:var(--tinta)}
-.b:hover{background:#fff;border-color:var(--tinta)}
-.b.p{background:var(--tinta);color:#fff;border-color:var(--tinta);box-shadow:0 12px 26px #10182022}
-.b.p::after{content:"↗";color:#e6a3b2;margin-left:2px}
-.b.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
-.chip[aria-pressed=true],.dia.sel,.th .nv,.seg button[aria-pressed=true],.toast{background:var(--tinta);color:#fff}
-.it,.ev,.cli,.card,.hoja{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.it p{color:var(--tinta)}.ev .tx p{color:var(--gris)}
-.it.conf{border-color:#9fd3b3}.ev.nuevo{background:#ffffffe6}
-.est.nueva{color:#fff}
-.bom{background:#e3c4c1;box-shadow:0 0 0 2px #b3261e22}
+h3,.eti{font:500 11px var(--mono)!important;letter-spacing:.18em!important;text-transform:uppercase;color:var(--hielo)!important;opacity:.85}
+.eti{display:block;margin-bottom:4px;color:var(--neon)!important;opacity:1}
+/* cabecera de cristal oscuro con línea de luz */
+header{padding-top:calc(var(--sat,0px) + 10px)!important;background:rgba(5,8,12,.72)!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--line)!important}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(228,87,127,.7),rgba(185,195,207,.6),transparent);opacity:.7;pointer-events:none}
+.sello{border:1px solid var(--line);border-radius:50%;color:var(--ink);font:600 11px var(--titular)!important;letter-spacing:.12em;box-shadow:inset 0 0 12px rgba(185,195,207,.12)}
+header h1{font-family:var(--titular)!important;color:var(--ink)}
+header h1 small{font-family:var(--mono)!important;letter-spacing:.2em!important;color:var(--soft)!important}
+header h1 em{font-style:normal;font-weight:300;color:var(--hielo)}
+.ib{background:var(--card2);border-color:var(--line)}
+.navapp button{background:rgba(255,255,255,.06)!important;border-color:var(--line)!important;color:var(--ink)!important}
+/* clientes y secciones: píldoras de cristal */
+.chip{font:500 11px var(--texto-f);text-transform:uppercase;letter-spacing:.14em;background:var(--card);border-color:var(--line);color:var(--ink)}
+.chip[aria-pressed=true]{background:rgba(228,87,127,.14);color:#fff;border-color:rgba(228,87,127,.6);box-shadow:var(--brillo)}
+.tabs{gap:6px!important;padding-bottom:10px}
+.tab{font:500 11px var(--texto-f);text-transform:uppercase;letter-spacing:.14em;color:var(--soft);border:1px solid transparent!important;border-radius:99px;padding:9px 14px!important;transition:color .3s,background .3s,border-color .3s}
+.tab:hover{color:var(--ink);background:var(--card)}
+.tab[aria-selected=true],.tab.on{color:#fff;background:linear-gradient(135deg,rgba(228,87,127,.22),rgba(185,195,207,.08));border-color:rgba(228,87,127,.5)!important;box-shadow:var(--brillo)}
+.tab .n,.ib .bad{background:var(--neon);box-shadow:0 0 12px rgba(228,87,127,.7)}
+/* botones */
+.b{font:500 11px var(--texto-f);text-transform:uppercase;letter-spacing:.12em;background:var(--card2);border-color:var(--line);color:var(--ink);transition:transform .25s var(--ease),border-color .25s,background .25s,box-shadow .25s}
+.b:hover{border-color:rgba(185,195,207,.45);background:rgba(255,255,255,.09)}
+.b:active{transform:scale(.97)}
+.b.p{background:linear-gradient(135deg,#E4577F,#8C1D3F);color:#fff;border-color:transparent;box-shadow:0 10px 30px rgba(228,87,127,.3)}
+.b.p::after{content:"↗";margin-left:2px;opacity:.85}
+.b.ok{background:var(--ok);color:#03190b;border-color:var(--ok)}
+.b.m{color:var(--mal)}
+.b.ia{background:linear-gradient(135deg,rgba(185,195,207,.18),rgba(228,87,127,.22));border-color:rgba(185,195,207,.35);color:#fff}
+/* tarjetas de cristal con borde de luz */
+.card,.it,.cal,.ev,.hoja{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02))!important;border:1px solid var(--line)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.35)}
+.card:hover,.it:hover{border-color:rgba(185,195,207,.28)!important}
+.nums div,.prox,.dia,.it .cd,.rp,.est,.sg textarea{background:rgba(255,255,255,.05)!important;border-color:var(--line)}
+.nums strong{font:300 26px var(--titular)!important;color:#fff}
+.nums span,.prox .q small,.it .es,.ev time{font-family:var(--mono);letter-spacing:.08em}
+.it p{color:#D9DFE6}.ev .tx p{color:var(--soft)}
+.it.conf{border-color:rgba(52,211,153,.35)!important}
+.feed{background:var(--line)!important}.ev.nuevo{background:rgba(228,87,127,.08)!important}
+.dia.hoy{border-color:var(--neon)!important;box-shadow:var(--brillo)}.dia.sel{background:var(--ink)!important;color:#05080C}
+.chip[aria-pressed=true] .bom{border-color:transparent}
+.seg{background:rgba(255,255,255,.04);border-color:var(--line)}
+.seg button{color:var(--soft);font:500 11px var(--texto-f);text-transform:uppercase;letter-spacing:.12em}
+.seg button[aria-pressed=true]{background:var(--ink);color:#05080C}
 .th span,.th .k{color:#fff}
-.velo{background:#e9ebee99;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.hoja{background:#f6f7f8;box-shadow:0 -10px 50px #10182022}
-.toast{box-shadow:0 14px 30px #10182033}
-input,textarea,select{background:transparent;color:var(--tinta);border:0;border-bottom:1px solid #10182033;border-radius:0}
-input:focus,textarea:focus,select:focus{outline:0;border-bottom-color:var(--burdeos)}
-.av{font:500 14px var(--titular)!important}
+.av{font:500 14px var(--titular)!important;background:rgba(255,255,255,.04)}
 .it .cd b{font:300 24px/1 var(--titular)!important}
 .cal-h b{font:400 18px var(--titular)!important;letter-spacing:.04em}
-header h1 em{font-style:normal;font-weight:300}
+.velo{background:rgba(3,5,8,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hoja{background:#0B1017!important}
+.toast{background:rgba(238,242,246,.96);color:#05080C;font-family:var(--texto-f);font-weight:500;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.4)}
+input,textarea,select{background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;color-scheme:dark}
+input:focus,textarea:focus,select:focus{outline:0;border-bottom-color:var(--neon)}
+select option{background:#0B1017;color:var(--ink)}
+.vacio{border-color:var(--line);color:var(--soft)}
+.marco{border-color:var(--line)!important;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.salir{border-color:var(--line);color:var(--soft)}
+.nota-m{color:var(--soft)}
+/* entrada suave de cada sección */
+.vista:not([hidden]){animation:entra .5s var(--ease) both}
+@keyframes entra{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
+
+/* ── Biblioteca ── */
+.bib-cab{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:4px 0 16px}.bib-cab>div:first-child{flex:1;min-width:200px}
+.bib-cab h2{margin:0}.bib-sub{color:var(--soft);font:400 12px var(--mono);letter-spacing:.08em;margin-top:6px}
+.bib-acc{display:flex;gap:8px}
+.bib-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.bib-bar[hidden]{display:none}
+.bib-bar .seg button i{font-style:normal;opacity:.6;margin-left:4px;font-family:var(--mono)}
+.bib-f{display:flex;flex-direction:column;gap:4px;min-width:150px}
+.bib-f>span{font:500 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.bib-f input,.bib-f select,.bib-f textarea{width:100%;min-height:40px;padding:8px 2px;font:400 15px var(--texto-f)}
+.bib-f textarea{resize:vertical;line-height:1.5}
+.bib-q{flex:1}
+.bib-carp{display:flex;gap:8px;margin-top:10px}.bib-carp[hidden]{display:none}
+.bib-ayuda{color:var(--soft);font:400 11px var(--mono);letter-spacing:.08em;margin:14px 2px 10px}.bib-ayuda b{color:var(--neon);font-weight:500}
+.bib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding-bottom:90px}
+.bib-it{position:relative;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));overflow:hidden;animation:bib-in .5s var(--ease) both;animation-delay:calc(var(--i) * 25ms);transition:border-color .25s,box-shadow .25s}
+@keyframes bib-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.bib-it:hover{border-color:rgba(185,195,207,.35)}
+.bib-it.arrastra{z-index:20;box-shadow:0 30px 60px rgba(0,0,0,.6),var(--brillo);border-color:var(--neon);transition:none;cursor:grabbing}
+.bib-th{display:block;width:100%;aspect-ratio:9/14;border:0;padding:0;background:#0B1017;position:relative;cursor:pointer}
+.bib-th.foto,.bib-th.carrusel{aspect-ratio:4/5}
+.bib-th img,.bib-th video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease)}
+.bib-it:hover .bib-th img,.bib-it:hover .bib-th video{transform:scale(1.04)}
+.bib-th::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,12,.55),transparent 30%,transparent 70%,rgba(5,8,12,.6));pointer-events:none}
+.bib-n{position:absolute;left:10px;top:9px;z-index:1;font:500 11px var(--mono);color:#fff;letter-spacing:.1em}
+.bib-po{position:absolute;left:10px;bottom:10px;z-index:1;font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(228,87,127,.85);padding:3px 7px;border-radius:99px}
+.bib-po.n{left:auto;right:10px;background:rgba(5,8,12,.7);border:1px solid var(--line)}
+.bib-ck{position:absolute;right:10px;top:9px;z-index:1;width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);display:none;place-items:center;font-size:13px;color:transparent;background:rgba(5,8,12,.4)}
+.seleccion .bib-ck{display:grid}
+.bib-it.on{border-color:var(--neon);box-shadow:var(--brillo)}.bib-it.on .bib-ck{background:var(--neon);border-color:var(--neon);color:#fff}
+.bib-me{padding:10px 12px 12px;min-width:0}
+.bib-me b{display:block;font:500 13.5px var(--texto-f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:26px}
+.bib-me small{display:block;color:var(--soft);font:400 10.5px var(--mono);letter-spacing:.04em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bib-asa{position:absolute;right:6px;bottom:8px;width:30px;height:34px;display:grid;place-items:center;font-size:18px;color:var(--hielo);cursor:grab;touch-action:none;border-radius:8px;user-select:none;-webkit-user-select:none}
+.bib-asa:hover{background:rgba(255,255,255,.07);color:#fff}
+.bib-clis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;grid-column:1/-1}
+.bib-cli{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));text-align:left;color:var(--ink);transition:border-color .3s,box-shadow .3s,transform .3s var(--ease)}
+.bib-cli:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 20px 50px rgba(0,0,0,.4);transform:translateY(-2px)}
+.bib-cli b{font:400 22px var(--titular)}.bib-cli small{color:var(--soft);font:400 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.bib-lote{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:min(760px,calc(100% - 24px));padding:10px 12px;border-radius:20px;background:rgba(11,16,23,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(228,87,127,.45);box-shadow:0 20px 60px rgba(0,0,0,.6),var(--brillo);animation:sube .3s var(--ease)}
+.bib-lote[hidden]{display:none}.bib-lote b{font:500 18px var(--mono);color:var(--neon)}.bib-lote span{color:var(--soft);font-size:13px}.bib-lote .sp{flex:1}
+/* editor: panel lateral en ordenador, hoja desde abajo en el móvil */
+.bib-velo{position:fixed;inset:0;z-index:90;background:rgba(3,5,8,0);transition:background .3s;display:flex;justify-content:flex-end}
+.bib-velo[hidden]{display:none}.bib-velo.on{background:rgba(3,5,8,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.bib-ed{width:min(520px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0C121A,#070B10);border-left:1px solid var(--line);padding:calc(var(--sat,0px) + 16px) 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;transform:translateX(100%);transition:transform .4s var(--ease);box-shadow:-30px 0 80px rgba(0,0,0,.5)}
+.bib-velo.on .bib-ed{transform:none}
+.bib-ed>*{flex:none}
+.bib-e-top{display:flex;align-items:center;gap:8px}.bib-e-top .sp{flex:1}.bib-e-top .eti{margin:0}
+.bib-e-media{border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);display:grid;place-items:center;min-height:120px}
+.bib-e-media video,.bib-e-media img{width:100%;max-height:46vh;object-fit:contain;display:block}
+.bib-car{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%}.bib-car img{flex:0 0 78%;scroll-snap-align:center;object-fit:cover;max-height:46vh}
+.bib-ed h2{margin:0;font-size:24px}
+.bib-ia{display:flex;gap:10px;align-items:flex-end;padding:12px;border-radius:16px;border:1px dashed rgba(185,195,207,.3);background:rgba(185,195,207,.04)}
+.bib-ia .bib-f{flex:1}
+.b.ia.pensando{background-size:200% 100%;background-image:linear-gradient(90deg,rgba(185,195,207,.12),rgba(228,87,127,.4),rgba(185,195,207,.12));animation:piensa 1.2s linear infinite}
+@keyframes piensa{to{background-position:-200% 0}}
+.bib-f.nuevo input,.bib-f.nuevo textarea{animation:destella 1.6s var(--ease)}
+@keyframes destella{0%{background:rgba(228,87,127,.22)}100%{background:transparent}}
+.bib-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bib-e-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;bottom:-26px;padding:12px 0 4px;background:linear-gradient(transparent,#070B10 30%)}.bib-e-acc .sp{flex:1}
+body.bib-abierto{overflow:hidden}
+@media(max-width:700px){
+ .bib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .bib-bar{padding:10px;gap:10px}.bib-bar .seg{width:100%;justify-content:space-between}.bib-bar .seg button{flex:1;padding:7px 2px;letter-spacing:.06em;font-size:10px;white-space:nowrap}
+ .bib-e-media video,.bib-e-media img{max-height:36vh}
+ .bib-f{min-width:0;flex:1 1 40%}
+ .bib-velo{align-items:flex-end}
+ .bib-ed{height:auto;max-height:92dvh;border-left:0;border-top:1px solid var(--line);border-radius:24px 24px 0 0;transform:translateY(100%);padding-top:16px}
+ .bib-dos{grid-template-columns:1fr}
+ .bib-ia{flex-direction:column;align-items:stretch}
+}
+@media(prefers-reduced-motion:reduce){.bib-it,.vista:not([hidden]){animation:none}.bib-ed{transition:none}}
 </style>
 
 </head>
@@ -184,16 +297,29 @@ header h1 em{font-style:normal;font-weight:300}
  <div class="chips" id="chips" role="group" aria-label="Cliente"></div>
  <nav class="tabs" role="tablist" id="tabs">
   <button class="tab" role="tab" data-t="resumen">Resumen</button>
+  <button class="tab" role="tab" data-t="biblioteca">Biblioteca</button>
   <button class="tab" role="tab" data-t="agenda">Agenda <span class="n" id="n-agenda"></span></button>
   <button class="tab" role="tab" data-t="sugerencias">Sugerencias <span class="n" id="n-sug"></span></button>
   <button class="tab" role="tab" data-t="avisos">Avisos <span class="n" id="n-av"></span></button>
-  <button class="tab" role="tab" data-t="contenido">Contenido</button>
-  <button class="tab" role="tab" data-t="webs">👁 Sus webs</button>
-  <button class="tab" role="tab" data-t="estudio">🛠 Organizar</button>
+  <button class="tab" role="tab" data-t="webs">Sus webs</button>
+  <button class="tab" role="tab" data-t="estudio">Subir</button>
  </nav>
 </header>
 <main>
  <section class="vista" id="t-resumen"></section>
+ <section class="vista" id="t-biblioteca" hidden>
+  <div class="bib-cab"><div><span class="eti">// Biblioteca</span><h2 id="bib-h">Biblioteca</h2><p class="bib-sub" id="bib-sub"></p></div>
+   <div class="bib-acc"><button class="b" id="bib-sel" type="button">Seleccionar</button><button class="b p" id="bib-subir" type="button">Subir</button></div></div>
+  <div class="bib-bar">
+   <div class="seg" id="bib-k"><button type="button" data-bk="video">Reels <i></i></button><button type="button" data-bk="carrusel">Carruseles <i></i></button><button type="button" data-bk="foto">Fotos <i></i></button></div>
+   <label class="bib-f"><span>Carpeta</span><select id="bib-car"></select></label>
+   <label class="bib-f bib-q"><span>Buscar</span><input id="bib-q" type="search" placeholder="Título o texto…" autocomplete="off"></label>
+  </div>
+  <div class="bib-carp" id="bib-carp" hidden><button class="b s" type="button" id="bib-c-ren">Renombrar carpeta</button><button class="b s m" type="button" id="bib-c-del">Borrar carpeta</button></div>
+  <p class="bib-ayuda" id="bib-ayuda">Arrastra <b>⠿</b> para ordenar · toca una pieza para editarla</p>
+  <div class="bib-grid" id="bib-grid"></div>
+  <div class="bib-lote" id="bib-lote" hidden><b id="bib-n">0</b><span>seleccionadas</span><span class="sp"></span><button class="b s" type="button" id="bib-l-top">Al principio</button><button class="b s" type="button" id="bib-l-mov">Mover a carpeta</button><button class="b s m" type="button" id="bib-l-del">Borrar</button><button class="b s" type="button" id="bib-l-x">✕</button></div>
+ </section>
  <section class="vista" id="t-agenda" hidden>
   <div class="cont-h"><h2 style="margin:0">Agenda</h2><span class="sp"></span><button class="b p" id="nueva">+ Nueva cita</button></div>
   <div class="cal-wrap"><div class="cal" id="cal"></div><div id="ag-lista"></div></div>
@@ -205,7 +331,7 @@ header h1 em{font-style:normal;font-weight:300}
   <div class="feed" id="feed"></div>
  </section>
  <section class="vista" id="t-contenido" hidden><div id="cont"></div></section>
- <section class="vista" id="t-webs" hidden><p class="nota-m">Así ven ellos su web ahora mismo. Lo que cambies en «Organizar» les aparece solo en unos segundos.</p><div class="webs" id="webs"></div></section>
+ <section class="vista" id="t-webs" hidden><p class="nota-m">Así ven ellos su web ahora mismo. Lo que cambies en «Biblioteca» o «Subir» les aparece solo en unos segundos.</p><div class="webs" id="webs"></div></section>
  <section class="vista" id="t-estudio" hidden><p class="nota-m" id="est-n"></p><div id="est-fr"></div></section>
  <button class="salir" id="salir">Cerrar sesión</button>
 </main>
@@ -217,6 +343,18 @@ header h1 em{font-style:normal;font-weight:300}
  <p class="err" id="h-e"></p>
  <div class="acc" style="margin-top:0"><button class="b p" id="h-ok">Guardar y confirmar ✓✓</button><button type="button" class="b" id="h-no">Cancelar</button></div>
 </form></div>
+<div class="bib-velo ov" id="bib-velo" hidden><aside class="bib-ed" id="bib-ed" role="dialog" aria-modal="true" aria-labelledby="bib-e-h">
+ <div class="bib-e-top"><span class="eti" id="bib-e-k">// Pieza</span><span class="sp"></span><button class="b s" type="button" id="bib-e-arr" title="Subir al principio">↑ Primera</button><button class="ib x" type="button" id="bib-e-x" aria-label="Cerrar">✕</button></div>
+ <div class="bib-e-media" id="bib-e-media"></div>
+ <h2 id="bib-e-h">Editar</h2>
+ <div class="bib-ia"><label class="bib-f"><span>Idea para la IA (opcional)</span><input id="bib-e-idea" type="text" placeholder="Ej.: promo de Navidad, tono cercano…" autocomplete="off"></label><button class="b ia" type="button" id="bib-e-ia">✨ Sugerir con IA</button></div>
+ <label class="bib-f"><span>Título</span><input id="bib-e-t" type="text" maxlength="120"></label>
+ <label class="bib-f"><span>Texto sugerido</span><textarea id="bib-e-c" rows="6"></textarea></label>
+ <label class="bib-f"><span>Hashtags</span><input id="bib-e-ht" type="text"></label>
+ <div class="bib-dos"><label class="bib-f"><span>Mejor momento</span><input id="bib-e-ho" type="text" placeholder="Ej.: martes 19:30"></label>
+ <label class="bib-f"><span>Carpeta</span><select id="bib-e-car"></select></label></div>
+ <div class="bib-e-acc"><button class="b p" type="button" id="bib-e-ok">Guardar</button><button class="b" type="button" id="bib-e-port">En portada</button><button class="b" type="button" id="bib-e-ver">Ver en su web</button><span class="sp"></span><button class="b m" type="button" id="bib-e-del">Borrar</button></div>
+</aside></div>
 <script>
 const SES = {{SESION_JSON}};
 const $ = (s) => document.querySelector(s);
@@ -244,7 +382,7 @@ const deCli = (id) => D.clientes.find((c) => c.id === id) || SES.clientes.find((
 
 // ── estado en la dirección: #agenda, #c=lazareno, #avisos… ──
 const leeHash = () => { const h = location.hash.slice(1);
-  for (const p of h.split("&")) { if (p.startsWith("c=")) { const id = p.slice(2); if (SES.clientes.some((c) => c.id === id)) cli = id; } else if (["resumen", "agenda", "sugerencias", "avisos", "contenido", "webs", "estudio"].includes(p)) tab = p; } };
+  for (const p of h.split("&")) { if (p.startsWith("c=")) { const id = p.slice(2); if (SES.clientes.some((c) => c.id === id)) cli = id; } else if (["resumen", "biblioteca", "agenda", "sugerencias", "avisos", "contenido", "webs", "estudio"].includes(p)) tab = p; } };
 const ponHash = () => history.replaceState(null, "", "#" + tab + (cli !== "todos" ? "&c=" + cli : ""));
 
 // ── citas ──
@@ -272,7 +410,7 @@ const resumen = () => {
      <div class="nums"><div><strong>${c.hoy.visitas}</strong><span>Visitas hoy</span></div><div><strong>${c.semana.visitas}</strong><span>Visitas 7 d</span></div><div><strong>${c.semana.descargas}</strong><span>Descargas 7 d</span></div>
      <div><strong>${min(c.semana.minutos)}</strong><span>Tiempo 7 d</span></div><div><strong>${c.mes.visitas}</strong><span>Visitas 30 d</span></div><div><strong>${c.total.descargas}</strong><span>Descargas</span></div></div>
      <div class="prox"><span style="font-size:22px">📅</span><div class="q"><small>Próxima grabación</small><p>${prox ? e(larga(prox.fecha)) + " · " + e(prox.hora) + " — " + e(prox.que) : "Ninguna confirmada"}</p></div></div>
-     <div class="acc"><button class="b p" data-ir="webs" data-cli="${e(c.id)}">👁 Ver su web</button><button class="b" data-ir="estudio" data-cli="${e(c.id)}">🛠 Organizar</button>
+     <div class="acc"><button class="b p" data-ir="biblioteca" data-cli="${e(c.id)}">Biblioteca</button><button class="b" data-ir="webs" data-cli="${e(c.id)}">Ver su web</button><button class="b" data-ir="estudio" data-cli="${e(c.id)}">Subir</button>
       <button class="b" data-ir="agenda" data-cli="${e(c.id)}">Agenda${np ? " · " + np + " ✓" : ""}</button><button class="b" data-ir="sugerencias" data-cli="${e(c.id)}">Ideas${ns ? " · " + ns + " nuevas" : ""}</button>
       <span class="nom" style="flex-basis:100%;font-size:12px;color:var(--soft)">${c.avisos ? "🔔 Avisos activados en " + c.avisos + (c.avisos === 1 ? " teléfono" : " teléfonos") : "🔕 Aún no ha activado los avisos"}</span></div></div>`;
   }).join("") + `</div>`;
@@ -350,7 +488,7 @@ const webs = () => {
   const ver = clientes().map((c) => c.id);
   SES.clientes.forEach((c) => {
     const src = `/c/${encodeURIComponent(c.id)}/?vista=cliente#inicio`;
-    const w = marco("#webs", "web-" + c.id, src, `<div class="wh" ${acc(c.id)}><span class="tag">${e(c.nombre)}</span><span class="sp"></span><button class="b s" data-recarga="web-${e(c.id)}">↻ Recargar</button><button class="b s" data-ir="estudio" data-cli="${e(c.id)}">🛠 Organizar</button></div>`);
+    const w = marco("#webs", "web-" + c.id, src, `<div class="wh" ${acc(c.id)}><span class="tag">${e(c.nombre)}</span><span class="sp"></span><button class="b s" data-recarga="web-${e(c.id)}">↻ Recargar</button><button class="b s" data-ir="biblioteca" data-cli="${e(c.id)}">Biblioteca</button></div>`);
     w.hidden = !ver.includes(c.id);
   });
 };
@@ -369,7 +507,7 @@ const pinta = () => {
   document.querySelectorAll(".vista").forEach((s) => (s.hidden = s.id !== "t-" + tab));
   const np = pendientes().length, ns = ideasNuevas().length, nl = sinLeer();
   $("#n-agenda").textContent = np || ""; $("#n-sug").textContent = ns || ""; $("#n-av").textContent = nl || ""; $("#bad").textContent = (np + ns + nl) || "";
-  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio();
+  if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio(); else if (tab === "biblioteca") bibCarga();
   document.body.classList.toggle("full", tab === "webs" || tab === "estudio"); altoCab();
   if (navigator.setAppBadge) navigator.setAppBadge(np + ns + nl).catch(() => {});
 };
@@ -377,6 +515,219 @@ let editando = false;
 const carga = async () => { if (editando || document.activeElement?.tagName === "TEXTAREA") return; try { D = await pide("GET", "/api/crm"); pinta(); if (D.misAvisos) { $("#av").textContent = "🔔 Avisos activados ✓"; $("#avp").hidden = false; } } catch {} };
 const cambiaTab = (t) => { if (tab === "avisos" && t !== "avisos") localStorage.setItem(VISTO, Date.now()); tab = t; ponHash(); pinta(); scrollTo(0, 0);
   if (t === "contenido") contenido(); if (t === "sugerencias") marcaVistas().then(carga); };
+
+// ── Biblioteca: la herramienta que mueve todo (ordenar, renombrar, textos con IA, carpetas, portada, borrar) ──
+const BIB = { cli: "", est: null, kind: "video", car: "*", q: "", sel: null, cur: null, cargando: false };
+const bibCli = () => (cli === "todos" ? "" : cli);
+const bibUrl = (id) => "/m/" + encodeURIComponent(id);
+const bibThumb = (m) => m.posterId || (m.kind !== "video" ? m.assetId : "");
+const bibPub = () => (BIB.est?.media || []).filter((m) => m.uso !== "animacion");
+const bibCarps = (k) => (BIB.est?.carpetas || []).filter((c) => c.kind === k).map((c) => c.ruta);
+const bibLista = () => { const q = BIB.q.trim().toLowerCase();
+  return bibPub().filter((m) => m.kind === BIB.kind && (BIB.car === "*" || (m.carpeta || "") === BIB.car) && (!q || [m.title, m.caption, m.hashtags].join(" ").toLowerCase().includes(q))); };
+const bibNomK = { video: "Reel", carrusel: "Carrusel", foto: "Foto" };
+const bibFecha = (t) => (t ? new Date(t).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }) : "");
+const bibHero = () => { const s = BIB.est?.site || {}; return Array.isArray(s.hero) ? s.hero : []; };
+const enPortada = (m) => bibHero().some((x) => x.id === m.assetId);
+const bibOpcCarp = (k, actual) => `<option value="">— Sin carpeta —</option>` + bibCarps(k).map((r) => `<option value="${e(r)}"${r === actual ? " selected" : ""}>${e(r.replace(/\//g, " › "))}</option>`).join("") + `<option value="__nueva">＋ Nueva carpeta…</option>`;
+
+const bibCarga = async (forzar) => {
+  const id = bibCli();
+  if (!id) return bibPinta();
+  if (!forzar && BIB.cli === id && BIB.est) return bibPinta();
+  if (BIB.cli !== id) { BIB.car = "*"; BIB.sel = null; }
+  BIB.cli = id; BIB.cargando = true; bibPinta();
+  try { BIB.est = await pide("GET", `/api/c/${id}/estado`); } catch (err) { toast(err.message); }
+  BIB.cargando = false; bibPinta();
+};
+
+const bibPinta = () => {
+  const id = bibCli(), g = $("#bib-grid");
+  $("#bib-sel").hidden = $("#bib-subir").hidden = !id;
+  document.querySelector(".bib-bar").hidden = !id; $("#bib-ayuda").hidden = !id;
+  if (!id) {
+    $("#bib-h").textContent = "Elige un cliente"; $("#bib-sub").textContent = "La biblioteca trabaja cliente a cliente.";
+    $("#bib-carp").hidden = $("#bib-lote").hidden = true;
+    g.innerHTML = `<div class="bib-clis">${SES.clientes.map((c) => `<button type="button" class="bib-cli" data-bcli="${e(c.id)}" ${acc(c.id)}><span class="av">${e(ini(c.corto || c.nombre))}</span><b>${e(c.nombre)}</b><small>Abrir su biblioteca →</small></button>`).join("")}</div>`;
+    return;
+  }
+  const c = deCli(id), todo = bibPub();
+  $("#bib-h").textContent = c.nombre;
+  $("#bib-sub").textContent = BIB.cargando && !BIB.est ? "Cargando…" : [["video", "reel", "reels"], ["carrusel", "carrusel", "carruseles"], ["foto", "foto", "fotos"]].map(([k, a, b]) => { const n = todo.filter((m) => m.kind === k).length; return n + " " + (n === 1 ? a : b); }).join(" · ");
+  document.querySelectorAll("#bib-k button").forEach((b) => { b.setAttribute("aria-pressed", b.dataset.bk === BIB.kind); b.querySelector("i").textContent = todo.filter((m) => m.kind === b.dataset.bk).length; });
+  const carps = bibCarps(BIB.kind); if (BIB.car !== "*" && BIB.car !== "" && !carps.includes(BIB.car)) BIB.car = "*";
+  $("#bib-car").innerHTML = `<option value="*">Todas</option><option value=""${BIB.car === "" ? " selected" : ""}>Sin carpeta</option>` + carps.map((r) => `<option value="${e(r)}"${r === BIB.car ? " selected" : ""}>${e(r.replace(/\//g, " › "))}</option>`).join("");
+  $("#bib-carp").hidden = !(BIB.car && BIB.car !== "*");
+  const l = bibLista(), selec = !!BIB.sel, puedeOrdenar = !BIB.q.trim();
+  $("#t-biblioteca").classList.toggle("seleccion", selec);
+  $("#bib-sel").textContent = selec ? "Listo" : "Seleccionar";
+  $("#bib-ayuda").innerHTML = selec ? "Toca las piezas que quieras mover o borrar" : puedeOrdenar ? "Arrastra <b>⠿</b> para ordenar · toca una pieza para editarla" : "Quita la búsqueda para poder ordenar";
+  g.innerHTML = !BIB.est ? `<p class="vacio">Cargando…</p>` : l.length ? l.map((m, i) => { const src = bibThumb(m), s = selec && BIB.sel.has(m.id);
+    return `<article class="bib-it${s ? " on" : ""}" data-bid="${e(m.id)}" style="--i:${Math.min(i, 24)}">
+     <button type="button" class="bib-th ${m.kind}" data-bab="${e(m.id)}" aria-label="Editar ${e(m.title || "pieza")}">${src ? `<img loading="lazy" src="${bibUrl(src)}" alt="">` : `<video src="${bibUrl(m.assetId)}#t=1" muted preload="metadata" playsinline></video>`}
+      <span class="bib-n">${String(i + 1).padStart(2, "0")}</span>${enPortada(m) ? `<span class="bib-po">Portada</span>` : ""}${m.kind === "carrusel" ? `<span class="bib-po n">${m.assets?.length || 1} fotos</span>` : ""}<span class="bib-ck" aria-hidden="true">✓</span></button>
+     <div class="bib-me"><b>${e(m.title || "Sin título")}</b><small>${e(m.carpeta ? m.carpeta.replace(/\//g, " › ") : "Sin carpeta")} · ${e(bibFecha(m.createdAt))}</small></div>
+     ${puedeOrdenar && !selec ? `<span class="bib-asa" data-asa="${e(m.id)}" aria-label="Arrastrar para ordenar" title="Arrastrar para ordenar">⠿</span>` : ""}</article>`; }).join("")
+    : `<p class="vacio">${BIB.q ? "Nada coincide con la búsqueda." : "Aún no hay " + { video: "reels", carrusel: "carruseles", foto: "fotos" }[BIB.kind] + " aquí."}</p>`;
+  bibLote();
+};
+const bibLote = () => { const n = BIB.sel ? BIB.sel.size : 0; $("#bib-lote").hidden = !BIB.sel; $("#bib-n").textContent = n;
+  ["bib-l-top", "bib-l-mov", "bib-l-del"].forEach((x) => ($("#" + x).disabled = !n)); };
+
+// Orden: la lista completa del tipo, con las piezas visibles colocadas como se ven ahora.
+const bibGuardaOrden = async (visibles) => {
+  const todas = bibPub().filter((m) => m.kind === BIB.kind).map((m) => m.id);
+  const set = new Set(visibles); let k = 0;
+  const ids = todas.map((id) => (set.has(id) ? visibles[k++] : id));
+  const media = BIB.est.media, mapa = new Map(media.map((m) => [m.id, m])), huecos = [];
+  media.forEach((m, i) => { if (ids.includes(m.id)) huecos.push(i); });
+  huecos.forEach((i, j) => { media[i] = mapa.get(ids[j]); });
+  bibPinta();
+  try { await pide("POST", `/api/c/${BIB.cli}/orden`, { ids }); toast("Orden guardado · ya lo ven así"); } catch (err) { toast(err.message); bibCarga(true); }
+};
+
+// Arrastrar con el dedo o el ratón desde el asa ⠿
+let bibDrag = null;
+document.addEventListener("pointerdown", (ev) => {
+  const asa = ev.target.closest("[data-asa]"); if (!asa) return;
+  ev.preventDefault(); const it = asa.closest(".bib-it");
+  bibDrag = { it, id: asa.dataset.asa, x: ev.clientX, y: ev.clientY, movido: false };
+  it.classList.add("arrastra"); asa.setPointerCapture?.(ev.pointerId);
+});
+document.addEventListener("pointermove", (ev) => {
+  if (!bibDrag) return; ev.preventDefault();
+  const { it } = bibDrag; it.style.transform = `translate(${ev.clientX - bibDrag.x}px,${ev.clientY - bibDrag.y}px) scale(1.04)`;
+  it.style.pointerEvents = "none";
+  const bajo = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".bib-it");
+  it.style.pointerEvents = "";
+  if (bajo && bajo !== it) {
+    const r = bajo.getBoundingClientRect(), antes = ev.clientX < r.left + r.width / 2;
+    const ant = it.getBoundingClientRect();
+    bajo.parentNode.insertBefore(it, antes ? bajo : bajo.nextSibling);
+    const des = it.getBoundingClientRect();
+    bibDrag.x += des.left - ant.left; bibDrag.y += des.top - ant.top;
+    it.style.transform = `translate(${ev.clientX - bibDrag.x}px,${ev.clientY - bibDrag.y}px) scale(1.04)`;
+    bibDrag.movido = true;
+  }
+  const m = 70; if (ev.clientY > innerHeight - m) scrollBy(0, 12); else if (ev.clientY < m + 40) scrollBy(0, -12);
+}, { passive: false });
+const bibSuelta = () => {
+  if (!bibDrag) return; const { it, movido } = bibDrag; bibDrag = null;
+  it.classList.remove("arrastra"); it.style.transform = "";
+  if (movido) bibGuardaOrden([...document.querySelectorAll("#bib-grid .bib-it")].map((x) => x.dataset.bid));
+};
+document.addEventListener("pointerup", bibSuelta); document.addEventListener("pointercancel", bibSuelta);
+
+// ── Editor de una pieza ──
+const bibAbre = (id) => {
+  const m = bibPub().find((x) => x.id === id); if (!m) return;
+  BIB.cur = m; editando = true;
+  $("#bib-e-k").textContent = "// " + bibNomK[m.kind] + " · " + bibFecha(m.createdAt);
+  const src = bibThumb(m);
+  $("#bib-e-media").innerHTML = m.kind === "video" ? `<video src="${bibUrl(m.assetId)}" ${src ? `poster="${bibUrl(src)}"` : ""} controls playsinline loop></video>`
+    : m.kind === "carrusel" ? `<div class="bib-car">${(m.assets?.length ? m.assets : [{ assetId: m.assetId }]).map((a) => `<img src="${bibUrl(a.assetId)}" alt="">`).join("")}</div>` : `<img src="${bibUrl(m.assetId)}" alt="">`;
+  $("#bib-e-h").textContent = m.title || "Sin título";
+  $("#bib-e-t").value = m.title || ""; $("#bib-e-c").value = m.caption || ""; $("#bib-e-ht").value = m.hashtags || ""; $("#bib-e-ho").value = m.hora || ""; $("#bib-e-idea").value = "";
+  $("#bib-e-car").innerHTML = bibOpcCarp(m.kind, m.carpeta || "");
+  $("#bib-e-port").textContent = enPortada(m) ? "Quitar de portada" : "Poner en portada";
+  delete $("#bib-e-del").dataset.seguro; $("#bib-e-del").textContent = "Borrar";
+  document.querySelectorAll(".bib-ed .nuevo").forEach((x) => x.classList.remove("nuevo"));
+  $("#bib-velo").hidden = false; document.body.classList.add("bib-abierto");
+  requestAnimationFrame(() => $("#bib-velo").classList.add("on"));
+};
+const bibCierra = () => { $("#bib-velo").classList.remove("on"); document.body.classList.remove("bib-abierto"); editando = false; BIB.cur = null;
+  setTimeout(() => { if (!BIB.cur) { $("#bib-velo").hidden = true; $("#bib-e-media").innerHTML = ""; } }, 300); };
+
+const bibPideCarpeta = async (kind) => {
+  const n = (prompt("Nombre de la nueva carpeta (usa / para subcarpetas):") || "").trim(); if (!n) return null;
+  await pide("POST", `/api/c/${BIB.cli}/carpetas`, { accion: "crear", kind, ruta: n });
+  await bibCarga(true); return n;
+};
+$("#bib-e-car").addEventListener("change", async (ev) => { if (ev.target.value !== "__nueva") return; const m = BIB.cur;
+  try { const n = await bibPideCarpeta(m.kind); $("#bib-e-car").innerHTML = bibOpcCarp(m.kind, n || m.carpeta || ""); } catch (err) { toast(err.message); } });
+
+const bibCampos = () => ({ title: $("#bib-e-t").value.trim(), caption: $("#bib-e-c").value.trim(), hashtags: $("#bib-e-ht").value.trim(), hora: $("#bib-e-ho").value.trim(), carpeta: $("#bib-e-car").value === "__nueva" ? (BIB.cur.carpeta || "") : $("#bib-e-car").value });
+const bibGuarda = async (m, cambios, aviso) => { await pide("PATCH", `/api/c/${BIB.cli}/media/${encodeURIComponent(m.id)}`, cambios); Object.assign(m, cambios); bibPinta(); if (aviso) toast(aviso); };
+const bibBorra = async (m) => {
+  await pide("DELETE", `/api/c/${BIB.cli}/media/${encodeURIComponent(m.id)}`);
+  for (const a of [...new Set([m.assetId, m.posterId, m.originalId, ...(m.assets || []).flatMap((x) => [x.assetId, x.originalId])])]) if (a) await pide("DELETE", "/api/archivo/" + encodeURIComponent(a)).catch(() => {});
+  if (enPortada(m)) await pide("PUT", `/api/c/${BIB.cli}/site`, { hero: bibHero().filter((x) => x.id !== m.assetId) }).catch(() => {});
+  BIB.est.media = BIB.est.media.filter((x) => x.id !== m.id);
+};
+
+// Fotograma o foto pequeña en base64 para que la IA vea la pieza
+const bibImagen = (m) => new Promise((ok) => {
+  const src = bibThumb(m), fin = (el, w, h) => { try { const k = Math.min(1, 768 / Math.max(w, h)), c = document.createElement("canvas"); c.width = w * k; c.height = h * k; c.getContext("2d").drawImage(el, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.8).split(",")[1]); } catch { ok(""); } };
+  if (src) { const im = new Image(); im.onload = () => fin(im, im.naturalWidth, im.naturalHeight); im.onerror = () => ok(""); im.src = bibUrl(src); return; }
+  const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = bibUrl(m.assetId);
+  v.onloadedmetadata = () => { v.currentTime = Math.min(1.2, (v.duration || 2) / 3); }; v.onseeked = () => fin(v, v.videoWidth, v.videoHeight); v.onerror = () => ok(""); setTimeout(() => ok(""), 12000);
+});
+const bibIA = async () => {
+  const m = BIB.cur, b = $("#bib-e-ia"); if (!m) return;
+  b.disabled = true; b.classList.add("pensando"); b.textContent = "Pensando…";
+  try {
+    const imagen = await bibImagen(m), idea = $("#bib-e-idea").value.trim();
+    const prompt = `Prepara la publicación de esta pieza (${{ video: "un reel de vídeo", carrusel: "un carrusel de fotos", foto: "una foto" }[m.kind]}) para las redes del negocio.` +
+      (m.title ? ` Título actual: «${m.title}».` : "") + (m.caption ? ` Texto actual: «${m.caption.slice(0, 600)}».` : "") + (idea ? ` Idea del gestor: ${idea}.` : "") +
+      ` Responde SOLO con un objeto JSON válido, sin nada más, con estas claves: "titulo" (máx. 6 palabras, sin comillas ni emojis), "texto" (descripción lista para Instagram, 2-4 frases, cercana, con 1-3 emojis y una llamada a la acción), "hashtags" (8-12 hashtags separados por espacios) y "hora" (mejor día y hora para publicarlo, breve).`;
+    const { text } = await pide("POST", `/api/c/${BIB.cli}/ia`, { prompt, imagen });
+    const j = JSON.parse((String(text).match(/\{[\s\S]*\}/) || ["{}"])[0]);
+    const pon = (sel, v) => { if (!v) return; const el = $(sel); el.value = String(v).trim(); el.closest(".bib-f").classList.remove("nuevo"); void el.offsetWidth; el.closest(".bib-f").classList.add("nuevo"); };
+    pon("#bib-e-t", j.titulo); pon("#bib-e-c", j.texto); pon("#bib-e-ht", j.hashtags); pon("#bib-e-ho", j.hora);
+    toast(j.titulo || j.texto ? "Propuesta lista · revisa y pulsa Guardar" : "La IA no devolvió una propuesta clara; prueba otra vez");
+  } catch (err) { toast(err.message || "La IA no respondió"); }
+  b.disabled = false; b.classList.remove("pensando"); b.textContent = "✨ Sugerir con IA";
+};
+
+// ── Clics y campos de la biblioteca (se atienden aquí y no llegan al resto del estudio) ──
+$("#t-biblioteca").addEventListener("click", async (ev) => {
+  const t = ev.target.closest("button,[data-bab]"); if (!t) return;
+  const d = t.dataset; ev.stopPropagation();
+  try {
+    if (d.bcli) { cli = d.bcli; ponHash(); pinta(); return; }
+    if (d.bk) { BIB.kind = d.bk; BIB.car = "*"; if (BIB.sel) BIB.sel.clear(); return bibPinta(); }
+    if (d.bab) { if (BIB.sel) { BIB.sel.has(d.bab) ? BIB.sel.delete(d.bab) : BIB.sel.add(d.bab); t.closest(".bib-it").classList.toggle("on", BIB.sel.has(d.bab)); return bibLote(); } return bibAbre(d.bab); }
+    if (t.id === "bib-sel") { BIB.sel = BIB.sel ? null : new Set(); return bibPinta(); }
+    if (t.id === "bib-subir") return cambiaTab("estudio");
+    if (t.id === "bib-l-x") { BIB.sel = null; return bibPinta(); }
+    const elegidas = () => bibPub().filter((m) => BIB.sel?.has(m.id));
+    if (t.id === "bib-l-top") { const l = bibLista().map((m) => m.id), s = l.filter((id) => BIB.sel.has(id)); BIB.sel = null; return bibGuardaOrden([...s, ...l.filter((id) => !s.includes(id))]); }
+    if (t.id === "bib-l-mov") {
+      const carps = bibCarps(BIB.kind);
+      const r = prompt("¿A qué carpeta? Escribe el nombre (existente o nuevo). Déjalo vacío para «Sin carpeta».\n\nCarpetas: " + (carps.join(" · ") || "ninguna todavía"), BIB.car !== "*" ? BIB.car : "");
+      if (r === null) return; const dest = r.trim();
+      if (dest && !carps.includes(dest)) await pide("POST", `/api/c/${BIB.cli}/carpetas`, { accion: "crear", kind: BIB.kind, ruta: dest });
+      t.disabled = true; for (const m of elegidas()) await pide("PATCH", `/api/c/${BIB.cli}/media/${encodeURIComponent(m.id)}`, { carpeta: dest });
+      const n = BIB.sel.size; BIB.sel = null; await bibCarga(true); return toast(n + (n === 1 ? " pieza movida" : " piezas movidas") + " a " + (dest || "Sin carpeta"));
+    }
+    if (t.id === "bib-l-del") { const l = elegidas(); if (!confirm(`¿Borrar ${l.length} ${l.length === 1 ? "pieza" : "piezas"} para siempre? Desaparecen también de su web.`)) return;
+      t.disabled = true; for (const m of l) await bibBorra(m); BIB.sel = null; bibPinta(); return toast("Borrado"); }
+    if (t.id === "bib-c-ren") { const n = (prompt("Nuevo nombre para «" + BIB.car + "»:", BIB.car) || "").trim(); if (!n || n === BIB.car) return;
+      await pide("POST", `/api/c/${BIB.cli}/carpetas`, { accion: "renombrar", kind: BIB.kind, ruta: BIB.car, nueva: n }); BIB.car = n; await bibCarga(true); return toast("Carpeta renombrada"); }
+    if (t.id === "bib-c-del") { if (!confirm("¿Borrar la carpeta «" + BIB.car + "»? Las piezas no se borran: pasan a la carpeta de arriba.")) return;
+      await pide("POST", `/api/c/${BIB.cli}/carpetas`, { accion: "borrar", kind: BIB.kind, ruta: BIB.car }); BIB.car = "*"; await bibCarga(true); return toast("Carpeta borrada"); }
+  } catch (err) { toast(err.message); t.disabled = false; }
+});
+$("#bib-car").addEventListener("change", (ev) => { BIB.car = ev.target.value; bibPinta(); });
+$("#bib-q").addEventListener("input", (ev) => { BIB.q = ev.target.value; bibPinta(); });
+$("#bib-velo").addEventListener("click", async (ev) => {
+  if (ev.target.id === "bib-velo") return bibCierra();
+  const t = ev.target.closest("button"); if (!t) return; ev.stopPropagation();
+  const m = BIB.cur; if (!m) return;
+  try {
+    if (t.id === "bib-e-x") return bibCierra();
+    if (t.id === "bib-e-ia") return bibIA();
+    if (t.id === "bib-e-ok") { t.disabled = true; await bibGuarda(m, bibCampos(), "Guardado · ya lo ven así"); t.disabled = false; $("#bib-e-h").textContent = m.title || "Sin título"; return; }
+    if (t.id === "bib-e-arr") { const l = bibPub().filter((x) => x.kind === m.kind).map((x) => x.id); BIB.kind = m.kind; await bibGuardaOrden([m.id, ...l.filter((id) => id !== m.id)]); return bibCierra(); }
+    if (t.id === "bib-e-port") { const h = enPortada(m) ? bibHero().filter((x) => x.id !== m.assetId) : [...bibHero(), { id: m.assetId, kind: m.kind === "video" ? "video" : "foto" }];
+      await pide("PUT", `/api/c/${BIB.cli}/site`, { hero: h }); BIB.est.site = { ...(BIB.est.site || {}), hero: h };
+      t.textContent = enPortada(m) ? "Quitar de portada" : "Poner en portada"; bibPinta(); return toast(enPortada(m) ? "En la portada de su web" : "Quitada de la portada"); }
+    if (t.id === "bib-e-ver") { const c = BIB.cli, sec = { video: "videos", carrusel: "carruseles", foto: "fotos" }[m.kind]; bibCierra(); cambiaTab("webs"); setTimeout(() => { try { document.querySelector("#web-" + c + " iframe").contentWindow.location.hash = sec; } catch {} }, 300); return; }
+    if (t.id === "bib-e-del") { if (!t.dataset.seguro) { t.dataset.seguro = 1; t.textContent = "¿Seguro? Pulsa otra vez"; return; }
+      t.disabled = true; await bibBorra(m); t.disabled = false; bibCierra(); bibPinta(); return toast("Borrado de su web"); }
+  } catch (err) { toast(err.message); t.disabled = false; }
+});
+addEventListener("keydown", (ev) => { if (ev.key === "Escape" && BIB.cur) bibCierra(); });
 
 // ── clics ──
 document.addEventListener("click", async (ev) => {

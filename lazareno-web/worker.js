@@ -421,6 +421,12 @@ export default {
       if (!admin) return soloGestor();
       return json(await pideDB(metodo === "DELETE" ? "delMedia" : "editMedia", { id: decodeURIComponent(r.split("/").pop()), cambios: metodo === "PATCH" ? await req.json() : null }));
     }
+    if (r === "/orden" && metodo === "POST") {
+      if (!admin) return soloGestor();
+      const b = await req.json().catch(() => ({}));
+      if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 2000) return json({ error: "Lista no válida" }, 400);
+      return json(await pideDB("ordena", { ids: b.ids }));
+    }
     if (r === "/site" && metodo === "PUT") {
       if (!admin) return soloGestor();
       const actual = (await pideDB("leer", {})).site || {};
@@ -471,7 +477,7 @@ export class Almacen {
     const lee = async () => ({ media: (await st.get("media")) || [], versiones: (await st.get("versiones")) || [], site: (await st.get("site")) || {},
       carpetas: (await st.get("carpetas")) || [], ver: (await st.get("ver")) || 0, sync: (await st.get("sync")) || {} });
     const r = (x) => new Response(JSON.stringify(x));
-    const escribe = ["addMedia", "editMedia", "delMedia", "site", "addVer", "delVer", "carpeta"].includes(d.op);
+    const escribe = ["addMedia", "editMedia", "delMedia", "site", "addVer", "delVer", "carpeta", "ordena"].includes(d.op);
     if (escribe) await st.put("ver", ((await st.get("ver")) || 0) + 1);
     if (["agenda", "sug"].includes(d.op)) await st.put("ag", ((await st.get("ag")) || 0) + 1);   // la agenda tiene su propio número   // el Mac mira este número para saber si hay cambios
     // Apunta en el historial de actividad (lo que ve el gestor en «Avisos»).
@@ -610,7 +616,9 @@ export class Almacen {
           for (let i = 1; i <= partes.length; i++) { const sub = partes.slice(0, i).join("/"); if (!car.some((c) => c.kind === doc.kind && c.ruta === sub)) car.push({ kind: doc.kind, ruta: sub, creada: Date.now() }); }
           car.sort((a, b) => a.ruta.localeCompare(b.ruta, "es")); await st.put("carpetas", car);
         }
-        media.unshift(doc); media.sort((a, b) => b.createdAt - a.createdAt);
+        // Entra en su sitio por fecha sin deshacer el orden que el gestor haya puesto a mano.
+        const pos = media.findIndex((x) => x.kind === doc.kind && (x.createdAt || 0) <= doc.createdAt);
+        if (pos < 0) media.push(doc); else media.splice(pos, 0, doc);
         await st.put("media", media); return r({ id: doc.id });
       }
       case "editMedia": {
@@ -618,6 +626,16 @@ export class Almacen {
         const m = media.find((x) => x.id === d.id); if (!m) return r({ error: "no existe" });
         Object.assign(m, d.cambios, { id: m.id });
         if ("carpeta" in (d.cambios || {})) m.carpeta = limpia(m.carpeta);
+        await st.put("media", media); return r({ ok: true });
+      }
+      case "ordena": {
+        // Orden manual del gestor: las piezas indicadas ocupan sus mismos huecos en el orden pedido.
+        const media = (await st.get("media")) || [], ids = (Array.isArray(d.ids) ? d.ids : []).map(String);
+        const pos = [], piezas = [];
+        media.forEach((m, i) => { if (ids.includes(m.id)) pos.push(i); });
+        for (const id of ids) { const m = media.find((x) => x.id === id); if (m && !piezas.includes(m)) piezas.push(m); }
+        if (pos.length !== piezas.length) return r({ error: "La lista ha cambiado; recarga" });
+        pos.forEach((i, k) => { media[i] = piezas[k]; });
         await st.put("media", media); return r({ ok: true });
       }
       case "delMedia": {
