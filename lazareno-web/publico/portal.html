@@ -992,7 +992,7 @@ h1{line-height:.95}h2{font-size:clamp(28px,3.4vw,50px);line-height:1;font-weight
 ::selection{background:var(--burdeos);color:#fff}
 
 /* Barra superior: limpia, transparente, etiquetas pequeñas */
-nav{background:color-mix(in srgb,#c9d1da 62%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--tinta)!important;border-bottom:1px solid #10182012;padding-block:14px}
+nav{background:color-mix(in srgb,#c9d1da 62%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--tinta)!important;border-bottom:1px solid #10182012;padding-top:max(14px,calc(env(safe-area-inset-top) + 6px))!important;padding-bottom:14px}
 nav .brand{font-size:13px;text-transform:uppercase;letter-spacing:.18em;font-weight:500;gap:12px}
 nav .brand::after{content:"";width:1px;height:14px;background:var(--tinta);opacity:.5;margin-left:6px}
 nav a.l{color:var(--tinta)!important;font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.16em;padding:9px 14px;border-radius:99px;position:relative}
