@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>/* Altura de la barra del iPhone (hora y batería): la mide y, si en la app instalada no llega, usa la del modelo */(function(){var d=document.documentElement,p=document.createElement("div");p.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";d.appendChild(p);var h=p.getBoundingClientRect().height;p.remove();var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(/iPhone|iPod/.test(navigator.userAgent)&&sa&&h<20){var H=Math.max(screen.height,screen.width);h=H>=852?54:H>=812?47:20}d.style.setProperty("--sat",h+"px")})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Estudio · Franz Mir Studio</title>
@@ -138,14 +139,14 @@ body.full main{padding-bottom:0}body.full .salir{display:none}
 @media(max-width:420px){.nums strong{font-size:17px}.b{padding:0 12px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="/diseno.css?v=4">
+<link rel="stylesheet" href="/diseno.css?v=5">
 <style id="capa-estudio">
 /* Mismo lenguaje que la entrada y los portales: perla, titulares anchos, píldoras finas, tinta oscura y acento burdeos. */
 :root{--bg:var(--fondo);--card:#ffffffb8;--card2:#ffffff;--line:#10182018;--ink:var(--tinta);--soft:var(--gris);--ok:#1f8a4c;--mal:#b3261e;--amb:#b7791f}
 body{background:transparent;color:var(--tinta);font-family:var(--texto-f);font-size:15px}
 h1,h2,h3{font-family:var(--titular)!important;letter-spacing:.015em!important;font-weight:400!important;color:var(--tinta)}
 h2{font-size:clamp(24px,2.6vw,34px)}h2 small{font-family:var(--texto-f)!important}
-header{background:color-mix(in srgb,#d3dae2 70%,transparent)!important;border-bottom:1px solid #10182012}
+header{padding-top:calc(var(--sat,0px) + 10px)!important;background:color-mix(in srgb,#d3dae2 90%,transparent)!important;border-bottom:1px solid #10182012}
 .sello{border:1px solid #10182033;border-radius:50%;color:var(--tinta);font:600 11px var(--titular)!important;letter-spacing:.12em}
 .marca b,.marca strong,header h1{font-family:var(--titular)!important}
 .chip{font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.14em;background:transparent;border-color:#10182033}

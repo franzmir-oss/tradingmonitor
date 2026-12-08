@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>/* Altura de la barra del iPhone (hora y batería): la mide y, si en la app instalada no llega, usa la del modelo */(function(){var d=document.documentElement,p=document.createElement("div");p.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";d.appendChild(p);var h=p.getBoundingClientRect().height;p.remove();var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(/iPhone|iPod/.test(navigator.userAgent)&&sa&&h<20){var H=Math.max(screen.height,screen.width);h=H>=852?54:H>=812?47:20}d.style.setProperty("--sat",h+"px")})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{NOMBRE}} · Franz Mir Studio</title>
@@ -215,7 +216,7 @@ footer{background:var(--choc)
 </style>
 <style>{{TEMA}}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="/diseno.css?v=4">
+<link rel="stylesheet" href="/diseno.css?v=5">
 <style>body:not(.admin) #nav-est{display:none!important}</style>
 <script>window.FMS_VC=new URLSearchParams(location.search).get("vista")==="cliente";window.FMS_IN=window.top!==window;</script>
 </head>
@@ -992,7 +993,7 @@ h1{line-height:.95}h2{font-size:clamp(28px,3.4vw,50px);line-height:1;font-weight
 ::selection{background:var(--burdeos);color:#fff}
 
 /* Barra superior: limpia, transparente, etiquetas pequeñas */
-nav{background:color-mix(in srgb,#c9d1da 62%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--tinta)!important;border-bottom:1px solid #10182012;padding-top:max(14px,calc(env(safe-area-inset-top) + 6px))!important;padding-bottom:14px}
+nav{background:color-mix(in srgb,#c9d1da 88%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--tinta)!important;border-bottom:1px solid #10182012;padding-top:calc(var(--sat,0px) + 12px)!important;padding-bottom:14px}
 nav .brand{font-size:13px;text-transform:uppercase;letter-spacing:.18em;font-weight:500;gap:12px}
 nav .brand::after{content:"";width:1px;height:14px;background:var(--tinta);opacity:.5;margin-left:6px}
 nav a.l{color:var(--tinta)!important;font:500 11.5px var(--texto-f);text-transform:uppercase;letter-spacing:.16em;padding:9px 14px;border-radius:99px;position:relative}
@@ -1053,7 +1054,7 @@ nav a.l[aria-current=page]{background:var(--tinta)!important;color:#fff!importan
 .times b{font:300 clamp(34px,3.6vw,52px) var(--titular)!important;color:#f3f3f1!important;letter-spacing:.02em;margin-bottom:6px}
 
 /* Detalle de una pieza */
-.ov{background:#c9d1da99!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ov{padding-top:calc(var(--sat,0px) + 10px)!important;background:#c9d1da99!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .box{background:#f6f7f8!important;border:1px solid #fff;box-shadow:0 40px 100px #10182026}
 textarea,input[type=text],select,input[type=date],input[type=time]{font-family:var(--texto-f)!important;background:transparent!important;border:0!important;border-bottom:1px solid #10182033!important;border-radius:0!important;padding:10px 2px!important;color:var(--tinta)!important}
 textarea:focus,input:focus,select:focus{outline:0!important;border-bottom-color:var(--burdeos)!important}
