@@ -1,6 +1,6 @@
 // Service worker mínimo: permite instalar la app y abre la web aunque la conexión vaya lenta.
 // La biblioteca y los archivos siempre se piden a la red (están protegidos por usuario y contraseña).
-const C = "fmstudio-v6";
+const C = "fmstudio-v7";
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(["/manifest.webmanifest", "/icono-192.png", "/mantenimiento.html"])).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
@@ -20,7 +20,7 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { cuerpo: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.titulo || "Franz Mir Studio", { body: d.cuerpo || "", icon: "/icono-192.png?v=2", badge: "/icono-192.png?v=2", tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || "/" } }));
+  e.waitUntil(self.registration.showNotification(d.titulo || "Franz Mir Studio", { body: d.cuerpo || "", icon: "/icono-192.png?v=3", badge: "/icono-192.png?v=3", tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || "/" } }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
