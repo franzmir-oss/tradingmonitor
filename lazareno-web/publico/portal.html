@@ -136,7 +136,7 @@ body.no-mic .liam-mic{display:none!important}
 .opt{border-left:4px solid var(--fresa);padding:12px 14px;margin:12px 0;background:var(--bg);border-radius:0 14px 14px 0;animation:up .4s both}
 .opt b{font-size:13px;color:var(--soft)}
 .ver{border-top:1px solid var(--line);padding:12px 0}
-.think{display:inline-flex;gap:5px}.think i{width:8px;height:8px;border-radius:50%;background:var(--fresa);animation:bounce 1s infinite}.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
+.think{display:inline-flex;gap:5px}.bub.escribiendo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:16px}.bub.escribiendo b{font-weight:600}.bub.escribiendo small{flex-basis:100%;opacity:.75;font-size:14px}.pluma{display:inline-block;animation:pluma .7s ease-in-out infinite alternate}@keyframes pluma{from{transform:translate(-2px,1px) rotate(-8deg)}to{transform:translate(3px,-1px) rotate(6deg)}}.think i{width:8px;height:8px;border-radius:50%;background:var(--fresa);animation:bounce 1s infinite}.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
 @keyframes bounce{50%{transform:translateY(-6px);opacity:.4}}
 .up label{display:block;font-weight:700;margin:14px 0 6px}
 .drop{display:block;border:2px dashed var(--line);border-radius:18px;padding:26px;text-align:center;cursor:pointer;color:var(--soft)}
@@ -216,7 +216,7 @@ body.admin #ayuda{bottom:max(84px,env(safe-area-inset-bottom))}
 .sync{border:2px solid var(--fresa)}
 .chat{display:grid;gap:10px;margin-top:12px;max-height:520px;overflow:auto}.chat:empty{display:none}
 .bub{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
-.bub.yo{justify-self:end;background:var(--fresa);color:#111;border-bottom-right-radius:4px}
+.bub.yo{justify-self:end;background:var(--fresa);color:#fff;border-bottom-right-radius:4px}
 .bub.ia{justify-self:start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px;position:relative;margin-left:40px}
 .bub.ia::before{content:"";position:absolute;left:-40px;bottom:0;width:32px;height:32px;border-radius:50%;background:#590218 url(/robot-ia.png?v=1) center/cover}
 .robot{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin:-4px 8px 0 0;background:#590218}
@@ -505,6 +505,9 @@ body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:n
 <script>
 {
 const $=s=>document.querySelector(s);
+/* Hashtags: 4 como máximo, siempre. */
+window.h4=s=>[...new Set(String(s||'').match(/#[^\s#,.;:!?¡¿()"'«»]+/g)||[])].slice(0,4).join(' ');
+window.sinHash=t=>{const l=String(t||'').split('\n');const tags=[];while(l.length&&/^\s*(#[^\s#]+\s*)*$/.test(l[l.length-1])){tags.unshift(l.pop())}return {texto:l.join('\n').trim(),tags:tags.join(' ')} };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
 const S={media:[],vers:[],site:{},names:{},cur:null,canEdit:false,me:null};window.FMS_S=S;
@@ -562,7 +565,7 @@ const spin=(quiet)=>{const n=cList.length;if(!n)return;const r=+$('#ring').datas
  if(quiet===true&&$('#cinfo').dataset.id===cList[a].id)return;
  const m=cList[a];$('#c-h').textContent=a===0?'El estreno de la semana':'Vídeos anteriores';
  $('#cinfo').dataset.id=m.id;
- $('#cinfo').innerHTML=`<div class="swap"><h3 style="font-size:28px">${esc(m.title||'Sin título')}</h3><p class="note" style="color:#a9a198">${esc(fmtDate(m.createdAt))}${m.hora?' · Mejor momento: '+esc(m.hora):''}</p><div class="panel"><div class="txt">${esc(m.caption||'Texto en preparación.')}</div><div class="hash">${esc(m.hashtags||'')}</div><div class="row" style="margin-top:12px"><button class="btn" data-dl="${esc(m.id)}">Descargar vídeo</button><button class="sm" data-cc="all">Copiar texto y hashtags</button><button class="sm" data-open="${esc(m.id)}">Crear nuestra versión</button></div></div></div>
+ $('#cinfo').innerHTML=`<div class="swap"><h3 style="font-size:28px">${esc(m.title||'Sin título')}</h3><p class="note" style="color:#a9a198">${esc(fmtDate(m.createdAt))}${m.hora?' · Mejor momento: '+esc(m.hora):''}</p><div class="panel"><div class="txt">${esc(m.caption||'Texto en preparación.')}</div><div class="hash">${esc(h4(m.hashtags))}</div><div class="row" style="margin-top:12px"><button class="btn" data-dl="${esc(m.id)}">Descargar vídeo</button><button class="sm" data-cc="all">Copiar texto y hashtags</button><button class="sm" data-open="${esc(m.id)}">Crear nuestra versión</button></div></div></div>
  <div class="swap"><div class="phone"><div class="scr">${m.posterId?`<img src="${esc(blob(m.posterId))}" alt="">`:`<video src="${esc(blob(m.assetId))}#t=1" muted playsinline preload="metadata"></video>`}<div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>{{NOMBRE}}</div><div class="cap">${esc(m.caption||'')}</div></div></div></div><p class="note" style="text-align:center;color:#a9a198">Así quedará en Instagram</p></div>`};
 const go=d=>{if(cList.length<2)return;cIdx+=d;spin()};
 $('#c-prev').onclick=()=>go(-1);$('#c-next').onclick=()=>go(1);
@@ -571,7 +574,7 @@ $('#ring').addEventListener('click',e=>{const f=e.target.closest('.face');if(!f)
  let d=i-a,n=cList.length;if(d>n/2)d-=n;if(d<-n/2)d+=n;go(d)});
 let px=null;$('#stage').addEventListener('pointerdown',e=>{px=e.clientX});
 $('#stage').addEventListener('pointerup',e=>{if(px!==null&&Math.abs(e.clientX-px)>40)go(e.clientX<px?1:-1);px=null});
-$('#cinfo').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const m=cList[cAct()];if(m)copy([m.caption,m.hashtags].filter(Boolean).join('\n\n'))});
+$('#cinfo').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;const m=cList[cAct()];if(m)copy([m.caption,h4(m.hashtags)].filter(Boolean).join('\n\n'))});
 const ro3=new ResizeObserver(()=>size3d());ro3.observe($('#stage'));
 renderGal();
 
@@ -596,7 +599,7 @@ const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;{const o=$('#d-orig'),g
  S.pintaNombre(m);
  $('#d-info').textContent=`${m.kind==='video'?'Vídeo':'Foto'} · ${fmtDate(m.createdAt)}${(m.originalSize||m.size)?' · '+((m.originalSize||m.size)/1048576).toFixed(1)+' MB'+(m.originalId?' · original en máxima calidad':''):''}`;
  $('#d-cap').textContent=m.caption||'Aún no hay texto sugerido para esta pieza.';
- $('#d-hash').textContent=m.hashtags||'';
+ $('#d-hash').textContent=h4(m.hashtags);
  $('#d-time').textContent=m.hora?'Mejor momento: '+m.hora:'';
  $('#d-media').innerHTML=(m.kind==='video'?`<video src="${esc(blob(m.assetId))}" ${m.posterId?`poster="${esc(blob(m.posterId))}"`:''} controls playsinline loop></video>`:`<img src="${esc(blob(m.assetId))}" alt="${esc(m.title)}">`)+
   `<div class="side" aria-hidden="true"><span>♥<br>Me gusta</span><span>💬<br>Coment.</span><span>➤<br>Enviar</span></div><div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>{{NOMBRE}}</div><div class="cap"></div></div>`;
@@ -613,7 +616,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 
 const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Copiado: ya podéis pegarlo'),()=>toast('No se pudo copiar'));
 document.querySelector('#ov-det').addEventListener('click',e=>{const b=e.target.closest('[data-copy],[data-prev]');if(!b||!S.cur)return;const m=S.cur;
- if(b.dataset.copy)copy(b.dataset.copy==='cap'?m.caption||'':b.dataset.copy==='hash'?m.hashtags||'':[m.caption,m.hashtags].filter(Boolean).join('\n\n'));
+ if(b.dataset.copy)copy(b.dataset.copy==='cap'?m.caption||'':b.dataset.copy==='hash'?h4(m.hashtags):[m.caption,h4(m.hashtags)].filter(Boolean).join('\n\n'));
  if(b.dataset.prev==='sug')prevText(S.canEdit?m.caption||'':'')});
 
 /* download in high quality */
@@ -659,7 +662,7 @@ const ciclo=()=>{clearTimeout(tipT);if(!$('#ov-det').classList.contains('on')){t
  tip.textContent=TIPS[tipN++%TIPS.length];tip.classList.add('on');tipT=setTimeout(()=>{tip.classList.remove('on');tipT=setTimeout(ciclo,2600)},5200)};
 S.liamHola=()=>{tipN=0;clearTimeout(tipT);tip.classList.remove('on');tipT=setTimeout(ciclo,2800);const l=liamRb();if(!l)return;setTimeout(()=>{l.saluda();l.habla(true);setTimeout(()=>l.habla(false),2200)},400)};
 lmic.onclick=()=>{if(!S.dict){$('#my').focus();return}if(listening){stopMic();return}porVoz=true;loye.textContent='Te escucho… 👂';liamRb()?.feliz(3);mic.onclick()};
-const enviaVoz=()=>{if(!porVoz)return;porVoz=false;setTimeout(()=>{if($('#my').value.trim()){loye.textContent='';S.enviar?.()}else loye.textContent='No te he oído bien. Toca el micrófono y vuelve a probar.'},800)};
+const enviaVoz=()=>{if(!porVoz)return;porVoz=false;setTimeout(()=>{if($('#my').value.trim()){loye.textContent='';S.enviar?.()}else loye.textContent='No te he oído bien. Toca el micrófono y vuelve a probar.'},250)};
 new MutationObserver(()=>{const on=mic.classList.contains('on');lmic.classList.toggle('on',on);$('#liam-mic-t').textContent=on?'Te escucho… toca para terminar':'Toca y háblame';if(!on)enviaVoz()}).observe(mic,{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>{const p=!!$('#chat .think');if(p===S._lp)return;S._lp=p;const l=liamRb();if(!l)return;l.piensa(p);if(!p){l.habla(true);setTimeout(()=>l.habla(false),2000)}}).observe($('#chat'),{childList:true,subtree:true});
 
@@ -674,14 +677,14 @@ Pieza: ${m.kind==='video'?'reel de vídeo':'foto'} titulada «${m.title||''}». 
 Texto sugerido actual: ${m.caption||'ninguno'}
 Borrador de los propietarios (puede venir dictado, con muletillas): ${draft||'(sin borrador: propón tú a partir de la pieza)'}
 Red social: ${plat}. Tono pedido: ${tone}.
-${plat==='TikTok'?'En TikTok: más corto, directo y con gancho en las primeras palabras.':plat==='Google'?'Para una publicación de Google Business: sin hashtags, 2-3 frases, menciona la localidad o el barrio del negocio de forma natural si la conoces.':plat==='Facebook'?'Facebook: algo más largo y narrativo, pocos hashtags.':'Instagram: 2-4 frases y 8-12 hashtags locales y de producto.'}
+${plat==='TikTok'?'En TikTok: más corto, directo y con gancho en las primeras palabras.':plat==='Google'?'Para una publicación de Google Business: sin hashtags, 2-3 frases, menciona la localidad o el barrio del negocio de forma natural si la conoces.':plat==='Facebook'?'Facebook: algo más largo y narrativo, pocos hashtags.':'Instagram: 2-4 frases y como máximo 4 hashtags (ciudad, zona y 2 del sector, de los más buscados).'}
 Mantén la idea y los datos del borrador; mejora la redacción, no añadas datos nuevos.
 Responde SOLO con JSON: {"opciones":[{"angulo":"en 3 palabras","texto":"...","hashtags":"#... #..."}],"consejo":"una frase sobre cuándo o cómo publicarlo"} con exactamente 3 opciones distintas.`;
  try{const r=await S.sample(prompt,{modelTier:'default',cache:false});const j=parseJSON(r.text);S.opts=(j.opciones||[]).slice(0,3);
-  $('#opts').innerHTML=S.opts.map((o,i)=>`<div class="opt"><b>${esc(o.angulo||'Opción '+(i+1))}</b><div class="txt">${esc(o.texto)}</div><div class="hash">${esc(o.hashtags||'')}</div><div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`).join('')+(j.consejo?`<p class="note">Consejo: ${esc(j.consejo)}</p>`:'');
+  $('#opts').innerHTML=S.opts.map((o,i)=>`<div class="opt"><b>${esc(o.angulo||'Opción '+(i+1))}</b><div class="txt">${esc(o.texto)}</div><div class="hash">${esc(h4(o.hashtags))}</div><div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`).join('')+(j.consejo?`<p class="note">Consejo: ${esc(j.consejo)}</p>`:'');
  }catch(e){$('#opts').innerHTML=`<p class="note">${e?.code==='rate_limited'?'La IA está ocupada, probad en un minuto.':'No salió bien esta vez. Pulsad de nuevo.'}</p>`;if(e?.code==='not_granted')document.body.classList.add('no-ai')}
  btn.disabled=false};
-$('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.opts)return;const i=+(b.dataset.oc??b.dataset.op??b.dataset.os),o=S.opts[i];if(!o)return;const full=[o.texto,o.hashtags].filter(Boolean).join('\n\n');
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.opts)return;const i=+(b.dataset.oc??b.dataset.op??b.dataset.os),o=S.opts[i];if(!o)return;const full=[o.texto,h4(o.hashtags)].filter(Boolean).join('\n\n');
  if('oc' in b.dataset)copy(full);if('op' in b.dataset)prevText(o.texto);if('os' in b.dataset)saveVer(o.texto,o.hashtags)});
 
 /* saved versions */
@@ -720,8 +723,8 @@ const upOne=async(f,uso,ai,say)=>{if(f.size>1500*1048576){say(`Pesa ${(f.size/10
  const doc={kind,uso,carpeta:uso==='animacion'?'':$(kind==='video'?'#s-cv':'#s-cf').value,title:nice(f.name)||'Sin título',notes:'',assetId:a.id,posterId,contentType:a.contentType||f.type,size:a.sizeBytes||f.size,createdAt:Date.now(),caption:'',hashtags:'',hora:''};
  if(uso!=='animacion'&&ai&&S.sample){say('La IA escribe el texto…');
   try{const lim=await S.sample.limits?.().catch(()=>null);
-   const r=await S.sample(`${BRAND}\n\nVamos a publicar ${kind==='video'?'un reel (te paso un fotograma)':'esta foto'}. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto y bonito de la pieza, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases","hashtags":"8-12 hashtags separados por espacios, mezcla de locales y del sector","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{modelTier:'default',cache:false,...(lim?.images&&img?{images:[img]}:{})});
-   const j=parseJSON(r.text);Object.assign(doc,{title:String(j.title||doc.title).slice(0,80),caption:String(j.caption||''),hashtags:String(j.hashtags||''),hora:String(j.hora||'')})}catch{say('Sin texto de la IA, se guarda igual…')}}
+   const r=await S.sample(`${BRAND}\n\nVamos a publicar ${kind==='video'?'un reel (te paso un fotograma)':'esta foto'}. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto y bonito de la pieza, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases","hashtags":"como máximo 4 hashtags separados por espacios: la ciudad, la zona y 2 del sector de los más buscados","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{modelTier:'default',cache:false,...(lim?.images&&img?{images:[img]}:{})});
+   const j=parseJSON(r.text);Object.assign(doc,{title:String(j.title||doc.title).slice(0,80),caption:String(j.caption||''),hashtags:h4(j.hashtags),hora:String(j.hora||'')})}catch{say('Sin texto de la IA, se guarda igual…')}}
  await S.db.collection('media').add(doc);
  if(uso==='animacion'){const hero=[...(Array.isArray(S.site.hero)?S.site.hero:[]),{id:a.id,kind}];S.site={...S.site,hero};await S.db.doc('config/site').set({hero,updatedAt:Date.now()}).catch(()=>{})}
  say(uso==='animacion'?'Listo · en la portada':'Listo · publicado')};
@@ -905,16 +908,16 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  const enviar=async()=>{const m=S.cur,txt=$('#my').value.trim();if(!m)return;if(!txt&&S.chat.length){$('#my').focus();return}
   const plat=chip('#plat'),tone=chip('#tone'),btn=$('#improve');
   S.chat.push({role:'user',content:txt||'Escríbenos tú un texto para esta pieza.'});$('#my').value='';pintaChat();
-  $('#chat').insertAdjacentHTML('beforeend','<div class="bub ia"><span class="think"><i></i><i></i><i></i></span></div>');$('#chat').scrollTop=1e9;btn.disabled=true;
-  const sistema=`Eres Liam, el asistente del estudio, conversando con los propietarios del negocio como un compañero creativo en un chat. Pieza: ${m.kind==='video'?'reel de vídeo':m.kind==='carrusel'?'carrusel de fotos':'foto'}${m.nombre?' de «'+m.nombre+'»':''}. Te adjunto la imagen: úsala para que el texto encaje con lo que se ve.
-Red social elegida: ${plat}. Tono elegido: ${tone}. ${plat==='TikTok'?'TikTok: corto, directo y con gancho.':plat==='Google'?'Google Business: sin hashtags, 2-3 frases.':plat==='Facebook'?'Facebook: algo más narrativo, pocos hashtags.':'Instagram: 2-4 frases y 8-12 hashtags.'}
+  $('#chat').insertAdjacentHTML('beforeend','<div class="bub ia escribiendo"><span class="think"></span><span class="pluma">✍️</span> <b>Estoy escribiendo tu descripción…</b><small id="esc-paso">Un momento, enseguida la tienes.</small></div>');{const pasos=['Leyendo lo que me has dicho…','Mirando tu '+(m.kind==='video'?'reel':'foto')+'…','Dándole el toque final…'];let k=0;const t=setInterval(()=>{const e=$('#esc-paso');if(!e){clearInterval(t);return}e.textContent=pasos[k++%pasos.length]},1800)}$('#chat').scrollTop=1e9;btn.disabled=true;
+  const sistema=`Eres Liam, el asistente del estudio, conversando con los propietarios del negocio como un compañero creativo en un chat. Pieza: ${m.kind==='video'?'reel de vídeo':m.kind==='carrusel'?'carrusel de fotos':'foto'}${m.nombre?' de «'+m.nombre+'»':''}. ${m.nombre?'':'Te adjunto la imagen: úsala para que el texto encaje con lo que se ve.'}
+Red social elegida: ${plat}. Tono elegido: ${tone}. ${plat==='TikTok'?'TikTok: corto, directo y con gancho.':plat==='Google'?'Google Business: sin hashtags, 2-3 frases.':plat==='Facebook'?'Facebook: algo más narrativo, pocos hashtags.':'Instagram: 2-4 frases y como máximo 4 hashtags, separados del texto.'}
 LA IDEA DE ELLOS MANDA: lo que escriben o dictan es la idea central del post. Tu trabajo es AMPLIFICARLA y MEJORARLA, nunca sustituirla: conserva su mensaje, su intención, sus datos, sus palabras clave y el orden de lo que es importante para ellos. Mejora la redacción, añade un gancho en la primera línea, frases claras, emojis según el tono y una llamada a la acción, y los hashtags. Si su idea choca con lo que tú propondrías, gana SIEMPRE su idea. Si ya traen un texto casi hecho, púlelo con cambios mínimos y respeta su voz. Tus sugerencias extra van solo en «respuesta», como propuesta opcional, nunca metidas en el texto sin que lo pidan.
 Cómo conversar: entiende lo que quieren aunque lo digan dictado, con muletillas o a medias. Usa SUS nombres de productos y servicios (si dicen cómo se llama algo, ese es el nombre; si no lo dicen, no le pongas nombre: descríbelo). Si les falta algo esencial, pregunta UNA sola cosa breve; si no, dales ya el texto listo para copiar y pegar. Si piden cambios («más corto», «sin emojis», «di que es el sábado»), rehaz el texto aplicándolos. No inventes precios, fechas, promociones ni datos.
 Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","texto":"el post completo listo para copiar, o vacío si aún preguntas","hashtags":"hashtags o vacío"}`;
-  const imagen=await S.fotoMini(m).catch(()=>'');
+  const imagen=m.nombre?'':await S.fotoMini(m).catch(()=>'');
   try{const r=await api('POST','/api/ia',{sistema,imagen,messages:S.chat.map(x=>({role:x.role,content:x.role==='user'?x.content:[x.respuesta,x.texto,x.hashtags].filter(Boolean).join('\n\n')}))});
-   const j=pideJSON(r.text);S.chat.push({role:'assistant',respuesta:String(j.respuesta||''),texto:String(j.texto||''),hashtags:String(j.hashtags||'')});
-   if(j.texto)prevText(String(j.texto))}
+   const j=pideJSON(r.text),sh=sinHash(j.texto);S.chat.push({role:'assistant',respuesta:String(j.respuesta||''),texto:sh.texto,hashtags:h4(String(j.hashtags||'')+' '+sh.tags)});
+   if(sh.texto)prevText(sh.texto)}
   catch(e){S.chat.push({role:'assistant',respuesta:'No me ha llegado bien. ¿Me lo repetís?'})}
   btn.disabled=false;pintaChat()};
  $('#improve').onclick=enviar;S.enviar=enviar;
@@ -937,8 +940,8 @@ Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","tex
   const say=qRow({name:`Carrusel de ${fotos.length} fotos`});try{const assets=[];let n=0;
    for(const f of fotos){say(`Subiendo foto ${++n} de ${fotos.length}…`);const a=await S.assets.upload(f);assets.push({assetId:a.id,contentType:a.contentType||f.type,size:a.sizeBytes||f.size})}
    const doc={kind:'carrusel',uso:'entrega',carpeta:$('#s-cc').value,title:nice(fotos[0].name)||'Carrusel',notes:'',assetId:assets[0].assetId,posterId:'',assets,contentType:assets[0].contentType,size:assets.reduce((x,a)=>x+a.size,0),createdAt:Date.now(),caption:'',hashtags:'',hora:''};
-   if($('#s-ai').checked){say('La IA escribe el texto…');try{const img=await small(fotos[0]);const r=await S.sample(`Vamos a publicar un carrusel de ${fotos.length} fotos; te paso la primera. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases, invitando a deslizar","hashtags":"8-12 hashtags","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{images:img?[img]:[]});
-    const j=parseJSON(r.text);Object.assign(doc,{title:String(j.title||doc.title).slice(0,80),caption:String(j.caption||''),hashtags:String(j.hashtags||''),hora:String(j.hora||'')})}catch{}}
+   if($('#s-ai').checked){say('La IA escribe el texto…');try{const img=await small(fotos[0]);const r=await S.sample(`Vamos a publicar un carrusel de ${fotos.length} fotos; te paso la primera. Mírala bien.\nResponde SOLO con JSON: {"title":"título corto, máx. 5 palabras","caption":"texto del post para Instagram, 2-4 frases, invitando a deslizar","hashtags":"como máximo 4 hashtags: la ciudad, la zona y 2 del sector de los más buscados","hora":"mejor día y hora para publicarlo y por qué, una frase"}`,{images:img?[img]:[]});
+    const j=parseJSON(r.text);Object.assign(doc,{title:String(j.title||doc.title).slice(0,80),caption:String(j.caption||''),hashtags:h4(j.hashtags),hora:String(j.hora||'')})}catch{}}
    await S.db.collection('media').add(doc);say('Listo · carrusel publicado');toast('Carrusel publicado')}catch(e){say('Error al subir: prueba otra vez')}};
  const addFiles2=fs=>{if($('#s-uso').value==='carrusel')subeCarrusel(fs);else addFiles(fs)};
  $('#s-file').onchange=e=>{addFiles2([...e.target.files]);e.target.value=''};
@@ -1395,7 +1398,7 @@ const TIPS={videos:'Aquí están vuestros reels 🎬 Tocad uno para descargarlo 
 const seccion=()=>{const k=(location.hash||'#inicio').slice(1);rb.salta();if(TIPS[k]&&!localStorage.getItem('rb-tip-'+k)){localStorage.setItem('rb-tip-'+k,'1');setTimeout(()=>dice(esc(TIPS[k]),6),500)}};
 addEventListener('hashchange',seccion);
 // Con la IA: piensa mientras escribe y habla cuando contesta.
-const vigila=()=>{const p=!!document.querySelector('#chat .think, #opts .think');if(p!==vigila.p){vigila.p=p;rb.piensa(p);if(p){callar();dice('Déjame pensar… 🤔',30)}else{callar();rb.feliz(2);dice('¡Listo! Mirad lo que he escrito ✨',3)}}};
+const vigila=()=>{const p=!!document.querySelector('#chat .think, #opts .think');if(p!==vigila.p){vigila.p=p;rb.piensa(p);if(p){callar();dice('Escribiendo tu descripción… ✍️',30)}else{callar();rb.feliz(2);dice('¡Listo! Mirad lo que he escrito ✨',3)}}};
 vigila.p=false;new MutationObserver(vigila).observe(document.body,{subtree:true,childList:true});
 // Al tocarlo: da la vuelta, saluda y dice qué toca publicar.
 caja.querySelector('.rb-cuerpo').onclick=()=>{rb.gira();setTimeout(()=>rb.saluda(),1300);
@@ -1418,12 +1421,12 @@ const hoyF=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFu
 const fl=f=>new Date(f+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long'});
 let PLAN=null,espera=null;
 const hueco=(h,pasado)=>{const img=h.mini?`<button class="cal-mini" data-open="${escH(h.mediaId)}" aria-label="Ver ${escH(h.titulo)}"><img src="/m/${encodeURIComponent(h.mini)}" alt="" loading="lazy"></button>`:'<div class="cal-mini cal-sin">Nuevo</div>';
- const copia=[h.texto,h.hashtags].filter(Boolean).join('\n\n');
+ const copia=[h.texto,h4(h.hashtags)].filter(Boolean).join('\n\n');
  return `<div class="cal-h${h.hecho?' hecho':''}" data-h="${escH(h.id)}"><div class="cal-hora"><b>${escH(h.hora)}</b><span class="cal-t cal-${h.tipo}">${N[h.tipo]||h.tipo}</span></div>${img}
  <div class="cal-c">${h.titulo?`<h4>${escH(h.titulo)}</h4>`:`<h4>${h.tema?escH(h.tema):'Contenido nuevo'}</h4>`}
  ${h.guia?`<p class="cal-guia">${escH(h.guia)}</p>`:''}
  ${h.idea?`<p class="cal-idea">${h.tipo==='historia'?'💡 ':'🎬 '}${escH(h.idea)}</p>`:''}
- ${h.texto?`<p class="cal-txt">${escH(h.texto)}</p>`:''}${h.hashtags?`<p class="cal-hash">${escH(h.hashtags)}</p>`:''}
+ ${h.texto?`<p class="cal-txt">${escH(h.texto)}</p>`:''}${h.hashtags?`<p class="cal-hash">${escH(h4(h.hashtags))}</p>`:''}
  <div class="row">${copia?`<button class="sm" data-cal="copia">Copiar texto</button>`:''}${h.mediaId?`<button class="sm" data-open="${escH(h.mediaId)}">Ver pieza</button>`:''}<button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Publicado':'Ya lo he publicado'}</button></div></div></div>`};
 const pinta=()=>{const p=PLAN;if(!p){box.innerHTML='<p class="note">Preparando vuestro calendario de esta semana… tarda unos segundos.</p>';return}
  const hoy=hoyF(),fin=p.dias[6].fecha,H=p.horas||{},hh=t=>H[t]?`${escH(H[t].lab)}<small>laborables</small>${escH(H[t].fin)}<small>fin de semana</small>`:'';
@@ -1500,7 +1503,7 @@ const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;ret
 const pintaTodo=()=>{pinta();pintaHoy()};window.FMS_CAL={plan:()=>PLAN};
 const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pintaTodo();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
 const clic=async ev=>{const b=ev.target.closest('[data-cal]');if(!b)return;const q=b.dataset.cal,el=b.closest('[data-h]'),h=el&&PLAN.dias.flatMap(d=>d.huecos).find(x=>x.id===el.dataset.h);
- try{if(q==='copia'){await navigator.clipboard.writeText([h.texto,h.hashtags].filter(Boolean).join('\n\n'));toast('Texto copiado ✓');window.Robocito?.asoma('¡Copiado! Ahora a Instagram 📸')}
+ try{if(q==='copia'){await navigator.clipboard.writeText([h.texto,h4(h.hashtags)].filter(Boolean).join('\n\n'));toast('Texto copiado ✓');window.Robocito?.asoma('¡Copiado! Ahora a Instagram 📸')}
   if(q==='hecho'){const r=await api('POST','/hecho',{id:h.id,hecho:!h.hecho});Object.assign(h,r.hueco);pintaTodo();if(h.hecho)window.Robocito?.asoma('¡Bien hecho! 🎉');toast(h.hecho?'Apuntado como publicado ✓':'Desmarcado')}
   if(q==='rehacer'){if(!confirm('¿Rehacer el calendario de esta semana? Se vuelven a elegir piezas y textos.'))return;PLAN=null;pintaTodo();await api('POST','/rehacer');setTimeout(carga,6000)}}
  catch(e){toast(e.message||'No se pudo')}};
@@ -1518,7 +1521,7 @@ const escH=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const api=(m,r,b,bin)=>fetch('/api/c/'+encodeURIComponent(CLI)+'/ig'+r,{method:m,credentials:'same-origin',headers:b?{'content-type':bin?'image/jpeg':'application/json'}:{},body:b?(bin?b:JSON.stringify(b)):undefined}).then(async x=>{const j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.error||'No se pudo');return j});
 const fecha=t=>new Date(t).toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const esAdmin=()=>document.body.classList.contains('admin');
-const textoDe=m=>[m.caption||'',m.hashtags||''].map(x=>String(x).trim()).filter(Boolean).join('\n\n');
+const textoDe=m=>[m.caption||'',h4(m.hashtags)].map(x=>String(x).trim()).filter(Boolean).join('\n\n');
 const p2=n=>String(n).padStart(2,'0');
 const porDefecto=m=>{const d=new Date(Date.now()+36e5);const h=/(\d{1,2})[:.h](\d{2})/.exec(m.hora||'');if(h){d.setHours(+h[1],+h[2],0,0);if(d<Date.now()+6e5)d.setDate(d.getDate()+1)}else d.setMinutes(0,0,0);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
 const cuenta=t=>{const n=(t.match(/#[^\s#]+/g)||[]).length;return `${t.length} / 2.200 caracteres · ${n} / 30 hashtags`};

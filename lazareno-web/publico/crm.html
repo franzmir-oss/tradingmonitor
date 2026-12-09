@@ -770,11 +770,11 @@ const bibIA = async () => {
     const imagen = await bibImagen(m), idea = $("#bib-e-idea").value.trim();
     const prompt = `Prepara la publicación de esta pieza (${{ video: "un reel de vídeo", carrusel: "un carrusel de fotos", foto: "una foto" }[m.kind]}) para las redes del negocio.` +
       (m.title ? ` Título actual: «${m.title}».` : "") + (m.caption ? ` Texto actual: «${m.caption.slice(0, 600)}».` : "") + (idea ? ` Idea del gestor: ${idea}.` : "") +
-      ` Responde SOLO con un objeto JSON válido, sin nada más, con estas claves: "titulo" (máx. 6 palabras, sin comillas ni emojis), "texto" (descripción lista para Instagram, 2-4 frases, cercana, con 1-3 emojis y una llamada a la acción), "hashtags" (8-12 hashtags separados por espacios) y "hora" (mejor día y hora para publicarlo, breve).`;
+      ` Responde SOLO con un objeto JSON válido, sin nada más, con estas claves: "titulo" (máx. 6 palabras, sin comillas ni emojis), "texto" (descripción lista para Instagram, 2-4 frases, cercana, con 1-3 emojis y una llamada a la acción), "hashtags" (como máximo 4 hashtags separados por espacios: la ciudad, la zona y 2 del sector de los más buscados en Instagram) y "hora" (mejor día y hora para publicarlo, breve).`;
     const { text } = await pide("POST", `/api/c/${BIB.cli}/ia`, { prompt, imagen });
     const j = JSON.parse((String(text).match(/\{[\s\S]*\}/) || ["{}"])[0]);
     const pon = (sel, v) => { if (!v) return; const el = $(sel); el.value = String(v).trim(); el.closest(".bib-f").classList.remove("nuevo"); void el.offsetWidth; el.closest(".bib-f").classList.add("nuevo"); };
-    const tags = (Array.isArray(j.hashtags) ? j.hashtags : String(j.hashtags || "").split(/[\s,]+/)).map((x) => String(x).trim().replace(/^#*/, "")).filter(Boolean).map((x) => "#" + x.replace(/\s+/g, "")).join(" ");
+    const tags = (Array.isArray(j.hashtags) ? j.hashtags : String(j.hashtags || "").split(/[\s,]+/)).map((x) => String(x).trim().replace(/^#*/, "")).filter(Boolean).map((x) => "#" + x.replace(/\s+/g, "")).slice(0, 4).join(" ");
     pon("#bib-e-t", j.titulo); pon("#bib-e-c", j.texto); pon("#bib-e-ht", tags); pon("#bib-e-ho", j.hora);
     toast(j.titulo || j.texto ? "Propuesta lista · revisa y pulsa Guardar" : "La IA no devolvió una propuesta clara; prueba otra vez");
   } catch (err) { toast(err.message || "La IA no respondió"); }

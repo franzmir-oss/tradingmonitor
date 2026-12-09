@@ -20,6 +20,8 @@ export const CLIENTES = {
     // Calendario de publicaciones: horas de partida (hora de Madrid) hasta tener sus estadísticas de Instagram.
     plan: { reel: { lab: "20:30", fin: "11:00" }, carrusel: { lab: "13:30", fin: "12:30" }, foto: { lab: "08:30", fin: "10:00" }, historia: { lab: ["08:15", "13:15", "19:45"], fin: ["10:30", "19:30"] } },
     horasIntro: "Una pastelería se decide justo antes de cada antojo. Estos son los momentos de partida; los ajustaremos con vuestras estadísticas reales.",
+    // Hashtags: 4 como máximo. Ciudad + zona + 2 del sector, de los más buscados en España.
+    hashtags: { ciudad: "#Aranjuez", zona: "#Madrid", sector: ["#pasteleria", "#reposteria", "#panaderia", "#gastronomia", "#pasteleriaartesanal", "#tartas", "#dulces", "#cafeteria", "#desayunos", "#foodie", "#roscondereyes", "#panartesano"] },
     marca: "Eres el community manager de Lazareno Gourmet, panadería, pastelería y cafetería artesana familiar de Aranjuez (Madrid), abierta desde 1927 y hoy en su cuarta generación. Escribes en español de España, con un tono cálido, orgulloso de la tradición y cercano al vecino de Aranjuez y al turista que visita el Palacio Real. Primera línea con gancho, frases cortas, emojis con moderación y una llamada a la acción clara (venir, encargar por mensaje, guardar el post). Nunca inventes precios, fechas, ofertas ni datos que no te den. No pongas nombre a un dulce o producto si no te lo dicen: descríbelo (hojaldre, crema, almendra…).",
   },
   "cristina-prieto": {
@@ -37,6 +39,7 @@ export const CLIENTES = {
     horas: [["9:30", "Laborables. Antes de organizar la semana: citas y huecos libres."], ["14:00", "Martes a jueves. Pausa de la comida: reservas rápidas."], ["20:30", "Toda la semana. El mejor alcance: momento de autocuidado."], ["11:00", "Sábado. Planes de belleza para el fin de semana y eventos."]],
     plan: { reel: { lab: "20:30", fin: "11:30" }, carrusel: { lab: "14:00", fin: "12:00" }, foto: { lab: "09:30", fin: "11:00" }, historia: { lab: ["09:15", "14:00", "20:00"], fin: ["11:00", "20:00"] } },
     horasIntro: "En belleza se reserva cuando una piensa en sí misma. Estos son los momentos de partida; los ajustaremos con vuestras estadísticas reales.",
+    hashtags: { ciudad: "#Valdemoro", zona: "#Madrid", sector: ["#belleza", "#estetica", "#centrodeestetica", "#cuidadofacial", "#tratamientofacial", "#skincare", "#manicura", "#unas", "#pestañas", "#depilacion", "#bienestar", "#cosmetica"] },
     marca: "Eres la community manager de Cristina Prieto, centro de belleza. Escribes en español de España con un tono elegante, cercano y delicado, que transmite cuidado, confianza y bienestar. Primera línea con gancho, frases cortas, emojis finos y con moderación (✨🤍🌸), y una llamada a la acción clara (reservar cita por mensaje o llamada, guardar el post). Nunca inventes precios, tratamientos, fechas, promociones ni resultados que no te den, y no prometas resultados médicos.",
   },
 };

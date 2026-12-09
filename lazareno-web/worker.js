@@ -98,7 +98,7 @@ async function muse(env, system, messages, imagen) {
   // Si el modelo no acepta la foto, lo intenta solo con el texto.
   try { return await pide(!!imagen); } catch (e) { if (!imagen || e.status !== 400) throw e; return await pide(false); }
 }
-async function ia(env, { system = "", messages, imagen = null }) {
+async function ia(env, { system = "", messages, imagen = null, max = 1500 }) {
   if (env.META_MODEL_KEY) {
     // Sin saldo, clave mal, modelo no disponible o servicio caído: sigue con la siguiente IA.
     try { const t = await muse(env, system, messages, imagen); if (t) { iaUltima = "muse"; return t; } } catch (e) { iaUltima = "muse-fallo: " + String(e.message || e).slice(0, 160); }
@@ -117,13 +117,13 @@ async function ia(env, { system = "", messages, imagen = null }) {
     try {
       const bytes = [...Uint8Array.from(atob(imagen), (c) => c.charCodeAt(0))];
       const prompt = sis + "\n\n" + messages[0].content;
-      const pide = () => env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt, image: bytes, max_tokens: 900 });
+      const pide = () => env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt, image: bytes, max_tokens: Math.min(max, 900) });
       let r;
       try { r = await pide(); } catch (e) { if (!/agree/i.test(String(e))) throw e; await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt: "agree" }); r = await pide(); }
       if (r?.response) { iaUltima = "workers-ai"; return typeof r.response === "string" ? r.response : JSON.stringify(r.response); }
     } catch {}
   }
-  const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sis }, ...messages], max_tokens: 1500 });
+  const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sis }, ...messages], max_tokens: max });
   iaUltima = "workers-ai";
   return typeof r.response === "string" ? r.response : JSON.stringify(r.response);
 }
@@ -290,7 +290,9 @@ const mejorHora = (posts, tipo) => {
 // «#a #b», «a, b c», ["a b", "#c"] → «#a #bc #c»: cada hashtag de varias palabras queda junto.
 const limpiaHashtags = (x) => { const t = Array.isArray(x) ? x.join(",") : String(x); const l = t.includes("#") ? t.split("#") : t.includes(",") ? t.split(",") : t.split(/\s+/);
   const vacias = new Set(["de", "del", "en", "el", "la", "los", "las", "y", "o", "con", "por", "para", "un", "una", "a", "al"]);
-  return [...new Set(l.map((w) => w.replace(/[^\p{L}\p{N}_]/gu, "")).filter((w) => w && !vacias.has(w.toLowerCase())))].slice(0, 10).map((w) => "#" + w).join(" "); };
+  return [...new Set(l.map((w) => w.replace(/[^\p{L}\p{N}_]/gu, "")).filter((w) => w && !vacias.has(w.toLowerCase())))].slice(0, 4).map((w) => "#" + w).join(" "); };
+// Regla de hashtags de cada cliente: 4 como máximo, ciudad + zona + 2 del sector.
+const reglaHashtags = (C) => { const h = C?.hashtags; if (!h) return "HASHTAGS: como máximo 4, nunca más."; return `HASHTAGS: como máximo 4, NUNCA más. Elige los más potentes para Instagram y el SEO local: 1) ${h.ciudad} (siempre), 2) ${h.zona}, 3 y 4) los dos del sector que mejor encajen con lo que se ve, de esta lista de los más buscados en España: ${h.sector.join(" ")}. Nada de hashtags inventados, largos o con frases.`; };
 const conTiempo = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error("tiempo")), ms))]);
 const jsonLista = (t) => { try { const m = String(t).match(/\[[\s\S]*\]/); return m ? JSON.parse(m[0]) : []; } catch { return []; } };
 async function generaPlan(env, cli) {
@@ -362,7 +364,7 @@ async function generaPlan(env, cli) {
   const ctx = recientes.length ? "\nYa publicado hace poco en su Instagram (no repitas estos temas ni frases): " + JSON.stringify(recientes) : "";
   const pFeed = `Prepara el texto de Instagram de cada publicación de esta semana. Si la pieza ya tiene texto, mejóralo sin cambiar lo que dice. Si no hay pieza (titulo vacío), en "idea" propón qué grabar o fotografiar y deja "texto" con un borrador. Si hay "tema", el texto y la idea tratan exactamente de ese tema. Respeta la "guia" de cada publicación.${ctx}
 Publicaciones: ${JSON.stringify(feed.map((h, i) => ({ i, dia: NOMBRES_DIA[feedDia[i]], hora: h.hora, formato: h.tipo, titulo: h.titulo, tema: h.tema || "", guia: h.guia || "", texto_actual: h.texto.slice(0, 400) })))}
-En "hashtags" pon una lista de 5 a 8 hashtags, cada uno empezando por # y sin espacios (ej.: "#pasteleriaartesana", "#aranjuez").
+En "hashtags" pon una lista de 4 hashtags como máximo, cada uno empezando por # y sin espacios. ${reglaHashtags(C)}
 Responde SOLO con un JSON válido: [{"i":0,"texto":"pie de foto listo para publicar: 2 a 4 frases, cercano, con una llamada a la acción","hashtags":["#unapalabra","#otrohashtag"],"idea":""}]`;
   const pHist = `Prepara cada historia de Instagram de esta semana. Cada una tiene su "guia" (para qué sirve ese bloque): respétala. Si "adelanto" es true, va justo antes de la publicación del día y lleva a reservar. Si hay "tema", va de ese tema. Si "recuerdo" es true, la pieza ya se publicó en el feed: dale una segunda vida en historias (encuesta, pregunta, cuenta atrás, «¿lo has probado?»…), sin repetir el mismo texto. Si no, es un adelanto de la publicación del día.${ctx}
 Historias: ${JSON.stringify(hist.map((h, i) => ({ i, dia: NOMBRES_DIA[histDia[i]], hora: h.hora, pieza: h.titulo, guia: h.guia || "", tema: h.tema || "", adelanto: !!h.adelanto, recuerdo: h.recuerdo })))}
@@ -753,8 +755,8 @@ export default {
       if (!msgs[0].content || JSON.stringify(msgs).length > 40000) return json({ error: "Pregunta vacía o demasiado larga" }, 400);
       while (msgs.length && msgs[0].role !== "user") msgs.shift();
       const site = (await pideDB("leer", {})).site || {};
-      const system = [CLIENTES[cli].marca, site.conocimiento ? "Lo que debes saber de este negocio (datos fiables: respétalos siempre; el enfoque del texto lo marca la idea que te den los propietarios):\n" + site.conocimiento : "", String(sistema).slice(0, 4000)].filter(Boolean).join("\n\n");
-      try { return json({ text: await ia(env, { system, messages: msgs, imagen: imagen || null }) }); }
+      const system = [CLIENTES[cli].marca, reglaHashtags(CLIENTES[cli]), site.conocimiento ? "Lo que debes saber de este negocio (datos fiables: respétalos siempre; el enfoque del texto lo marca la idea que te den los propietarios):\n" + site.conocimiento : "", String(sistema).slice(0, 4000)].filter(Boolean).join("\n\n");
+      try { return json({ text: await ia(env, { system, messages: msgs, imagen: imagen || null, max: 900 }) }); }
       catch (e) { return json({ error: "La IA no respondió: " + String(e.message || e).slice(0, 200) }, 502); }
     }
     return json({ error: "No existe" }, 404);
