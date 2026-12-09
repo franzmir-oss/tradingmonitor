@@ -283,6 +283,9 @@ const mejorHora = (posts, tipo) => {
   const mejor = Object.entries(g).filter(([, v]) => v.length >= 2).map(([h, v]) => [Number(h), v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1])[0];
   return mejor ? String(mejor[0]).padStart(2, "0") + ":00" : null;
 };
+// «#a #b», «a, b c», ["a b", "#c"] → «#a #bc #c»: cada hashtag de varias palabras queda junto.
+const limpiaHashtags = (x) => { const t = Array.isArray(x) ? x.join(",") : String(x); const l = t.includes("#") ? t.split("#") : t.includes(",") ? t.split(",") : t.split(/\s+/);
+  return [...new Set(l.map((w) => w.replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean))].slice(0, 10).map((w) => "#" + w).join(" "); };
 const conTiempo = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error("tiempo")), ms))]);
 const jsonLista = (t) => { try { const m = String(t).match(/\[[\s\S]*\]/); return m ? JSON.parse(m[0]) : []; } catch { return []; } };
 async function generaPlan(env, cli) {
@@ -327,7 +330,7 @@ Responde SOLO con un JSON válido: [{"i":0,"texto":"pie de foto listo para publi
 Historias: ${JSON.stringify(hist.map((h, i) => ({ i, dia: dias[i].nombre, hora: h.hora, pieza: h.titulo, recuerdo: h.recuerdo })))}
 Responde SOLO con un JSON válido: [{"i":0,"idea":"qué poner en la historia y qué sticker usar, una frase","texto":"texto corto sobre la imagen, máximo 12 palabras"}]`;
   const [rf, rh] = await Promise.all([pFeed, pHist].map((pr) => conTiempo(ia(env, { system, messages: [{ role: "user", content: pr }] }), 22000).then(jsonLista).catch(() => [])));
-  for (const x of rf) { const h = feed[Number(x.i)]; if (!h) continue; if (x.texto) h.texto = String(x.texto).slice(0, 2000); if (x.hashtags) h.hashtags = (Array.isArray(x.hashtags) ? x.hashtags.join(" ") : String(x.hashtags)).split(/[\s,]+/).map((w) => w.replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean).slice(0, 10).map((w) => "#" + w).join(" "); if (x.idea) h.idea = String(x.idea).slice(0, 400); }
+  for (const x of rf) { const h = feed[Number(x.i)]; if (!h) continue; if (x.texto) h.texto = String(x.texto).slice(0, 2000); if (x.hashtags) h.hashtags = limpiaHashtags(x.hashtags); if (x.idea) h.idea = String(x.idea).slice(0, 400); }
   for (const x of rh) { const h = hist[Number(x.i)]; if (!h) continue; if (x.idea) h.idea = String(x.idea).slice(0, 300); if (x.texto) h.texto = String(x.texto).slice(0, 200); }
   return { semana, generado: Date.now(), fuente: datos ? "instagram" : "sector", ia: rf.length > 0 || rh.length > 0, horas, dias };
 }
