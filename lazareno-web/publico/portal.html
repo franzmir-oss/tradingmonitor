@@ -239,6 +239,33 @@ footer{background:var(--choc)
 .cal-c h4{margin:2px 0 6px;font:500 15px var(--texto-f)}.cal-idea{margin:0 0 6px;font:400 13.5px/1.5 var(--texto-f)}
 .cal-txt{margin:0 0 6px;font:300 14px/1.55 var(--texto-f);white-space:pre-wrap}.cal-hash{margin:0 0 8px;font:400 12.5px var(--texto-f);opacity:.65}
 .cal-c .sm.on{background:#101820;color:#fff}
+.hoy-escena{position:relative;max-width:1100px;margin:0 auto;padding-top:64px;overflow-x:clip}
+.hoy-tren{position:relative}.hoy-escena .hoy{position:relative;z-index:1}
+.rb-sujeta{position:absolute;right:12%;top:-4px;width:100px;z-index:0;transform:translateY(80px);transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.hoy-escena.arriba .rb-sujeta{transform:none}
+.rb-manos{position:absolute;right:12%;top:52px;width:100px;height:22px;z-index:2;pointer-events:none}
+.rb-mano{position:absolute;top:0;left:0;width:28px;height:21px;border-radius:13px 13px 9px 9px;background:radial-gradient(circle at 38% 30%,#fffaf1,#eadfcb 55%,#c8b89f);box-shadow:0 3px 6px rgba(60,20,30,.25);transform:scale(0);transition:transform .4s cubic-bezier(.3,1.7,.5,1) .35s}
+.rb-mano::before,.rb-mano::after{content:"";position:absolute;bottom:3px;width:2px;height:8px;border-radius:2px;background:rgba(120,90,70,.28)}.rb-mano::before{left:9px}.rb-mano::after{left:16px}
+.rb-mano.d{left:auto;right:0}
+.hoy-escena.arriba .rb-mano{transform:scale(1);animation:rb-agarra 3.4s ease-in-out 1.2s infinite}
+@keyframes rb-agarra{0%,100%{translate:0 0}50%{translate:0 1.5px}}
+.rb-hola{position:absolute;right:calc(12% + 106px);top:4px;z-index:3;max-width:min(240px,60vw);padding:9px 13px;border-radius:16px 16px 4px 16px;background:#fff;color:#2a0a14;font:500 13px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 10px 28px rgba(40,6,16,.18);opacity:0;transform:scale(.85);transform-origin:100% 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.rb-hola.on{opacity:1;transform:none}
+.rb-carro{position:absolute;left:calc(100% + 26px);top:4px;width:140px;height:74px;z-index:2}
+.rb-carro-svg{position:absolute;inset:0;width:140px;height:74px;z-index:1;overflow:visible}
+.rb-conductor{position:absolute;left:24px;top:-62px;width:92px;z-index:0}
+.rb-barra{position:absolute;right:100%;top:38px;width:30px;height:5px;border-radius:3px;background:linear-gradient(#a52a50,#5a0a22);transform-origin:100% 50%;transition:transform .4s,opacity .4s}
+.hoy-escena.suelta .rb-barra{transform:rotate(-35deg);opacity:0}
+.rb-rueda{transform-box:fill-box;transform-origin:50% 50%}
+.hoy-escena.viaje .rb-rueda{animation:rb-rueda .45s linear infinite}
+@keyframes rb-rueda{to{transform:rotate(360deg)}}
+.hoy-escena.viaje .rb-carro-svg{animation:rb-traqueteo .32s ease-in-out infinite}
+@keyframes rb-traqueteo{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.rb-humo{position:absolute;left:-6px;bottom:10px;width:12px;height:12px;border-radius:50%;background:rgba(200,190,180,.7);opacity:0}
+.hoy-escena.viaje .rb-humo{animation:rb-humo .9s ease-out infinite}.hoy-escena.viaje .rb-humo.h2{animation-delay:.45s}
+@keyframes rb-humo{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-26px,-10px) scale(1.8)}}
+body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:none}
+@media(max-width:600px){.rb-sujeta,.rb-manos{right:8%}.rb-hola{right:calc(8% + 104px)}}
 .hoy-wrap{padding:clamp(14px,3vw,26px) clamp(16px,5vw,64px) 0}
 .hoy{max-width:1100px;margin:0 auto;padding:18px 20px;border-radius:24px;background:#fff;box-shadow:0 20px 50px rgba(16,24,32,.1);border:1px solid rgba(16,24,32,.06);color:var(--tinta,#101820)}
 .hoy-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -1280,7 +1307,7 @@ const svg=()=>{const u='rb'+(++n);return `<svg class="rbc" viewBox="0 0 200 250"
 </g></svg>`};
 // Robocito en 3D real: se carga la primera vez que hace falta; si el móvil no tiene 3D, queda el dibujo animado.
 let carga3D=null;
-const pide3D=()=>carga3D||(carga3D=new Promise(ok=>{if(window.Robocito3D)return ok(window.Robocito3D);const e=document.createElement('script');e.src='/robocito3d.js?v=2';e.async=true;e.onload=()=>ok(window.Robocito3D||null);e.onerror=()=>ok(null);document.head.appendChild(e)}));
+const pide3D=()=>carga3D||(carga3D=new Promise(ok=>{if(window.Robocito3D)return ok(window.Robocito3D);const e=document.createElement('script');e.src='/robocito3d.js?v=3';e.async=true;e.onload=()=>ok(window.Robocito3D||null);e.onerror=()=>ok(null);document.head.appendChild(e)}));
 const nuevo=(clases='',opt={})=>{const d=document.createElement('div');d.className='rb-caja '+clases;d.innerHTML=svg();const s=d.firstElementChild;
  d.habla=on=>{if(d._3d){d._3d.habla(on);return}s.classList.toggle('habla',!!on);if(!on){s.classList.add('feliz');clearTimeout(d._f);d._f=setTimeout(()=>s.classList.remove('feliz'),1600)}};
  d.pon=(c,on)=>{if(d._3d){if(c==='feliz')d._3d.feliz(on);if(c==='saluda'&&on)d._3d.saluda();if(c==='mira-i')d._3d.mira(on?-.8:0,0);if(c==='mira-d')d._3d.mira(on?.8:0,0);return}s.classList.toggle(c,on)};
@@ -1306,14 +1333,14 @@ const asoma=async(texto)=>{if(enCurso){enCurso.querySelector('.rb-bocadillo').te
   await sube(14,380,'cubic-bezier(.3,1.6,.5,1)');await espera(700);
   await sube(115,420,'cubic-bezier(.6,-.3,.8,.6)');
  }finally{d.quita();d.remove();enCurso=null;document.body.classList.remove('rb-fuera')}};
-window.Robocito={nuevo,asoma};
+window.Robocito={nuevo,asoma,listo:pide3D};
 })();
 </script>
 <script>
 /* Robocito vive en la web: sigue con la mirada, saluda, explica cada sección, piensa con la IA, se duerme y se despierta. */
 (function(){
 if(!window.Robocito)return;
-const YO={{CLIENTE_JSON}},esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const YO=window.FMS_YO={{CLIENTE_JSON}},esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const caja=document.createElement('div');caja.className='rb-dock';caja.innerHTML='<div class="rb-dice" role="status" aria-live="polite"></div><button class="rb-cuerpo" aria-label="Robocito, vuestro asistente"></button>';
 document.body.appendChild(caja);const rb=Robocito.nuevo('',{fps:40});caja.querySelector('.rb-cuerpo').appendChild(rb);
 const bur=caja.querySelector('.rb-dice');let tBur;
@@ -1321,7 +1348,7 @@ const dice=(html,seg=4.5)=>{bur.innerHTML=html;caja.classList.add('habla');rb.ha
  setTimeout(()=>rb.habla(false),hablar*1000);tBur=setTimeout(()=>caja.classList.remove('habla'),seg*1000)};
 const callar=()=>{clearTimeout(tBur);caja.classList.remove('habla');rb.habla(false)};
 // Saludo según la hora, una vez por visita.
-const hola=()=>{if(sessionStorage.getItem('rb-hola'))return;if(document.querySelector('#avb,.aymodal,.ov.on')){setTimeout(hola,1500);return}sessionStorage.setItem('rb-hola','1');const h=new Date().getHours(),s=h<6?'¡Buenas noches':h<14?'¡Buenos días':h<21?'¡Buenas tardes':'¡Buenas noches';
+const T0=Date.now(),hola=()=>{if(sessionStorage.getItem('rb-hola'))return;if(document.querySelector('#avb,.aymodal,.ov.on')||window.RB_CARTEL_PEND||document.body.classList.contains('rb-en-cartel')||(!window.FMS_CAL?.plan()&&Date.now()-T0<6000)){setTimeout(hola,1500);return}sessionStorage.setItem('rb-hola','1');const h=new Date().getHours(),s=h<6?'¡Buenas noches':h<14?'¡Buenos días':h<21?'¡Buenas tardes':'¡Buenas noches';
  rb.gira();setTimeout(()=>{rb.saluda();dice(`${s}, ${esc(YO.corto||YO.nombre)}! 👋 Soy Robocito. Tocadme si necesitáis algo.`,6)},1300)};setTimeout(hola,1800);
 // Mira hacia donde está el dedo o el ratón.
 let mx=null,my=null,pend=false;
@@ -1385,6 +1412,52 @@ const hoyBox=document.getElementById('hoy-pub');
 const ahoraHM=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
 ahoraHM.menos15=()=>{const d=new Date(Date.now()-15*60e3),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
 const TOCA={reel:'un reel',carrusel:'un carrusel',foto:'una foto',historia:'una historia'};
+// ── Escena de entrada: Robocito trae el cartel en su carrito y luego lo sujeta por detrás ──
+const CARRO=`<div class="rb-conductor"></div><span class="rb-barra"></span><svg class="rb-carro-svg" viewBox="0 0 140 74" aria-hidden="true">
+<defs><linearGradient id="rbcv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b33a5c"/><stop offset=".55" stop-color="#7a122f"/><stop offset="1" stop-color="#4c0719"/></linearGradient>
+<radialGradient id="rbcr" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4a3a40"/><stop offset="1" stop-color="#140409"/></radialGradient>
+<radialGradient id="rbcl" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#f5c542"/></radialGradient></defs>
+<path d="M10 12 Q8 8 13 8 L127 8 Q133 8 131 14 L124 48 Q122 54 115 54 L24 54 Q17 54 16 48 Z" fill="url(#rbcv)"/>
+<rect x="12" y="18" width="117" height="7" rx="3.5" fill="#efe4d1"/>
+<path d="M14 9 L126 9" stroke="#d76a8b" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<circle cx="125" cy="34" r="6" fill="url(#rbcl)"/><circle cx="123.5" cy="32.5" r="1.8" fill="#fff"/>
+<rect x="0" y="36" width="12" height="6" rx="3" fill="#4c0719"/>
+<g class="rb-rueda"><circle cx="38" cy="56" r="15" fill="url(#rbcr)"/><circle cx="38" cy="56" r="6.5" fill="#e9dcc4"/><path d="M38 44 V68 M26 56 H50" stroke="#e9dcc4" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><circle cx="38" cy="56" r="2.6" fill="#8c1739"/></g>
+<g class="rb-rueda"><circle cx="104" cy="56" r="15" fill="url(#rbcr)"/><circle cx="104" cy="56" r="6.5" fill="#e9dcc4"/><path d="M104 44 V68 M92 56 H116" stroke="#e9dcc4" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><circle cx="104" cy="56" r="2.6" fill="#8c1739"/></g>
+</svg><span class="rb-humo"></span><span class="rb-humo h2"></span>`;
+let sujeta=null;
+const montaSujeta=(escena,saluda)=>{if(sujeta||!window.Robocito)return;const s=escena.querySelector('.rb-sujeta');sujeta=Robocito.nuevo('',{fps:40,gira:false});s.appendChild(sujeta);
+ // Sigue con la mirada, sonríe de vez en cuando y, mientras se ve, el Robocito de la esquina descansa.
+ let pend=false,mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;const r=s.getBoundingClientRect();if(!r.width)return;sujeta.mira((mx-(r.left+r.width/2))/(innerWidth*.45),((r.top+r.height*.3)-my)/(innerHeight*.5),2.5)})},{passive:true});
+ setInterval(()=>{if(s.isConnected&&!document.hidden)sujeta.feliz(2.2)},7000);
+ new IntersectionObserver(e=>document.body.classList.toggle('rb-en-cartel',e[0].isIntersecting&&!hoyBox.hidden)).observe(s);
+ if(saluda&&!sessionStorage.getItem('rb-hola')){sessionStorage.setItem('rb-hola','1');const h=new Date().getHours(),t=h<6?'¡Buenas noches':h<14?'¡Buenos días':h<21?'¡Buenas tardes':'¡Buenas noches',b=escena.querySelector('.rb-hola'),Y=window.FMS_YO||{};
+  setTimeout(()=>{b.textContent=`${t}${Y.corto?', '+Y.corto:''}! 👋 Esto es lo que toca hoy.`;b.classList.add('on');sujeta.habla(true);setTimeout(()=>sujeta.habla(false),2600);setTimeout(()=>b.classList.remove('on'),6000)},900)}
+ window.RB_CARTEL_PEND=false};
+const montaEscena=()=>{if(hoyBox.querySelector('.hoy-escena'))return false;
+ hoyBox.innerHTML=`<div class="hoy-escena"><div class="rb-sujeta"></div><div class="rb-manos" aria-hidden="true"><i class="rb-mano"></i><i class="rb-mano d"></i></div><div class="rb-hola" role="status"></div><div class="hoy-tren"><div class="hoy"></div><div class="rb-carro" aria-hidden="true">${CARRO}</div></div></div>`;return true};
+const pausa=t=>new Promise(r=>setTimeout(r,t));
+const entra=async()=>{const escena=hoyBox.querySelector('.hoy-escena'),tren=escena.querySelector('.hoy-tren'),carro=escena.querySelector('.rb-carro'),ini=document.getElementById('v-inicio');
+ const anima=window.Robocito&&!sessionStorage.getItem('rb-cartel')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&ini&&!ini.hidden;
+ sessionStorage.setItem('rb-cartel','1');
+ if(!anima){carro.remove();montaSujeta(escena,false);escena.classList.add('arriba');return}
+ window.RB_CARTEL_PEND=true;
+ // En pantallas estrechas el cartel viaja plegado (más pequeño) para que se vea el carrito, y se despliega al llegar.
+ const r=tren.getBoundingClientRect(),k=Math.max(.45,Math.min(1,(innerWidth-r.left-180)/r.width)),card=escena.querySelector('.hoy'),dx=-(r.left+r.width*k+200);
+ card.style.transformOrigin='0 0';card.style.transform=`scale(${k})`;carro.style.left=(r.width*k+26)+'px';tren.style.transform=`translateX(${dx}px)`;
+ const conductor=Robocito.nuevo('',{fps:50,gira:false});carro.querySelector('.rb-conductor').appendChild(conductor);
+ await Promise.race([Robocito.listo(),pausa(1500)]);await pausa(250);conductor.mira(.95,.1,60);conductor.feliz(8);
+ // Llega remolcando el cartel desde la izquierda.
+ escena.classList.add('viaje');
+ await tren.animate([{transform:`translateX(${dx}px)`},{transform:'translateX(0)'}],{duration:2600,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'}).finished;
+ tren.style.transform='';tren.getAnimations().forEach(a=>a.cancel());
+ // Suelta el cartel, que se asienta, y el carrito sigue su camino hasta salir por la derecha.
+ escena.classList.add('suelta');conductor.salta();
+ card.style.transform='';card.animate(k<.99?[{transform:`scale(${k})`},{transform:'scale(1.02)',offset:.7},{transform:'scale(1)'}]:[{transform:'rotate(0)'},{transform:'rotate(-1.4deg) translateY(-3px)'},{transform:'rotate(.7deg)'},{transform:'rotate(0)'}],{duration:k<.99?700:650,easing:'cubic-bezier(.3,1.2,.5,1)'});
+ await carro.animate([{transform:'translateX(0)'},{transform:`translateX(${innerWidth+220}px)`}],{duration:1200,easing:'cubic-bezier(.55,0,.85,.45)',fill:'forwards'}).finished;
+ conductor.quita();carro.remove();escena.classList.remove('viaje','suelta');
+ // Asoma por detrás del cartel y se agarra al borde con las manitas.
+ montaSujeta(escena,true);await pausa(120);escena.classList.add('arriba')};
 const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;return}
  const hoy=hoyF(),d=p.dias.find(x=>x.fecha===hoy);if(!d){hoyBox.hidden=true;return}
  const hm=ahoraHM(),prox=d.huecos.find(h=>!h.hecho&&h.hora>=hm),quedan=d.huecos.filter(h=>!h.hecho).length;
@@ -1393,10 +1466,10 @@ const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;ret
  const fila=h=>{const pasada=!h.hecho&&h.hora<hm;return `<div class="hoy-l${h.hecho?' ya':''}${h===prox?' ahora':''}" data-h="${escH(h.id)}"><div><b class="h">${escH(h.hora)}</b><br><span class="cal-t cal-${h.tipo}">${N[h.tipo]||h.tipo}</span></div>
   <div><h4>${h.hecho?'✓ ':''}${h.hecho?'Publicado':'Toca '+(TOCA[h.tipo]||h.tipo)}</h4><p>${h.hecho?'¡Bien hecho!':pasada?'Se ha pasado la hora: si aún no está, publicad en cuanto podáis.':'Publicad lo que queráis.'}</p></div>
   <div class="row"><button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Hecho':'Ya está'}</button></div></div>`};
- hoyBox.innerHTML=`<div class="hoy"><div class="hoy-cab"><b><img class="robot" src="/robot-ia.png?v=1" alt="" width="34" height="34">Hoy te toca publicar</b><span>${escH(d.nombre)} · ${fl(d.fecha)}</span></div>
+ const nueva=montaEscena();hoyBox.querySelector('.hoy').innerHTML=`<div class="hoy-cab"><b>Hoy te toca publicar</b><span>${escH(d.nombre)} · ${fl(d.fecha)}</span></div>
  ${d.solo?`<p class="cal-solo" style="margin:0 0 6px">${escH(d.solo)}</p>`:''}${d.huecos.map(fila).join('')}
- <div class="hoy-pie"><span>${quedan?prox?`Lo siguiente: ${escH(TOCA[prox.tipo]||prox.tipo)} a las ${escH(prox.hora)}`:'Te queda algo pendiente de hoy':'¡Todo lo de hoy publicado! 🎉'}</span><a href="#calendario">Ver toda la semana →</a></div></div>`;
- hoyBox.hidden=false};
+ <div class="hoy-pie"><span>${quedan?prox?`Lo siguiente: ${escH(TOCA[prox.tipo]||prox.tipo)} a las ${escH(prox.hora)}`:'Te queda algo pendiente de hoy':'¡Todo lo de hoy publicado! 🎉'}</span><a href="#calendario">Ver toda la semana →</a></div>`;
+ hoyBox.hidden=false;if(nueva)entra()};
 const pintaTodo=()=>{pinta();pintaHoy()};window.FMS_CAL={plan:()=>PLAN};
 const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pintaTodo();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
 const clic=async ev=>{const b=ev.target.closest('[data-cal]');if(!b)return;const q=b.dataset.cal,el=b.closest('[data-h]'),h=el&&PLAN.dias.flatMap(d=>d.huecos).find(x=>x.id===el.dataset.h);

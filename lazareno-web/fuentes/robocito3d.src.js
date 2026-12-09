@@ -146,7 +146,7 @@ function crea(cont, opt = {}) {
     if (est.piensa) R.antena.rotation.z = Math.sin(t * 9) * 0.25;
     if (est.piensa) est.miraObj = [0.45, 0.7]; else if (est.duerme) est.miraObj = [0, -0.6];
     if (est.auto && !est.piensa && !est.duerme && t > est.miraHasta) { proxMira -= dt; if (proxMira < 0) { proxMira = 1.6 + Math.random() * 2.4; est.miraObj = Math.random() < 0.35 ? [0, 0] : [(Math.random() - 0.5) * 1.4, (Math.random() - 0.3) * 0.6]; }
-} if (est.auto && !est.duerme && !est.piensa) { proxGiro -= dt; if (proxGiro < 0 && !est.habla) { proxGiro = 18 + Math.random() * 14; api.gira(); } }
+} if (est.auto && opt.gira !== false && !est.duerme && !est.piensa) { proxGiro -= dt; if (proxGiro < 0 && !est.habla) { proxGiro = 18 + Math.random() * 14; api.gira(); } }
     est.mira[0] = suave(est.mira[0], est.miraObj[0], 0.08); est.mira[1] = suave(est.mira[1], est.miraObj[1], 0.08);
     R.cabeza.rotation.y = est.mira[0] * 0.45; R.cabeza.rotation.x = -est.mira[1] * 0.25;
     R.ojos.position.x = est.mira[0] * 0.035; R.ojos.position.y = est.mira[1] * 0.025;
