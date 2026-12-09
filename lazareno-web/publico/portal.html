@@ -118,7 +118,9 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--fresa);border-co
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .chips button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--choc);color:#fff;border-color:var(--choc)}
-.liam{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin:0 0 14px}
+.liam{position:relative;display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin:62px 0 14px}
+.liam-tip{position:absolute;left:0;bottom:calc(100% + 2px);max-width:min(330px,100%);padding:8px 13px;border-radius:14px 14px 14px 4px;background:#74102c;color:#fff;font:500 13.5px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 10px 24px rgba(116,16,44,.25);opacity:0;transform:translateY(8px) scale(.9);transform-origin:0 100%;transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.liam-tip.on{opacity:1;transform:none}
 .liam-rb{width:96px}.liam-rb .rb-caja{width:96px}
 .liam-dice{position:relative;padding:14px 16px;border-radius:18px 18px 18px 6px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(16,24,32,.07)}
 .liam-dice b{display:block;font:600 clamp(19px,2.2vw,23px)/1.25 system-ui,-apple-system,sans-serif;color:#2a0a14}
@@ -465,21 +467,9 @@ body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:n
     <div class="row"><button class="sm" data-copy="all">Copiar todo</button><button class="sm" data-copy="cap">Solo texto</button><button class="sm" data-copy="hash">Solo hashtags</button></div>
    </div>
    <div class="panel">
-    <div class="liam"><div class="liam-rb" id="liam-rb"></div><div class="liam-dice"><b>¿En qué te puedo ayudar?</b><span>Háblame y te pongo la descripción.</span><em id="liam-ej"></em></div></div>
+    <div class="liam"><div class="liam-tip" id="liam-tip" aria-live="polite"></div><div class="liam-rb" id="liam-rb"></div><div class="liam-dice"><b>¿En qué te puedo ayudar?</b><span>Háblame y te pongo la descripción.</span><em id="liam-ej"></em></div></div>
     <button class="liam-mic" id="liam-mic" type="button"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="liam-mic-t">Toca y háblame</span></button>
     <p class="liam-oye" id="liam-oye" aria-live="polite"></p>
-    <details class="comoia"><summary>¿Cómo funciona Liam? (leedlo una vez)</summary>
-     <ol>
-      <li><b>Vosotros ponéis la idea central.</b> Escribid o dictad con el micrófono qué queréis contar, a quién y qué queréis que hagan (venir, reservar, encargar…). Con una o dos frases basta.</li>
-      <li><b>La IA la amplía y la mejora, sin cambiarla.</b> Mantiene vuestro mensaje y vuestras palabras; solo lo ordena, le pone un buen comienzo, una llamada a la acción y los hashtags.</li>
-      <li><b>Vuestra idea manda siempre.</b> Si lo que decís choca con el texto sugerido o con lo que la IA propondría, gana lo vuestro. Sus ideas extra os las propone aparte, para que decidáis.</li>
-      <li><b>Elegid red y tono.</b> Instagram, TikTok, Facebook o Google cambian el formato; Cercano, Elegante, Divertido o Promoción cambian la forma de decirlo.</li>
-      <li><b>Corregidla como en un chat.</b> «Más corto», «sin emojis», «di que es este sábado», «cámbialo para TikTok»… y lo rehace.</li>
-      <li><b>No inventa datos.</b> Precios, fechas, nombres de productos o promociones solo los pone si se los decís. Si algo tiene un nombre concreto, decídselo y lo usará.</li>
-      <li><b>Al final, Copiar o Guardar versión.</b> Lo guardado queda en «Versiones» para todo el equipo.</li>
-     </ol>
-     <p class="note" style="margin:0">Ejemplo: «queremos decir que esta semana quedan huecos y que se reserva por mensaje» → la IA lo convierte en un post completo con ese mismo mensaje.</p>
-    </details>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="row" style="align-items:flex-start;margin-top:10px;flex-wrap:nowrap"><textarea id="my" placeholder="…o escríbemelo aquí"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
     <div class="chips" id="plat" aria-label="Red social"><button aria-pressed="true">Instagram</button><button aria-pressed="false">TikTok</button><button aria-pressed="false">Facebook</button><button aria-pressed="false">Google</button></div>
@@ -657,7 +647,13 @@ mic.onclick=()=>{if(!S.dict)return;if(listening){stopMic();return}
 /* Liam: micrófono grande. Al terminar de hablar, envía solo y Liam escribe la descripción. */
 const lmic=$('#liam-mic'),loye=$('#liam-oye');let porVoz=false,liam=null;
 const liamRb=()=>{if(!liam&&window.Robocito){liam=Robocito.nuevo('',{fps:40,gira:false});$('#liam-rb').appendChild(liam)}return liam};
-S.liamHola=()=>{const l=liamRb();if(!l)return;setTimeout(()=>{l.saluda();l.habla(true);setTimeout(()=>l.habla(false),2200)},400)};
+/* Consejos de Liam: aparecen y desaparecen encima de él, uno cada vez. */
+const TIPS=['Háblame como en un WhatsApp: qué quieres contar y qué quieres que hagan 💬','Tu idea manda: la mejoro sin cambiarla ✨','Elige abajo la red y el tono, y adapto el texto 📱','¿No te convence? Dime «más corto» o «sin emojis» y lo rehago 🔁','No me invento precios ni fechas: dímelos tú y los pongo 🙂','Al final, pulsa Copiar y pégalo en tu red social ✅'];
+let tipN=0,tipT=null;const tip=$('#liam-tip');
+const ciclo=()=>{clearTimeout(tipT);if(!$('#ov-det').classList.contains('on')){tip.classList.remove('on');return}
+ if(listening||$('#chat .think')){tip.classList.remove('on');tipT=setTimeout(ciclo,2000);return}
+ tip.textContent=TIPS[tipN++%TIPS.length];tip.classList.add('on');tipT=setTimeout(()=>{tip.classList.remove('on');tipT=setTimeout(ciclo,2600)},5200)};
+S.liamHola=()=>{tipN=0;clearTimeout(tipT);tip.classList.remove('on');tipT=setTimeout(ciclo,2800);const l=liamRb();if(!l)return;setTimeout(()=>{l.saluda();l.habla(true);setTimeout(()=>l.habla(false),2200)},400)};
 lmic.onclick=()=>{if(!S.dict){$('#my').focus();return}if(listening){stopMic();return}porVoz=true;loye.textContent='Te escucho… 👂';liamRb()?.feliz(3);mic.onclick()};
 const enviaVoz=()=>{if(!porVoz)return;porVoz=false;setTimeout(()=>{if($('#my').value.trim()){loye.textContent='';S.enviar?.()}else loye.textContent='No te he oído bien. Toca el micrófono y vuelve a probar.'},800)};
 new MutationObserver(()=>{const on=mic.classList.contains('on');lmic.classList.toggle('on',on);$('#liam-mic-t').textContent=on?'Te escucho… toca para terminar':'Toca y háblame';if(!on)enviaVoz()}).observe(mic,{attributes:true,attributeFilter:['class']});
