@@ -445,7 +445,7 @@ body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:n
  <svg viewBox="0 0 600 600" width="96" height="96" aria-hidden="true"><use href="#seal"/><g class="ring"><text font-family="Jost,sans-serif" font-weight="500" font-size="28" letter-spacing="5" style="fill:var(--sealtxt)"><textPath href="#circ">{{ANILLO}}</textPath></text></g><g class="mono"><use href="#emb" transform="translate(300 300) scale(.47) translate(-375 -440)"/></g></svg>
  <p style="margin:12px auto">Franz Mir Studio × {{NOMBRE}} · {{LUGAR}}</p>
  <p class="note" id="status" style="color:#8d857b;margin:auto">Conectando con la biblioteca…</p>
- <p class="note" style="margin:10px auto 0"><span id="quien"></span> <button class="sm" id="salir" hidden style="padding:6px 12px">Salir del estudio</button></p>
+ <p class="note" style="margin:10px auto 0"><span id="quien"></span> <button class="sm" id="salir" hidden style="padding:6px 12px">Salir del estudio</button> <a class="sm" id="liam3d" href="/liam" target="_blank" rel="noopener" style="display:none;padding:6px 12px;text-decoration:none">🤖 Probar Liam 3D ↗</a></p>
 </footer>
 
 <!-- DETAIL -->
@@ -778,7 +778,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   dict.onState(({state})=>{listening=state==='listening';mic.classList.toggle('on',listening)})}
  /* roles y entrada */
  const fijaRol=yo=>{S.canEdit=yo.rol==='admin'&&!window.FMS_VC;const a=document.body.classList.contains('admin');document.body.classList.toggle('admin',S.canEdit);
-  $('#quien').textContent=S.canEdit?'Franz · gestor':window.FMS_VC?'Vista del cliente':(yo.nombre||'');$('#salir').hidden=!!window.FMS_VC;$('#salir').textContent=S.canEdit?'← Mi CRM':'Cerrar sesión';$('#nav-est').textContent='Modo estudio';if(a!==S.canEdit)route()};
+  $('#quien').textContent=S.canEdit?'Franz · gestor':window.FMS_VC?'Vista del cliente':(yo.nombre||'');$('#salir').hidden=!!window.FMS_VC;$('#liam3d').style.display=S.canEdit&&!window.FMS_VC?'':'none';$('#salir').textContent=S.canEdit?'← Mi CRM':'Cerrar sesión';$('#nav-est').textContent='Modo estudio';if(a!==S.canEdit)route()};
  let modo='entrar';
  const muestraLogin=(m='estudio')=>{modo=m;$('#login').hidden=false;$('#l-err').textContent='';$('#l-pin').value='';
   $('#l-h').textContent=m==='estudio'?'Modo estudio':'{{NOMBRE}}';
