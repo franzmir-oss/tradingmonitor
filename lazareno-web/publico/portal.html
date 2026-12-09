@@ -217,6 +217,24 @@ footer{background:var(--choc)
 .ig-p textarea{width:100%;min-height:150px;padding:12px;border:1px solid var(--line,rgba(16,24,32,.12));border-radius:14px;font:300 14px/1.55 var(--texto-f);background:#fff;resize:vertical}
 .ig-p .ig-est{margin:0 0 10px;font:300 14px/1.5 var(--texto-f)}.ig-p .ig-est.mal{color:#9b2c3b}
 .ig-cuando{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:10px 0}.ig-cuando label{display:flex;gap:6px;align-items:center;font:400 13px var(--texto-f)}.ig-cuando input[type=datetime-local]{padding:8px 10px;border:1px solid var(--line,rgba(16,24,32,.12));border-radius:12px;font:400 14px var(--texto-f)}
+
+.cal-mejores{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin:18px 0 26px}
+.cal-mejores div{padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid #fff;box-shadow:0 14px 40px rgba(16,24,32,.06)}
+.cal-mejores span{display:block;font:500 10px var(--texto-f);letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+.cal-mejores b{font:300 22px/1.3 var(--titular);display:block}.cal-mejores small{display:block;font:400 11px var(--texto-f);opacity:.55;margin:0 0 6px}
+.cal-dia{margin:0 0 18px;padding:18px;border-radius:24px;background:rgba(255,255,255,.62);border:1px solid #fff}
+.cal-dia h3{margin:0 0 10px;font:400 22px var(--titular)}.cal-dia h3 small{font:400 12px var(--texto-f);opacity:.6;margin-left:6px}
+.cal-dia.hoy{background:#fff;box-shadow:0 24px 60px rgba(16,24,32,.1)}.cal-dia.pasado{opacity:.55}
+.cal-h{display:grid;grid-template-columns:86px 74px 1fr;gap:14px;align-items:start;padding:14px 0;border-top:1px solid rgba(16,24,32,.07)}
+.cal-h:first-of-type{border-top:0}.cal-h.hecho{opacity:.6}
+.cal-hora b{display:block;font:300 26px var(--titular)}.cal-t{display:inline-block;margin-top:4px;padding:4px 9px;border-radius:99px;font:500 9.5px var(--texto-f);letter-spacing:.16em;text-transform:uppercase;background:#eef1f4}
+.cal-t.cal-reel{background:#101820;color:#fff}.cal-t.cal-historia{background:#f3e6e9;color:#7b1e2e}
+.cal-mini{width:74px;height:92px;border-radius:14px;overflow:hidden;border:0;padding:0;background:#e8ebee;cursor:pointer}.cal-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.cal-sin{display:grid;place-items:center;font:500 10px var(--texto-f);letter-spacing:.14em;text-transform:uppercase;opacity:.6;cursor:default}
+.cal-c h4{margin:2px 0 6px;font:500 15px var(--texto-f)}.cal-idea{margin:0 0 6px;font:400 13.5px/1.5 var(--texto-f)}
+.cal-txt{margin:0 0 6px;font:300 14px/1.55 var(--texto-f);white-space:pre-wrap}.cal-hash{margin:0 0 8px;font:400 12.5px var(--texto-f);opacity:.65}
+.cal-c .sm.on{background:#101820;color:#fff}
+@media(max-width:600px){.cal-mejores{grid-template-columns:1fr 1fr;gap:8px}.cal-mejores div{padding:12px 14px}.cal-mejores b{font-size:18px}.cal-dia{padding:14px}.cal-h{grid-template-columns:64px 1fr;}.cal-mini{grid-row:span 1;width:64px;height:80px}.cal-c{grid-column:1/-1}.cal-hora b{font-size:21px}}
 </style>
 <style>{{TEMA}}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600&display=swap">
@@ -237,7 +255,7 @@ footer{background:var(--choc)
 <nav aria-label="Páginas">
  <div class="navapp" aria-label="Navegación"><button type="button" id="na-atras" aria-label="Atrás" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="na-adel" aria-label="Adelante" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
  <a class="brand" href="#inicio"><svg class="mini" viewBox="0 0 600 600" aria-hidden="true"><use href="#logo"/></svg>{{NOMBRE}}</a>
- <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Reels</a><a class="l" href="#carruseles">Carruseles</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#agenda">Agenda</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
+ <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Reels</a><a class="l" href="#carruseles">Carruseles</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#calendario">Calendario</a><a class="l" href="#agenda">Agenda</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
 </nav>
 
 <main>
@@ -304,6 +322,11 @@ footer{background:var(--choc)
 <section class="view band" id="v-fotos" hidden><div class="in">
  <div class="head"><div><h2 style="margin:0">Fotos</h2><p class="lead" style="margin:.3em 0 0">Fotografías en alta calidad para Instagram, Google y la web.</p></div></div>
  <div class="crumb" id="cr-foto" role="navigation" aria-label="Carpetas de fotos"></div><div class="gal" id="g-foto"></div>
+</div></section>
+<!-- CALENDARIO DE PUBLICACIONES -->
+<section class="view band" id="v-calendario" hidden><div class="in">
+ <h2>Calendario de publicaciones</h2>
+ <div id="cal"><p class="note">Cargando…</p></div>
 </div></section>
 <!-- AGENDA Y SUGERENCIAS -->
 <section class="view band" id="v-agenda" hidden><div class="in">
@@ -441,7 +464,7 @@ const rib={{CINTA_JSON}};
 $('#rib').innerHTML=rib.concat(rib,rib).map(t=>`<span>${t}</span>`).join('');
 
 /* routing: three pages */
-const route=()=>{const h=location.hash.slice(1);const v=['inicio','videos','carruseles','fotos','agenda'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
+const route=()=>{const h=location.hash.slice(1);const v=['inicio','videos','carruseles','fotos','calendario','agenda'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('nav a.l').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)};
@@ -1120,6 +1143,40 @@ new MutationObserver(vigila).observe(document.body,{subtree:true,attributes:true
 marca()})();
 </script>
 <script>/* Barra superior: se difumina al bajar y vuelve al subir */(function(){var b=document.querySelector("nav[aria-label=\"Páginas\"]")||document.querySelector("body>header");if(!b)return;b.classList.add("barra-auto");var y0=scrollY;addEventListener("scroll",function(){var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;var ov=document.querySelector(".ov.on");if(y<90||d<0||ov)b.classList.remove("oculta");else b.classList.add("oculta");y0=y},{passive:true})})();</script>
+<script>
+/* Calendario de publicaciones: cada semana, la mejor hora de cada formato y qué publicar en ella, con el texto preparado por la IA. */
+(function(){
+const CLI=location.pathname.split('/')[2]||'',box=document.getElementById('cal');if(!box)return;
+const escH=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const toast=t=>{const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const api=(m,r,b)=>fetch('/api/c/'+encodeURIComponent(CLI)+'/plan'+r,{method:m,credentials:'same-origin',cache:'no-store',headers:b?{'content-type':'application/json'}:{},body:b?JSON.stringify(b):undefined}).then(async x=>{const j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.error||'No se pudo');return j});
+const N={reel:'Reel',carrusel:'Carrusel',foto:'Foto',historia:'Historia'};
+const hoyF=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const fl=f=>new Date(f+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+let PLAN=null,espera=null;
+const hueco=(h,pasado)=>{const img=h.mini?`<button class="cal-mini" data-open="${escH(h.mediaId)}" aria-label="Ver ${escH(h.titulo)}"><img src="/m/${encodeURIComponent(h.mini)}" alt="" loading="lazy"></button>`:'<div class="cal-mini cal-sin">Nuevo</div>';
+ const copia=[h.texto,h.hashtags].filter(Boolean).join('\n\n');
+ return `<div class="cal-h${h.hecho?' hecho':''}" data-h="${escH(h.id)}"><div class="cal-hora"><b>${escH(h.hora)}</b><span class="cal-t cal-${h.tipo}">${N[h.tipo]||h.tipo}</span></div>${img}
+ <div class="cal-c">${h.titulo?`<h4>${escH(h.titulo)}</h4>`:`<h4>Contenido nuevo</h4>`}
+ ${h.idea?`<p class="cal-idea">${h.tipo==='historia'?'💡 ':'🎬 '}${escH(h.idea)}</p>`:''}
+ ${h.texto?`<p class="cal-txt">${escH(h.texto)}</p>`:''}${h.hashtags?`<p class="cal-hash">${escH(h.hashtags)}</p>`:''}
+ <div class="row">${copia?`<button class="sm" data-cal="copia">Copiar texto</button>`:''}${h.mediaId?`<button class="sm" data-open="${escH(h.mediaId)}">Ver pieza</button>`:''}<button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Publicado':'Ya lo he publicado'}</button></div></div></div>`};
+const pinta=()=>{const p=PLAN;if(!p){box.innerHTML='<p class="note">Preparando vuestro calendario de esta semana… tarda unos segundos.</p>';return}
+ const hoy=hoyF(),fin=p.dias[6].fecha,H=p.horas||{},hh=t=>H[t]?`${escH(H[t].lab)}<small>laborables</small>${escH(H[t].fin)}<small>fin de semana</small>`:'';
+ box.innerHTML=`<p class="lead">Semana del ${fl(p.dias[0].fecha)} al ${fl(fin)}. Cada día, la mejor hora para publicar, qué pieza subir y el texto ya preparado. Se renueva solo cada lunes.</p>
+ <p class="note">${p.fuente==='instagram'?'Horas calculadas con vuestras estadísticas reales de Instagram.':'Horas de partida para vuestro sector en España; cuando conectéis Instagram se ajustarán con vuestras estadísticas reales.'}</p>
+ <div class="cal-mejores"><div><span>Reels</span><b>${hh('reel')}</b></div><div><span>Carruseles</span><b>${hh('carrusel')}</b></div><div><span>Fotos</span><b>${hh('foto')}</b></div><div><span>Historias</span><b>${escH((H.historia?.lab||[]).join(' · '))}<small>laborables</small>${escH((H.historia?.fin||[]).join(' · '))}<small>fin de semana</small></b></div></div>
+ ${p.dias.map(d=>{const pas=d.fecha<hoy;return `<section class="cal-dia${d.fecha===hoy?' hoy':''}${pas?' pasado':''}"><h3>${escH(d.nombre)} <small>${fl(d.fecha)}${d.fecha===hoy?' · hoy':''}</small></h3>${d.huecos.map(h=>hueco(h,pas)).join('')}</section>`}).join('')}
+ ${document.body.classList.contains('admin')?'<div class="row" style="justify-content:center;margin-top:20px"><button class="sm admin-only" data-cal="rehacer">Rehacer el calendario de esta semana</button></div>':''}`};
+const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pinta();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
+box.addEventListener('click',async ev=>{const b=ev.target.closest('[data-cal]');if(!b)return;const q=b.dataset.cal,el=b.closest('[data-h]'),h=el&&PLAN.dias.flatMap(d=>d.huecos).find(x=>x.id===el.dataset.h);
+ try{if(q==='copia'){await navigator.clipboard.writeText([h.texto,h.hashtags].filter(Boolean).join('\n\n'));toast('Texto copiado ✓')}
+  if(q==='hecho'){const r=await api('POST','/hecho',{id:h.id,hecho:!h.hecho});Object.assign(h,r.hueco);pinta();toast(h.hecho?'Apuntado como publicado ✓':'Desmarcado')}
+  if(q==='rehacer'){if(!confirm('¿Rehacer el calendario de esta semana? Se vuelven a elegir piezas y textos.'))return;PLAN=null;pinta();await api('POST','/rehacer');setTimeout(carga,6000)}}
+ catch(e){toast(e.message||'No se pudo')}});
+const mira=()=>{if(location.hash==='#calendario')carga()};addEventListener('hashchange',mira);mira();
+})();
+</script>
 <script>
 /* Instagram: el cliente decide qué publica y cuándo. Conecta su cuenta una vez (permiso oficial de Meta, sin contraseñas). */
 (function(){

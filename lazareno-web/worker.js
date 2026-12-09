@@ -256,6 +256,81 @@ async function igPaso(env, ig, it) {
   try { it.enlace = (await gpide(env, "/" + pub.id, { fields: "permalink", access_token: tok })).permalink || ""; } catch {}
   return "hecho";
 }
+// ── Calendario de publicaciones: cada semana, las mejores horas y qué publicar en cada una ──
+const PLAN_BASE = { reel: { lab: "20:30", fin: "11:00" }, carrusel: { lab: "13:30", fin: "12:30" }, foto: { lab: "09:30", fin: "10:30" }, historia: { lab: ["09:00", "14:00", "20:00"], fin: ["11:00", "20:00"] } };
+const ROTA = ["foto", "reel", "carrusel", "reel", "foto", "reel", "carrusel"];          // lunes a domingo: una publicación al día
+const NOMBRES_DIA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+const madrid = (t = Date.now()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  return { fecha: `${p.year}-${p.month}-${p.day}`, dow: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday), hora: Number(p.hour) };
+};
+const sumaDias = (f, n) => { const d = new Date(f + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const lunesDe = (t = Date.now()) => { const m = madrid(t); return sumaDias(m.fecha, -m.dow); };
+const tipoDeMedia = (m) => (m.kind === "video" ? "reel" : m.kind);
+// Lo publicado en su Instagram (si está conectado): para ver a qué horas les funciona mejor cada formato y no repetir temas.
+async function igHistorial(env, ig) {
+  try {
+    const j = await gpide(env, "/" + ig.id + "/media", { fields: "caption,media_type,media_product_type,timestamp,like_count,comments_count", limit: "100", access_token: ig.token });
+    return (j.data || []).map((p) => ({ tipo: p.media_product_type === "REELS" || p.media_type === "VIDEO" ? "reel" : p.media_type === "CAROUSEL_ALBUM" ? "carrusel" : "foto", t: Date.parse(p.timestamp), eng: (p.like_count || 0) + 2 * (p.comments_count || 0), caption: String(p.caption || "").replace(/\s+/g, " ").slice(0, 140) }));
+  } catch { return []; }
+}
+// Hora con más interacción media para un formato (mínimo 8 publicaciones en 6 meses y 2 en esa hora); si no hay datos, null.
+const mejorHora = (posts, tipo) => {
+  const l = posts.filter((p) => p.tipo === tipo && p.t > Date.now() - 180 * 864e5);
+  if (l.length < 8) return null;
+  const g = {};
+  for (const p of l) { const h = madrid(p.t).hora; (g[h] = g[h] || []).push(p.eng); }
+  const mejor = Object.entries(g).filter(([, v]) => v.length >= 2).map(([h, v]) => [Number(h), v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1])[0];
+  return mejor ? String(mejor[0]).padStart(2, "0") + ":00" : null;
+};
+const conTiempo = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error("tiempo")), ms))]);
+const jsonLista = (t) => { try { const m = String(t).match(/\[[\s\S]*\]/); return m ? JSON.parse(m[0]) : []; } catch { return []; } };
+async function generaPlan(env, cli) {
+  const C = CLIENTES[cli], B = C.plan || PLAN_BASE;
+  const e = await pideEn(env, cli, "leer", {}), ig = await pideEn(env, cli, "igLeer", { conToken: true });
+  const posts = ig.conectado ? await igHistorial(env, ig) : [];
+  const anterior = (await pideEn(env, cli, "planLeer", {})).plan;
+  const horas = { historia: B.historia };
+  let datos = false;
+  for (const t of ["reel", "carrusel", "foto"]) { const h = mejorHora(posts, t); if (h) datos = true; horas[t] = { lab: h || B[t].lab, fin: B[t].fin }; }
+  // Piezas: primero las que aún no se han publicado, en el orden de la biblioteca; las recomendadas la semana pasada, al final.
+  const piezas = (e.media || []).filter((m) => m.uso !== "animacion");
+  const enIG = new Set((ig.cola || []).filter((x) => ["publicada", "programada", "procesando"].includes(x.estado)).map((x) => x.mediaId));
+  const yaPublicada = (m) => !!m.publicadaEn || enIG.has(m.id);
+  const antes = new Set((anterior?.dias || []).flatMap((d) => d.huecos).filter((h) => h.tipo !== "historia").map((h) => h.mediaId));
+  const libres = {};
+  for (const t of ["reel", "carrusel", "foto"]) {
+    const l = piezas.filter((m) => tipoDeMedia(m) === t && !yaPublicada(m));
+    libres[t] = [...l.filter((m) => !antes.has(m.id)), ...l.filter((m) => antes.has(m.id))];
+  }
+  const recuerdo = piezas.filter(yaPublicada).sort((a, b) => (b.publicadaEn || 0) - (a.publicadaEn || 0));
+  const semana = lunesDe(), dias = [], feed = [], hist = [];
+  for (let i = 0; i < 7; i++) {
+    const fecha = sumaDias(semana, i), finde = i >= 5;
+    let tipo = ROTA[i];
+    if (!libres[tipo].length) tipo = ["reel", "carrusel", "foto"].sort((a, b) => libres[b].length - libres[a].length)[0];
+    const m = libres[tipo].shift() || null;
+    const hp = { id: fecha + "-p", tipo: m ? tipoDeMedia(m) : ROTA[i], hora: horas[m ? tipoDeMedia(m) : ROTA[i]][finde ? "fin" : "lab"], mediaId: m?.id || "", titulo: m?.title || "", mini: m ? m.posterId || m.assetId || "" : "", texto: m?.caption || "", hashtags: m?.hashtags || "", idea: "" };
+    const hs = horas.historia[finde ? "fin" : "lab"], s = recuerdo.length ? recuerdo[i % recuerdo.length] : m;
+    const hh = { id: fecha + "-h", tipo: "historia", hora: hs[i % hs.length], mediaId: s?.id || "", titulo: s?.title || "", mini: s ? s.posterId || s.assetId || "" : "", texto: "", hashtags: "", idea: "", recuerdo: !!(s && s !== m) };
+    feed.push(hp); hist.push(hh);
+    dias.push({ fecha, nombre: NOMBRES_DIA[i], huecos: [hh, hp].sort((a, b) => a.hora.localeCompare(b.hora)) });
+  }
+  // La IA escribe el texto de cada publicación y la idea de cada historia, con el tono del cliente.
+  const system = [C.marca, e.site?.conocimiento ? "Lo que debes saber de este negocio (datos fiables): " + e.site.conocimiento : ""].filter(Boolean).join("\n\n");
+  const recientes = posts.slice(0, 12).map((p) => p.caption).filter(Boolean);
+  const ctx = recientes.length ? "\nYa publicado hace poco en su Instagram (no repitas estos temas ni frases): " + JSON.stringify(recientes) : "";
+  const pFeed = `Prepara el texto de Instagram de cada publicación de esta semana. Si la pieza ya tiene texto, mejóralo sin cambiar lo que dice. Si no hay pieza (titulo vacío), en "idea" propón qué grabar o fotografiar y deja "texto" con un borrador.${ctx}
+Publicaciones: ${JSON.stringify(feed.map((h, i) => ({ i, dia: dias[i].nombre, hora: h.hora, formato: h.tipo, titulo: h.titulo, texto_actual: h.texto.slice(0, 400) })))}
+Responde SOLO con un JSON válido: [{"i":0,"texto":"pie de foto listo para publicar: 2 a 4 frases, cercano, con una llamada a la acción","hashtags":"5 a 8 hashtags separados por espacios","idea":""}]`;
+  const pHist = `Prepara una historia de Instagram para cada día de esta semana. Si "recuerdo" es true, la pieza ya se publicó en el feed: dale una segunda vida en historias (encuesta, pregunta, cuenta atrás, «¿lo has probado?»…), sin repetir el mismo texto. Si no, es un adelanto de la publicación del día.${ctx}
+Historias: ${JSON.stringify(hist.map((h, i) => ({ i, dia: dias[i].nombre, hora: h.hora, pieza: h.titulo, recuerdo: h.recuerdo })))}
+Responde SOLO con un JSON válido: [{"i":0,"idea":"qué poner en la historia y qué sticker usar, una frase","texto":"texto corto sobre la imagen, máximo 12 palabras"}]`;
+  const [rf, rh] = await Promise.all([pFeed, pHist].map((pr) => conTiempo(ia(env, { system, messages: [{ role: "user", content: pr }] }), 22000).then(jsonLista).catch(() => [])));
+  for (const x of rf) { const h = feed[Number(x.i)]; if (!h) continue; if (x.texto) h.texto = String(x.texto).slice(0, 2000); if (x.hashtags) h.hashtags = (Array.isArray(x.hashtags) ? x.hashtags.join(" ") : String(x.hashtags)).slice(0, 400); if (x.idea) h.idea = String(x.idea).slice(0, 400); }
+  for (const x of rh) { const h = hist[Number(x.i)]; if (!h) continue; if (x.idea) h.idea = String(x.idea).slice(0, 300); if (x.texto) h.texto = String(x.texto).slice(0, 200); }
+  return { semana, generado: Date.now(), fuente: datos ? "instagram" : "sector", ia: rf.length > 0 || rh.length > 0, horas, dias };
+}
 const dispositivo = (ua = "") => /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "PC" : "Navegador";
 const diaDe = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
 // «vie 12 dic · 10:30» para los avisos de la agenda.
@@ -526,6 +601,21 @@ export default {
       if (!Array.isArray(b.ids) || !b.ids.length || b.ids.length > 2000) return json({ error: "Lista no válida" }, 400);
       return json(await pideDB("ordena", { ids: b.ids }));
     }
+    // ── Calendario de publicaciones (se rehace solo cada lunes; el gestor puede rehacerlo cuando quiera) ──
+    if ((r === "/plan" && metodo === "GET") || (r === "/plan/rehacer" && metodo === "POST")) {
+      const forzar = r === "/plan/rehacer";
+      if (forzar && !admin) return soloGestor();
+      const x = await pideDB("planLeer", {});
+      const viejo = !x.plan || x.plan.semana !== lunesDe();
+      if (forzar || viejo) {
+        const g = await pideDB("planGen", { forzar });
+        if (g.ok) ctx.waitUntil(generaPlan(env, cli).then((plan) => pideDB("planPon", { plan })).catch((e) => pideDB("planFallo", { error: String(e.message || e).slice(0, 200) })));
+        return json({ plan: forzar ? null : x.plan, preparando: true });
+      }
+      return json({ plan: x.plan, preparando: false });
+    }
+    if (r === "/plan/hecho" && metodo === "POST") { const b = await req.json().catch(() => ({})); return json(await pideDB("planHecho", { id: String(b.id || ""), hecho: !!b.hecho })); }
+
     // ── Instagram del cliente ──
     if (r === "/ig" && metodo === "GET") return json({ configurado: !!(env.META_APP_ID && env.META_APP_SECRET), ...(await pideDB("igLeer", {})) });
     if (r === "/ig/conectar" && metodo === "GET") {
@@ -661,7 +751,7 @@ export class Almacen {
       try {
         if (!ig) throw new Error("La cuenta de Instagram no está conectada");
         it.estado = "procesando";
-        if ((await igPaso(this.env, ig, it)) === "hecho") { it.estado = "publicada"; it.publicada = Date.now(); aviso = { titulo: "✅ Publicado en Instagram", cuerpo: tit }; }
+        if ((await igPaso(this.env, ig, it)) === "hecho") { it.estado = "publicada"; it.publicada = Date.now(); const media = (await st.get("media")) || [], mm = media.find((x) => x.id === it.mediaId); if (mm) { mm.publicadaEn = it.publicada; await st.put("media", media); } aviso = { titulo: "✅ Publicado en Instagram", cuerpo: tit }; }
         else { it.intentos = (it.intentos || 0) + 1; if (it.intentos > 80) throw new Error("Instagram está tardando demasiado en procesar el vídeo"); it.siguiente = Date.now() + 30e3; }
       } catch (e) { it.estado = "error"; it.error = String(e.message || e).slice(0, 300); aviso = { titulo: "⚠️ No se pudo publicar en Instagram", cuerpo: tit + ": " + it.error }; }
       const cola = (await st.get("igcola")) || [], i = cola.findIndex((x) => x.id === it.id);
@@ -717,6 +807,18 @@ export class Almacen {
       case "syncLeer": { const s = (await st.get("sync")) || {}; if (d.latido) { s.visto = Date.now(); await st.put("sync", s); } return r({ ...s, ver: (await st.get("ver")) || 0 }); }
       case "syncPedir": { const s = (await st.get("sync")) || {}; s.pedido = Date.now(); await st.put("sync", s); return r(s); }
       case "syncInforme": { const s = (await st.get("sync")) || {}; s.informe = { ...d.informe, at: Date.now() }; s.visto = Date.now(); await st.put("sync", s); return r(s); }
+      case "planLeer": return r({ plan: (await st.get("plan")) || null });
+      case "planGen": { const g = (await st.get("planGen")) || 0; if (!d.forzar && Date.now() - g < 120e3) return r({ ok: false }); await st.put("planGen", Date.now()); return r({ ok: true }); }
+      case "planPon": await st.put("plan", d.plan); await st.delete("planGen"); return r({ ok: true });
+      case "planFallo": await st.delete("planGen"); await st.put("planError", { t: Date.now(), error: d.error }); return r({ ok: true });
+      case "planHecho": {
+        const plan = await st.get("plan"), h = plan?.dias?.flatMap((x) => x.huecos).find((x) => x.id === d.id);
+        if (!h) return r({ error: "Ese hueco ya no está en el calendario" });
+        h.hecho = d.hecho ? Date.now() : 0; await st.put("plan", plan);
+        // Lo publicado en el feed ya no se vuelve a recomendar (sí en historias, para darle una segunda vida).
+        if (h.tipo !== "historia" && h.mediaId) { const media = (await st.get("media")) || [], m = media.find((x) => x.id === h.mediaId); if (m) { if (d.hecho) m.publicadaEn = Date.now(); else delete m.publicadaEn; await st.put("media", media); await st.put("ver", ((await st.get("ver")) || 0) + 1); } }
+        return r({ ok: true, hueco: h });
+      }
       case "igPon": await st.put("ig", d.ig); await st.put("igcli", d.ig.cli); return r({ ok: true });
       case "igQuita": await st.delete("ig"); return r({ ok: true });
       case "igLeer": {
