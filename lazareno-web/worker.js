@@ -85,7 +85,7 @@ function portalDe(id) {
 const nuevoId = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
 
 // ── IA: Muse de Meta si hay clave META_MODEL_KEY; después Claude si hay ANTHROPIC_API_KEY; si no, Workers AI (gratis en la cuenta) ──
-let iaUltima = "";
+let iaUltima = "", museFallo = "";
 async function muse(env, system, messages, imagen) {
   const conImg = (m, i) => (i === 0 && imagen && m.role === "user") ? { role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + imagen } }] } : m;
   const pide = async (img) => {
@@ -102,7 +102,7 @@ async function muse(env, system, messages, imagen) {
 async function ia(env, { system = "", messages, imagen = null, max = 1500 }) {
   if (env.META_MODEL_KEY) {
     // Sin saldo, clave mal, modelo no disponible o servicio caído: sigue con la siguiente IA.
-    try { const t = await muse(env, system, messages, imagen); if (t) { iaUltima = "muse"; return t; } } catch (e) { iaUltima = "muse-fallo: " + String(e.message || e).slice(0, 160); }
+    try { const t = await muse(env, system, messages, imagen); if (t) { iaUltima = "muse"; return t; } } catch (e) { iaUltima = "muse-fallo: " + String(e.message || e).slice(0, 160); museFallo = iaUltima + " (" + (e.status || "") + ")"; }
   }
   if (env.ANTHROPIC_API_KEY) {
     const msgs = messages.map((m, i) => (i === 0 && imagen && m.role === "user") ? { role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: imagen } }, { type: "text", text: m.content }] } : m);
@@ -557,8 +557,8 @@ export default {
     // Prueba de la IA (solo gestor): qué IA contesta ahora mismo.
     if (p === "/api/ia/prueba" && metodo === "GET") {
       if (!admin) return json({ error: "Solo el gestor" }, 403);
-      iaUltima = "";
-      try { const t = await ia(env, { system: "Contesta en una sola frase corta.", messages: [{ role: "user", content: "Di hola y qué modelo eres." }] }); return json({ ia: iaUltima, muse: !!env.META_MODEL_KEY, modelo: env.MUSE_MODELO || "muse-spark-1.1", texto: String(t).slice(0, 200) }); }
+      iaUltima = ""; museFallo = "";
+      try { const t = await ia(env, { system: "Contesta en una sola frase corta.", messages: [{ role: "user", content: "Di hola y qué modelo eres." }] }); return json({ ia: iaUltima, museFallo, muse: !!env.META_MODEL_KEY, modelo: env.MUSE_MODELO || "muse-spark-1.1", texto: String(t).slice(0, 200) }); }
       catch (e) { return json({ ia: iaUltima, error: String(e.message || e).slice(0, 200) }); }
     }
     if (p === "/api/crm" && metodo === "GET") {
