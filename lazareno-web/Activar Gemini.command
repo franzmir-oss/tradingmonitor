@@ -14,7 +14,7 @@ echo "Comprobando la clave con Google…"
 GEM_K="$KEY" node -e '
 const k = process.env.GEM_K;
 (async () => {
-  for (const m of ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]) {
+  for (const m of ["gemini-flash-lite-latest", "gemini-flash-latest"]) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "x-goog-api-key": k, "content-type": "application/json" },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Di solo: hola" }] }], generationConfig: { maxOutputTokens: 20 } }) });
     const j = await r.json().catch(() => ({}));

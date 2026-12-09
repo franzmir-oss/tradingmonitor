@@ -100,19 +100,21 @@ async function muse(env, system, messages, imagen) {
   try { return await pide(!!imagen); } catch (e) { if (!imagen || e.status !== 400) throw e; return await pide(false); }
 }
 // Gemini (Google AI Studio, plan gratuito): rápido y en buen español. Sin «pensar» para que responda al momento.
-const MODELOS_GEMINI = (env) => [...new Set([env.GEMINI_MODELO, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"].filter(Boolean))];
+// Flash-Lite con «pensar poco»: responde en ~0,5 s (medido). Los Flash normales tardan 10–50 s.
+const MODELOS_GEMINI = (env) => [...new Set([env.GEMINI_MODELO, "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"].filter(Boolean))];
+const PENSAR_GEMINI = [{ thinkingLevel: "low" }, { thinkingLevel: "minimal" }, { thinkingBudget: 0 }, null];
 let geminiFallo = "";
 async function gemini(env, system, messages, max = 400) {
   const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   for (const modelo of MODELOS_GEMINI(env)) {
-    for (const sinPensar of [true, false]) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-        body: JSON.stringify({ ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}), contents, generationConfig: { maxOutputTokens: max, temperature: .9, ...(sinPensar ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
+    for (const pensar of PENSAR_GEMINI) {
+      let r; try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}), contents, generationConfig: { maxOutputTokens: max, temperature: .9, ...(pensar ? { thinkingConfig: pensar } : {}) } }), signal: AbortSignal.timeout(7000) }); } catch { geminiFallo = modelo + ": tardó demasiado"; break; }
       const j = await r.json().catch(() => ({}));
       if (r.ok) { const t = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join(""); if (t.trim()) return { texto: t, modelo }; geminiFallo = modelo + ": respuesta vacía"; break; }
       geminiFallo = modelo + ": " + (j.error?.message || r.status).toString().slice(0, 160) + " (" + r.status + ")";
       if ([401, 403].includes(r.status)) return null;          // clave mal: no sigue probando
-      if (r.status === 400 && sinPensar) continue;              // el modelo no acepta «sin pensar»: repite normal
+      if (r.status === 400 && pensar) continue;                 // no acepta ese nivel de «pensar»: prueba el siguiente
       break;                                                    // 404/429/5xx: siguiente modelo
     }
   }
@@ -512,20 +514,6 @@ export default {
         return json({ texto: limpiaHablado(typeof r.response === "string" ? r.response : JSON.stringify(r.response)), ia: "workers-ai" + (env.GEMINI_API_KEY ? " (Gemini falló: " + geminiFallo + ")" : ""), ms: Date.now() - t0 });
       }
       catch (e) { return json({ error: String(e.message || e).slice(0, 200) }, 502); }
-    }
-    if (p === "/api/liam/gemini-prueba" && metodo === "GET") {
-      if (!admin || !env.GEMINI_API_KEY) return json({ error: "no" }, 403);
-      const out = [];
-      for (const modelo of (url.searchParams.get("m") || "gemini-flash-lite-latest,gemini-flash-latest,gemini-3.8-flash").split(",")) {
-        for (const [n, cfg] of [["minimal", { thinkingLevel: "minimal" }], ["low", { thinkingLevel: "low" }], ["budget0", { thinkingBudget: 0 }], ["nada", null]]) {
-          const t = Date.now();
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: sistemaLiam() }] }, contents: [{ role: "user", parts: [{ text: "Hola Liam, ¿qué tal el día?" }] }], generationConfig: { maxOutputTokens: 400, ...(cfg ? { thinkingConfig: cfg } : {}) } }) });
-          const j = await r.json().catch(() => ({}));
-          out.push({ modelo, n, status: r.status, ms: Date.now() - t, texto: (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").slice(0, 90), error: j.error?.message?.slice(0, 90) });
-        }
-      }
-      return json(out);
     }
     if (p === "/api/liam/oido" && metodo === "POST") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);
