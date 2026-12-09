@@ -732,6 +732,21 @@ export default {
     if (r.startsWith("/versiones/") && metodo === "DELETE") return json(await pideDB("delVer", { id: decodeURIComponent(r.split("/").pop()), quien: s.nombre, admin }));
 
     // IA: conversación con la marca del cliente y lo que el gestor le ha enseñado.
+    // Liam mira la foto y dice solo qué es («Tosta de salmón»): sin descripción. Se guarda para no repetirlo.
+    if (r === "/nombre" && metodo === "POST") {
+      const { mediaId = "", imagen = "" } = await req.json().catch(() => ({}));
+      const m = ((await pideDB("leer", {})).media || []).find((x) => x.id === String(mediaId));
+      if (!m) return json({ error: "No existe" }, 404);
+      if (m.nombre) return json({ nombre: m.nombre });
+      if (!imagen || imagen.length > 1_500_000) return json({ nombre: "" });
+      try {
+        const t = await ia(env, { system: CLIENTES[cli].marca, imagen, messages: [{ role: "user", content: "Mira la imagen. ¿Qué producto, plato o servicio del negocio se ve? Responde SOLO con su nombre en español, de 1 a 4 palabras, como lo diría el propio negocio (ejemplos: «Tosta de salmón», «Tarta de queso», «Manicura semipermanente»). Sin descripción, sin comillas, sin punto final." }] });
+        let n = String(t || "").split("\n").map((x) => x.trim()).find(Boolean) || "";
+        n = n.replace(/^[«"'“*\s-]+|[»"'”*.\s]+$/g, "").replace(/^(es|son|se ve|veo)\s+(una?|el|la|los|las)?\s*/i, "").slice(0, 40).trim();
+        if (n && n.split(/\s+/).length <= 6) { n = n[0].toUpperCase() + n.slice(1); await pideDB("editMedia", { id: m.id, cambios: { nombre: n } }); return json({ nombre: n }); }
+      } catch {}
+      return json({ nombre: "" });
+    }
     if (r === "/ia" && metodo === "POST") {
       const { prompt = "", messages = null, imagen = "", sistema = "" } = await req.json().catch(() => ({}));
       const msgs = Array.isArray(messages) && messages.length ? messages.slice(-24).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "").slice(0, 6000) })) : [{ role: "user", content: String(prompt) }];
