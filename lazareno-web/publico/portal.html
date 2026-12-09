@@ -174,6 +174,8 @@ nav{padding-top:max(10px,env(safe-area-inset-top))}
 .aymodal{position:fixed;inset:0;z-index:200;background:#000d;display:grid;place-items:center;padding:16px}
 .aycaja{position:relative;width:min(420px,100%);text-align:center;color:#fff}
 .aycaja video{width:100%;max-height:82vh;aspect-ratio:9/16;border-radius:18px;background:#000;display:block}
+.aycaja video{position:relative;z-index:1}.rb-ayuda{position:absolute;left:4px;top:0;width:110px;z-index:0;pointer-events:none}
+.rb-mini{width:74px;height:50px;overflow:hidden;margin:0 22px -12px 0;pointer-events:none}.rb-mini .rb-caja{width:74px}
 .aycaja p{font-size:13px;opacity:.75;margin:10px auto 0}
 .aycerrar{position:absolute;top:-6px;right:-6px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#000;font-size:24px;line-height:1;cursor:pointer}
 body.admin #ayuda{bottom:max(84px,env(safe-area-inset-bottom))}
@@ -808,11 +810,16 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  document.querySelector('footer')?.insertAdjacentHTML('beforeend','<p id="ay-pie" hidden style="margin-top:14px"><button class="sm" data-ay="ver">▶ Cómo funciona la web</button></p>');
  const abreAyuda=()=>{const a=S.site?.ayuda;if(!a?.video)return;const d=document.createElement('div');d.className='aymodal';
   d.innerHTML=`<div class="aycaja"><button class="aycerrar" aria-label="Cerrar">×</button><video src="${blob(a.video)}" controls playsinline autoplay></video><p>Este vídeo está siempre abajo del todo, en «Cómo funciona la web».</p></div>`;
-  document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('.aycerrar')){d.querySelector('video').pause();d.remove()}}};
+  document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('.aycerrar')){d.querySelector('video').pause();d.remove()}};
+  // Robocito asoma por detrás del vídeo y mueve la boca mientras se reproduce.
+  if(window.Robocito){const rb=Robocito.nuevo('rb-ayuda'),v=d.querySelector('video');d.querySelector('.aycaja').prepend(rb);
+   rb.animate([{transform:'translateY(10%)'},{transform:'translateY(-64%)'}],{duration:700,delay:250,easing:'cubic-bezier(.3,1.45,.5,1)',fill:'both'});
+   v.addEventListener('play',()=>rb.habla(true));v.addEventListener('pause',()=>rb.habla(false));v.addEventListener('ended',()=>rb.habla(false));if(!v.paused)rb.habla(true)}};
  S.pintaAyuda=()=>{const a=S.site?.ayuda;$('#ay-pie')&&($('#ay-pie').hidden=!a?.video);
   if(!a?.video||localStorage.getItem(AY+'-no')){ayudaBox.innerHTML='';return}
   const vistas=+localStorage.getItem(AY+'-vistas')||0;
-  ayudaBox.innerHTML=`${vistas>1?'<button class="ayno" data-ay="no">✕ No mostrar más</button>':''}<button class="aybtn" data-ay="ver"><span>▶</span> Cómo funciona la web</button>`};
+  ayudaBox.innerHTML=`${vistas>1?'<button class="ayno" data-ay="no">✕ No mostrar más</button>':''}<div class="rb-mini" aria-hidden="true"></div><button class="aybtn" data-ay="ver"><span>▶</span> Cómo funciona la web</button>`;
+  if(window.Robocito)ayudaBox.querySelector('.rb-mini').appendChild(Robocito.nuevo())};
  document.addEventListener('click',e=>{const t=e.target.closest('[data-ay]');if(!t)return;
   if(t.dataset.ay==='ver')abreAyuda();
   if(t.dataset.ay==='no'){localStorage.setItem(AY+'-no','1');S.pintaAyuda();toast('Hecho. La ayuda sigue abajo del todo, en «Cómo funciona la web».')}});
@@ -1163,6 +1170,126 @@ marca()})();
 </script>
 <script>/* Barra superior: se difumina al bajar y vuelve al subir */(function(){var b=document.querySelector("nav[aria-label=\"Páginas\"]")||document.querySelector("body>header");if(!b)return;b.classList.add("barra-auto");var y0=scrollY;addEventListener("scroll",function(){var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;var ov=document.querySelector(".ov.on");if(y<90||d<0||ov)b.classList.remove("oculta");else b.classList.add("oculta");y0=y},{passive:true})})();</script>
 <script>
+/* Robocito: la mascota (y la IA) de Franz Mir Studio, en motion graphic. Solo el robot, sin fondo.
+   Robocito.asoma(texto)  → sale desde abajo, sonríe, saluda, se esconde, vuelve a asomarse y se va.
+   Robocito.nuevo(clases) → devuelve un robot (elemento) para colocarlo donde se quiera; .habla(true/false). */
+(function(){
+if(window.Robocito)return;
+const css=`
+.rbc{display:block;overflow:visible;filter:drop-shadow(0 10px 14px rgba(40,6,16,.28))}
+.rbc *{transform-box:fill-box}
+.rbc .rb-todo{transform-origin:50% 100%;animation:rb-flota 3.2s ease-in-out infinite}
+.rbc .rb-cabeza{transform-origin:50% 90%;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.rbc .rb-antena{transform-origin:50% 100%;animation:rb-antena 2.4s ease-in-out infinite}
+.rbc .rb-ojos{transform-origin:50% 50%;animation:rb-parpadea 4.2s infinite}
+.rbc .rb-mira{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.rbc .rb-placa{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.rbc .rb-boca,.rbc .rb-risa,.rbc .rb-abierta,.rbc .rb-moflete{transition:opacity .25s}
+.rbc .rb-risa,.rbc .rb-abierta,.rbc .rb-moflete{opacity:0}
+.rbc .rb-abierta{transform-origin:50% 30%}
+.rbc .rb-brazo-d{transform-origin:70% 12%}
+.rbc .rb-brazo-i{transform-origin:30% 12%}
+.rbc.feliz .rb-boca{opacity:0}.rbc.feliz .rb-risa,.rbc.feliz .rb-moflete{opacity:1}
+.rbc.feliz .rb-cabeza{transform:rotate(-6deg)}
+.rbc.habla .rb-boca,.rbc.habla .rb-risa{opacity:0}.rbc.habla .rb-abierta{opacity:1;animation:rb-habla .9s infinite}
+.rbc.habla .rb-cabeza{animation:rb-asiente 1.8s ease-in-out infinite}
+.rbc.saluda .rb-brazo-d{animation:rb-saluda 1.1s ease-in-out 2}
+.rbc.mira-i .rb-mira{transform:translateX(-5px)}.rbc.mira-i .rb-placa{transform:translateX(-2.5px)}.rbc.mira-i .rb-cabeza{transform:rotate(4deg)}
+.rbc.mira-d .rb-mira{transform:translateX(5px)}.rbc.mira-d .rb-placa{transform:translateX(2.5px)}.rbc.mira-d .rb-cabeza{transform:rotate(-4deg)}
+.rbc.mira-a .rb-mira{transform:translateY(-4px)}
+@keyframes rb-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes rb-antena{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes rb-parpadea{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes rb-habla{0%{transform:scale(1,.35)}12%{transform:scale(1,1)}24%{transform:scale(.9,.5)}38%{transform:scale(1.05,1.1)}50%{transform:scale(1,.3)}64%{transform:scale(.95,.85)}78%{transform:scale(1,.45)}90%{transform:scale(1.05,1)}100%{transform:scale(1,.35)}}
+@keyframes rb-asiente{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes rb-saluda{0%,100%{transform:rotate(0)}20%{transform:rotate(-150deg)}40%{transform:rotate(-125deg)}60%{transform:rotate(-155deg)}80%{transform:rotate(-125deg)}}
+.rb-asoma{position:fixed;left:max(8px,4vw);bottom:0;z-index:250;width:140px;pointer-events:none;transform:translateY(110%)}
+.rb-asoma .rb-bocadillo{position:absolute;left:60%;bottom:calc(100% - 8px);transform:translateX(-50%) scale(.6);opacity:0;white-space:nowrap;background:#fff;color:#2a0a14;font:600 14px/1.2 system-ui,-apple-system,sans-serif;padding:9px 14px;border-radius:16px;box-shadow:0 10px 30px rgba(40,6,16,.2);transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.rb-asoma .rb-bocadillo::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
+.rb-asoma.dice .rb-bocadillo{opacity:1;transform:translateX(-50%) scale(1)}
+@media(prefers-reduced-motion:reduce){.rbc .rb-todo,.rbc .rb-antena{animation:none}}
+`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+let n=0;
+const svg=()=>{const u='rb'+(++n);return `<svg class="rbc" viewBox="0 0 200 250" role="img" aria-label="Robocito">
+<defs>
+<radialGradient id="${u}c" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fffbf3"/><stop offset=".55" stop-color="#f1e7d6"/><stop offset="1" stop-color="#c9b9a0"/></radialGradient>
+<radialGradient id="${u}v" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#c2496c"/><stop offset=".5" stop-color="#8f1a3d"/><stop offset="1" stop-color="#560a20"/></radialGradient>
+<radialGradient id="${u}p" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#eee3d0"/></radialGradient>
+<radialGradient id="${u}o" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3b3b3b"/><stop offset="1" stop-color="#050505"/></radialGradient>
+<linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf1" stop-opacity=".9"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/></linearGradient>
+</defs>
+<g class="rb-todo">
+ <g class="rb-brazo-i">
+  <ellipse cx="54" cy="168" rx="11" ry="13" fill="url(#${u}v)"/>
+  <rect x="40" y="164" width="25" height="50" rx="12.5" fill="url(#${u}c)"/>
+  <rect x="40" y="198" width="25" height="9" rx="3" fill="url(#${u}v)"/>
+ </g>
+ <rect x="89" y="143" width="22" height="12" rx="4" fill="#cbbba3"/>
+ <g class="rb-cuerpo">
+  <rect x="55" y="150" width="90" height="88" rx="36" fill="url(#${u}c)"/>
+  <path d="M63 158 Q100 146 137 158 L131 175 Q100 184 69 175 Z" fill="url(#${u}v)"/>
+  <rect x="74" y="208" width="52" height="24" rx="12" fill="none" stroke="#d6c8b1" stroke-width="2"/>
+ </g>
+ <g class="rb-camara">
+  <rect x="88" y="181" width="22" height="9" rx="2.5" fill="url(#${u}v)"/>
+  <rect x="70" y="187" width="60" height="40" rx="8" fill="url(#${u}v)"/>
+  <circle cx="100" cy="207" r="14" fill="#6e0f2c" stroke="#a52a50" stroke-width="2.5"/>
+  <circle cx="100" cy="207" r="8.5" fill="#2a0410"/>
+  <circle cx="96.5" cy="203.5" r="2.6" fill="#fff" opacity=".7"/>
+  <circle cx="121" cy="194" r="2.2" fill="#c2496c"/><circle cx="114" cy="194" r="2.2" fill="#c2496c"/>
+ </g>
+ <circle cx="66" cy="214" r="13" fill="url(#${u}c)"/>
+ <g class="rb-brazo-d">
+  <ellipse cx="146" cy="168" rx="11" ry="13" fill="url(#${u}v)"/>
+  <rect x="135" y="164" width="25" height="50" rx="12.5" fill="url(#${u}c)"/>
+  <rect x="135" y="198" width="25" height="9" rx="3" fill="url(#${u}v)"/>
+  <circle cx="139" cy="215" r="13" fill="url(#${u}c)"/>
+ </g>
+ <g class="rb-cabeza">
+  <g class="rb-antena"><rect x="97" y="12" width="6" height="28" rx="3" fill="url(#${u}v)"/><circle cx="100" cy="12" r="9" fill="url(#${u}v)"/><circle cx="97" cy="9" r="2.6" fill="#fff" opacity=".5"/></g>
+  <rect x="26" y="70" width="20" height="46" rx="10" fill="url(#${u}v)"/>
+  <rect x="154" y="70" width="20" height="46" rx="10" fill="url(#${u}v)"/>
+  <rect x="35" y="34" width="130" height="114" rx="55" fill="url(#${u}c)"/>
+  <ellipse cx="100" cy="38" rx="23" ry="7" fill="url(#${u}v)"/>
+  <g class="rb-placa">
+   <rect x="51" y="56" width="98" height="76" rx="31" fill="url(#${u}p)" stroke="#e2d5c0" stroke-width="2"/>
+   <ellipse cx="85" cy="66" rx="26" ry="6" fill="url(#${u}b)"/>
+  </g>
+  <g class="rb-mira">
+   <g class="rb-ojos"><circle cx="78" cy="92" r="9.5" fill="url(#${u}o)"/><circle cx="122" cy="92" r="9.5" fill="url(#${u}o)"/><circle cx="81.5" cy="88.5" r="3" fill="#fff"/><circle cx="125.5" cy="88.5" r="3" fill="#fff"/></g>
+   <ellipse class="rb-moflete" cx="66" cy="108" rx="7" ry="4" fill="#e58aa2"/>
+   <ellipse class="rb-moflete" cx="134" cy="108" rx="7" ry="4" fill="#e58aa2"/>
+   <path class="rb-boca" d="M91 110 Q100 117 109 110" fill="none" stroke="#1d1d1d" stroke-width="2.6" stroke-linecap="round"/>
+   <path class="rb-risa" d="M87 107 Q100 108 113 107 Q111 121 100 121 Q89 121 87 107 Z" fill="#3a0a16"/>
+   <ellipse class="rb-abierta" cx="100" cy="112" rx="7.5" ry="6" fill="#3a0a16"/>
+  </g>
+ </g>
+</g></svg>`};
+const nuevo=(clases='')=>{const d=document.createElement('div');d.className='rb-caja '+clases;d.innerHTML=svg();const s=d.firstElementChild;
+ d.habla=on=>{s.classList.toggle('habla',!!on);if(!on){s.classList.add('feliz');clearTimeout(d._f);d._f=setTimeout(()=>s.classList.remove('feliz'),1600)}};
+ d.pon=(c,on)=>s.classList.toggle(c,on);
+ // Mira a los lados de vez en cuando, como si estuviera vivo.
+ d._v=setInterval(()=>{if(!d.isConnected){clearInterval(d._v);return}if(s.classList.contains('habla'))return;const r=Math.random();s.classList.remove('mira-i','mira-d','mira-a');
+  if(r<.3)s.classList.add('mira-i');else if(r<.6)s.classList.add('mira-d');else if(r<.72)s.classList.add('mira-a');
+  if(Math.random()<.15){s.classList.add('feliz');setTimeout(()=>s.classList.remove('feliz'),1400)}},2600);
+ return d};
+const espera=t=>new Promise(r=>setTimeout(r,t));
+let enCurso=null;
+const asoma=async(texto)=>{if(enCurso){enCurso.querySelector('.rb-bocadillo').textContent=texto||'';return}
+ const d=nuevo('rb-asoma');enCurso=d;const s=d.querySelector('svg');d.insertAdjacentHTML('beforeend','<div class="rb-bocadillo"></div>');d.querySelector('.rb-bocadillo').textContent=texto||'¡Bien hecho!';
+ document.body.appendChild(d);const sube=(y,ms,ease)=>d.animate([{transform:getComputedStyle(d).transform},{transform:`translateY(${y}%)`}],{duration:ms,easing:ease,fill:'forwards'}).finished;
+ try{
+  await sube(14,650,'cubic-bezier(.3,1.45,.5,1)');s.classList.add('feliz','saluda');d.classList.add('dice');
+  await espera(2300);s.classList.remove('saluda');d.classList.remove('dice');
+  await sube(50,320,'ease-in');s.classList.add('mira-i');await espera(450);s.classList.replace('mira-i','mira-d');await espera(450);s.classList.remove('mira-d');
+  await sube(14,380,'cubic-bezier(.3,1.6,.5,1)');await espera(700);
+  await sube(115,420,'cubic-bezier(.6,-.3,.8,.6)');
+ }finally{d.remove();enCurso=null}};
+window.Robocito={nuevo,asoma};
+})();
+</script>
+<script>
 /* Calendario de publicaciones: cada semana, la mejor hora de cada formato y qué publicar en ella, con el texto preparado por la IA. */
 (function(){
 const CLI=location.pathname.split('/')[2]||'',box=document.getElementById('cal');if(!box)return;
@@ -1193,9 +1320,12 @@ const pinta=()=>{const p=PLAN;if(!p){box.innerHTML='<p class="note">Preparando v
 // Tarjeta «Hoy te toca» al entrar en la app (Inicio).
 const hoyBox=document.getElementById('hoy-pub');
 const ahoraHM=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
+ahoraHM.menos15=()=>{const d=new Date(Date.now()-15*60e3),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
 const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;return}
  const hoy=hoyF(),d=p.dias.find(x=>x.fecha===hoy);if(!d){hoyBox.hidden=true;return}
  const hm=ahoraHM(),prox=d.huecos.find(h=>!h.hecho&&h.hora>=hm),quedan=d.huecos.filter(h=>!h.hecho).length;
+ // Llega la hora de una publicación: Robocito asoma para recordarlo (una vez por publicación).
+ const ya=d.huecos.find(h=>!h.hecho&&h.hora<=hm&&h.hora>=ahoraHM.menos15());if(ya&&!sessionStorage.getItem('rb-'+ya.id)){sessionStorage.setItem('rb-'+ya.id,'1');window.Robocito?.asoma('¡Es la hora! Toca '+(N[ya.tipo]||ya.tipo).toLowerCase()+' 📸')}
  const fila=h=>{const pasada=!h.hecho&&h.hora<hm;return `<div class="hoy-l${h.hecho?' ya':''}${h===prox?' ahora':''}" data-h="${escH(h.id)}"><div><b class="h">${escH(h.hora)}</b><br><span class="cal-t cal-${h.tipo}">${N[h.tipo]||h.tipo}</span></div>
   <div><h4>${h.hecho?'✓ ':''}${escH(h.titulo||h.tema||'Contenido nuevo')}</h4>${h.idea||h.guia?`<p>${escH(h.idea||h.guia)}</p>`:''}${pasada?'<p>Se ha pasado la hora: si aún no está, publícalo en cuanto puedas.</p>':''}</div>
   <div class="row">${[h.texto,h.hashtags].some(Boolean)?'<button class="sm" data-cal="copia">Copiar texto</button>':''}<button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Hecho':'Ya está'}</button></div></div>`};
@@ -1206,8 +1336,8 @@ const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;ret
 const pintaTodo=()=>{pinta();pintaHoy()};
 const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pintaTodo();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
 const clic=async ev=>{const b=ev.target.closest('[data-cal]');if(!b)return;const q=b.dataset.cal,el=b.closest('[data-h]'),h=el&&PLAN.dias.flatMap(d=>d.huecos).find(x=>x.id===el.dataset.h);
- try{if(q==='copia'){await navigator.clipboard.writeText([h.texto,h.hashtags].filter(Boolean).join('\n\n'));toast('Texto copiado ✓')}
-  if(q==='hecho'){const r=await api('POST','/hecho',{id:h.id,hecho:!h.hecho});Object.assign(h,r.hueco);pintaTodo();toast(h.hecho?'Apuntado como publicado ✓':'Desmarcado')}
+ try{if(q==='copia'){await navigator.clipboard.writeText([h.texto,h.hashtags].filter(Boolean).join('\n\n'));toast('Texto copiado ✓');window.Robocito?.asoma('¡Copiado! Ahora a Instagram 📸')}
+  if(q==='hecho'){const r=await api('POST','/hecho',{id:h.id,hecho:!h.hecho});Object.assign(h,r.hueco);pintaTodo();if(h.hecho)window.Robocito?.asoma('¡Bien hecho! 🎉');toast(h.hecho?'Apuntado como publicado ✓':'Desmarcado')}
   if(q==='rehacer'){if(!confirm('¿Rehacer el calendario de esta semana? Se vuelven a elegir piezas y textos.'))return;PLAN=null;pintaTodo();await api('POST','/rehacer');setTimeout(carga,6000)}}
  catch(e){toast(e.message||'No se pudo')}};
 box.addEventListener('click',clic);hoyBox?.addEventListener('click',clic);
@@ -1260,7 +1390,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ig
    const t0=b.textContent;b.disabled=true;b.textContent='Preparando…';
    try{let res=await api('POST','/publicar',{mediaId:m.id,caption,cuando});
     if(res.necesitaJpg){const jpg={};for(const id of res.necesitaJpg)jpg[id]=await aJpg(id);res=await api('POST','/publicar',{mediaId:m.id,caption,cuando,jpg})}
-    toast(luego?'Programada ✓':'Enviada a Instagram ✓ Os avisamos al publicarse')}
+    toast(luego?'Programada ✓':'Enviada a Instagram ✓ Os avisamos al publicarse');window.Robocito?.asoma(luego?'¡Programada! ⏰':'¡Allá va! 🚀')}
    finally{b.disabled=false;b.textContent=t0}}
   await carga()}catch(err){toast(err.message||'No se pudo')}finally{IG.ocupado=false}});
 window.FMS_IG={carga,pinta};
