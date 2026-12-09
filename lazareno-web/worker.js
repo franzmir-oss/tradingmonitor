@@ -19,6 +19,7 @@ import I180 from "./icono-180.png";
 import I192 from "./icono-192.png";
 import I512 from "./icono-512.png";
 import IMASK from "./icono-maskable-512.png";
+import ROBOT from "./robot-ia.png";
 import { CLIENTES, clientePorUsuario, normaliza } from "./clientes.js";
 const DOMINIO = "https://franzmirstudio.pages.dev";
 
@@ -37,6 +38,7 @@ const ESTATICOS = {
   "/icono-192.png": [I192, "image/png"],
   "/icono-512.png": [I512, "image/png"],
   "/icono-maskable-512.png": [IMASK, "image/png"],
+  "/robot-ia.png": [ROBOT, "image/png"],
 };
 const MAX = 25 * 1024 * 1024 - 1024;
 const DIAS = 60;                                   // la sesión dura 60 días

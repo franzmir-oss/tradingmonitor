@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Franz Mir Studio">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icono-180.png?v=3">
-<link rel="icon" href="/icono-192.png?v=3">
+<link rel="apple-touch-icon" href="/icono-180.png?v=4">
+<link rel="icon" href="/icono-192.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -137,6 +137,7 @@ body.full main{padding-bottom:0}body.full .salir{display:none}
 .salir{display:block;margin:34px auto 0;background:none;border:1px solid var(--line);border-radius:99px;padding:10px 18px;color:var(--soft)}
 @media(max-width:820px){.cal-wrap{grid-template-columns:1fr}h2{font-size:26px}.top h1{font-size:18px}}
 @media(max-width:420px){.nums strong{font-size:17px}.b{padding:0 12px}}
+.robot{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin:-3px 6px 0 0;background:#590218}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="/diseno.css?v=6">
@@ -344,7 +345,7 @@ body.bib-abierto{overflow:hidden}
  <section class="vista" id="t-contenido" hidden><div id="cont"></div></section>
  <section class="vista" id="t-diseno" hidden>
   <div class="bib-cab"><div><span class="eti">// Diseño</span><h2 id="dis-h">Diseño de la web</h2><p class="bib-sub">Toca cualquier texto o botón para cambiarlo, moverlo o borrarlo; abajo tienes deshacer y rehacer. O díselo a la IA.</p></div></div>
-  <form class="dis-ia" id="dis-f" autocomplete="off"><label class="bib-f"><span>Dile a la IA qué cambiar</span><input id="dis-q" type="text" placeholder="Ej.: oculta el botón Fotos de la portada · cambia el título por «Recién horneado»"></label><button class="b p" id="dis-ok">Hacer</button>
+  <form class="dis-ia" id="dis-f" autocomplete="off"><label class="bib-f"><span><img class="robot" src="/robot-ia.png?v=1" alt="" width="22" height="22">Dile a la IA qué cambiar</span><input id="dis-q" type="text" placeholder="Ej.: oculta el botón Fotos de la portada · cambia el título por «Recién horneado»"></label><button class="b p" id="dis-ok">Hacer</button>
    <label class="dis-amb"><input type="checkbox" id="dis-amb"> En las dos webs</label></form>
   <div class="dis-log" id="dis-log"></div>
   <div id="dis-pet"></div>
@@ -367,7 +368,7 @@ body.bib-abierto{overflow:hidden}
  <div class="bib-e-top"><span class="eti" id="bib-e-k">// Pieza</span><span class="sp"></span><button class="b s" type="button" id="bib-e-arr" title="Subir al principio">↑ Primera</button><button class="ib x" type="button" id="bib-e-x" aria-label="Cerrar">✕</button></div>
  <div class="bib-e-media" id="bib-e-media"></div>
  <h2 id="bib-e-h">Editar</h2>
- <div class="bib-ia"><label class="bib-f"><span>Idea para la IA (opcional)</span><input id="bib-e-idea" type="text" placeholder="Ej.: promo de Navidad, tono cercano…" autocomplete="off"></label><button class="b ia" type="button" id="bib-e-ia">✨ Sugerir con IA</button></div>
+ <div class="bib-ia"><label class="bib-f"><span><img class="robot" src="/robot-ia.png?v=1" alt="" width="22" height="22">Idea para la IA (opcional)</span><input id="bib-e-idea" type="text" placeholder="Ej.: promo de Navidad, tono cercano…" autocomplete="off"></label><button class="b ia" type="button" id="bib-e-ia">✨ Sugerir con IA</button></div>
  <label class="bib-f"><span>Título</span><input id="bib-e-t" type="text" maxlength="120"></label>
  <label class="bib-f"><span>Texto sugerido</span><textarea id="bib-e-c" rows="6"></textarea></label>
  <label class="bib-f"><span>Hashtags</span><input id="bib-e-ht" type="text"></label>

@@ -8,8 +8,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#B9C3CF">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
-<link rel="icon" href="/icono-192.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link rel="icon" href="/icono-192.png?v=4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -201,7 +201,9 @@ body.admin #ayuda{bottom:max(84px,env(safe-area-inset-bottom))}
 .chat{display:grid;gap:10px;margin-top:12px;max-height:520px;overflow:auto}.chat:empty{display:none}
 .bub{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
 .bub.yo{justify-self:end;background:var(--fresa);color:#111;border-bottom-right-radius:4px}
-.bub.ia{justify-self:start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.ia{justify-self:start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px;position:relative;margin-left:40px}
+.bub.ia::before{content:"";position:absolute;left:-40px;bottom:0;width:32px;height:32px;border-radius:50%;background:#590218 url(/robot-ia.png?v=1) center/cover}
+.robot{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin:-4px 8px 0 0;background:#590218}
 .bub .opt{margin-top:10px;background:var(--card)}
 .ncar{position:absolute;right:12px;top:12px;background:#000a;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
 .carr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}.carr::-webkit-scrollbar{display:none}
@@ -372,7 +374,7 @@ footer{background:var(--choc)
  <div class="panel sync"><h3>Sincronizar con el Mac</h3>
   <p class="note" style="margin:0 0 12px">Pon fotos o vídeos en las carpetas del Mac ({{NOMBRE}} › Web) y pulsa Actualizar: se publican aquí con su texto. Lo que subas desde esta página se guarda solo en el Mac, en su carpeta.</p>
   <div class="row"><button class="btn" id="sync">⟳ Actualizar</button></div><p class="note" id="sync-st" style="margin:12px 0 0"></p></div>
- <div class="panel"><h3>Lo que la IA debe saber</h3><p class="note" style="margin:0 0 10px">Nombres de productos, cómo se llaman las cosas, lo que nunca debe decir… La IA lo tiene en cuenta en todos los textos y en la conversación con los propietarios.</p>
+ <div class="panel"><h3><img class="robot" src="/robot-ia.png?v=1" alt="" width="28" height="28">Lo que la IA debe saber</h3><p class="note" style="margin:0 0 10px">Nombres de productos, cómo se llaman las cosas, lo que nunca debe decir… La IA lo tiene en cuenta en todos los textos y en la conversación con los propietarios.</p>
   <textarea id="k-txt" placeholder="Ej.: El hojaldre de crema con almendra no es «milhojas»: se llama …"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="k-save">Guardar</button></div></div>
  <h3 style="margin-top:28px">Subir desde aquí</h3>
  <div class="row" style="margin:10px 0"><label for="s-cf" style="font-weight:700;min-width:140px">Carpeta de fotos</label><select id="s-cf" style="max-width:360px"></select></div>
@@ -423,7 +425,7 @@ footer{background:var(--choc)
    </div>
    <div class="panel ig-p" id="d-ig" hidden></div>
    <div class="panel">
-    <h3>Habla con la IA</h3>
+    <h3><img class="robot" src="/robot-ia.png?v=1" alt="" width="28" height="28">Habla con la IA</h3>
     <p class="note" style="margin:0">Contadle qué queréis publicar, como si fuera un mensaje: escrito o con el micrófono. Os entiende, os pregunta si le falta algo y os da el texto listo para copiar.</p>
     <details class="comoia"><summary>¿Cómo funciona la IA? (leedlo una vez)</summary>
      <ol>
@@ -1197,7 +1199,7 @@ const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;ret
  const fila=h=>{const pasada=!h.hecho&&h.hora<hm;return `<div class="hoy-l${h.hecho?' ya':''}${h===prox?' ahora':''}" data-h="${escH(h.id)}"><div><b class="h">${escH(h.hora)}</b><br><span class="cal-t cal-${h.tipo}">${N[h.tipo]||h.tipo}</span></div>
   <div><h4>${h.hecho?'✓ ':''}${escH(h.titulo||h.tema||'Contenido nuevo')}</h4>${h.idea||h.guia?`<p>${escH(h.idea||h.guia)}</p>`:''}${pasada?'<p>Se ha pasado la hora: si aún no está, publícalo en cuanto puedas.</p>':''}</div>
   <div class="row">${[h.texto,h.hashtags].some(Boolean)?'<button class="sm" data-cal="copia">Copiar texto</button>':''}<button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Hecho':'Ya está'}</button></div></div>`};
- hoyBox.innerHTML=`<div class="hoy"><div class="hoy-cab"><b>Hoy te toca publicar</b><span>${escH(d.nombre)} · ${fl(d.fecha)}</span></div>
+ hoyBox.innerHTML=`<div class="hoy"><div class="hoy-cab"><b><img class="robot" src="/robot-ia.png?v=1" alt="" width="34" height="34">Hoy te toca publicar</b><span>${escH(d.nombre)} · ${fl(d.fecha)}</span></div>
  ${d.solo?`<p class="cal-solo" style="margin:0 0 6px">${escH(d.solo)}</p>`:''}${d.huecos.map(fila).join('')}
  <div class="hoy-pie"><span>${quedan?prox?`Lo siguiente: ${escH(N[prox.tipo]||prox.tipo)} a las ${escH(prox.hora)}`:'Te queda algo pendiente de hoy':'¡Todo lo de hoy publicado! 🎉'}</span><a href="#calendario">Ver toda la semana →</a></div></div>`;
  hoyBox.hidden=false};

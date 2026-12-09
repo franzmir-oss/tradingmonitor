@@ -59,7 +59,7 @@ const partes = [
   ["particulas.js.txt", fs.readFileSync(P("particulas.js")), "text/plain"],
   ...["cerebro", "camara", "iphone", "instagram"].map((f) => ["forma-" + f + ".png", fs.readFileSync(P("formas/" + f + ".png")), "application/octet-stream"]),
   ["manifest.webmanifest", fs.readFileSync(P("manifest.webmanifest")), "text/plain"],
-  ...["icono-180.png", "icono-192.png", "icono-512.png", "icono-maskable-512.png"].map((f) => [f, fs.readFileSync(P(f)), "application/octet-stream"]),
+  ...["icono-180.png", "icono-192.png", "icono-512.png", "icono-maskable-512.png", "robot-ia.png"].map((f) => [f, fs.readFileSync(P(f)), "application/octet-stream"]),
 ];
 const bindings = [
   { type: "kv_namespace", name: "MEDIA", namespace_id: est.kv },
