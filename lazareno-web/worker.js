@@ -99,6 +99,25 @@ async function muse(env, system, messages, imagen) {
   // Si el modelo no acepta la foto, lo intenta solo con el texto.
   try { return await pide(!!imagen); } catch (e) { if (!imagen || e.status !== 400) throw e; return await pide(false); }
 }
+// Gemini (Google AI Studio, plan gratuito): rápido y en buen español. Sin «pensar» para que responda al momento.
+const MODELOS_GEMINI = (env) => [...new Set([env.GEMINI_MODELO, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"].filter(Boolean))];
+let geminiFallo = "";
+async function gemini(env, system, messages, max = 400) {
+  const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+  for (const modelo of MODELOS_GEMINI(env)) {
+    for (const sinPensar of [true, false]) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}), contents, generationConfig: { maxOutputTokens: max, temperature: .9, ...(sinPensar ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { const t = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join(""); if (t.trim()) return { texto: t, modelo }; geminiFallo = modelo + ": respuesta vacía"; break; }
+      geminiFallo = modelo + ": " + (j.error?.message || r.status).toString().slice(0, 160) + " (" + r.status + ")";
+      if ([401, 403].includes(r.status)) return null;          // clave mal: no sigue probando
+      if (r.status === 400 && sinPensar) continue;              // el modelo no acepta «sin pensar»: repite normal
+      break;                                                    // 404/429/5xx: siguiente modelo
+    }
+  }
+  return null;
+}
 async function ia(env, { system = "", messages, imagen = null, max = 1500 }) {
   if (env.META_MODEL_KEY) {
     // Sin saldo, clave mal, modelo no disponible o servicio caído: sigue con la siguiente IA.
@@ -488,7 +507,9 @@ export default {
           const j = await r.json().catch(() => ({}));
           if (r.ok) return json({ texto: limpiaHablado(j.content.map((x) => x.text || "").join("")), ia: "claude:" + (j.model || ""), ms: Date.now() - t0 });
         }
-        const texto = limpiaHablado(await ia(env, { system: sistemaLiam(), messages: msgs, max: 280 })); return json({ texto, ia: iaUltima, ms: Date.now() - t0 });
+        if (env.GEMINI_API_KEY) { const g = await gemini(env, sistemaLiam(), msgs, 400); if (g) return json({ texto: limpiaHablado(g.texto), ia: "gemini:" + g.modelo, ms: Date.now() - t0 }); }
+        const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sistemaLiam() + "\n\nRespondes siempre en español de España." }, ...msgs], max_tokens: 280 });
+        return json({ texto: limpiaHablado(typeof r.response === "string" ? r.response : JSON.stringify(r.response)), ia: "workers-ai" + (env.GEMINI_API_KEY ? " (Gemini falló: " + geminiFallo + ")" : ""), ms: Date.now() - t0 });
       }
       catch (e) { return json({ error: String(e.message || e).slice(0, 200) }, 502); }
     }
@@ -558,7 +579,8 @@ export default {
     if (p === "/api/ia/prueba" && metodo === "GET") {
       if (!admin) return json({ error: "Solo el gestor" }, 403);
       iaUltima = ""; museFallo = "";
-      try { const t = await ia(env, { system: "Contesta en una sola frase corta.", messages: [{ role: "user", content: "Di hola y qué modelo eres." }] }); return json({ ia: iaUltima, museFallo, muse: !!env.META_MODEL_KEY, modelo: env.MUSE_MODELO || "muse-spark-1.1", texto: String(t).slice(0, 200) }); }
+      try { const t = await ia(env, { system: "Contesta en una sola frase corta.", messages: [{ role: "user", content: "Di hola y qué modelo eres." }] }); const g = env.GEMINI_API_KEY ? await gemini(env, "Contesta en una sola frase corta.", [{ role: "user", content: "Di hola y qué modelo eres." }], 60) : null;
+        return json({ gemini: !!env.GEMINI_API_KEY, geminiModelo: g?.modelo || null, geminiTexto: g?.texto?.slice(0, 120) || null, geminiFallo: g ? "" : geminiFallo, ia: iaUltima, museFallo, muse: !!env.META_MODEL_KEY, modelo: env.MUSE_MODELO || "muse-spark-1.1", texto: String(t).slice(0, 200) }); }
       catch (e) { return json({ ia: iaUltima, error: String(e.message || e).slice(0, 200) }); }
     }
     if (p === "/api/crm" && metodo === "GET") {

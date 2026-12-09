@@ -72,6 +72,8 @@ const bindings = [
   ...(sec.ANTHROPIC_API_KEY ? [{ type: "secret_text", name: "ANTHROPIC_API_KEY", text: sec.ANTHROPIC_API_KEY }] : []),
   // Muse de Meta como IA principal (la guarda «Activar Muse.command»).
   ...["META_MODEL_KEY", "MUSE_MODELO"].filter((n) => sec[n]).map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
+  // Gemini de Google (plan gratuito) para Liam (la guarda «Activar Gemini.command»).
+  ...["GEMINI_API_KEY", "GEMINI_MODELO"].filter((n) => sec[n]).map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
   // App de Meta para publicar en Instagram (la guarda «Activar Instagram.command»).
   ...["META_APP_ID", "META_APP_SECRET"].filter((n) => sec[n]).map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
 ];
