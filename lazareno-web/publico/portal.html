@@ -174,8 +174,9 @@ nav{padding-top:max(10px,env(safe-area-inset-top))}
 .aymodal{position:fixed;inset:0;z-index:200;background:#000d;display:grid;place-items:center;padding:16px}
 .aycaja{position:relative;width:min(420px,100%);text-align:center;color:#fff}
 .aycaja video{width:100%;max-height:82vh;aspect-ratio:9/16;border-radius:18px;background:#000;display:block}
-.aycaja video{position:relative;z-index:1}.rb-ayuda{position:absolute;left:4px;top:0;width:110px;z-index:0;pointer-events:none}
-.rb-mini{width:74px;height:50px;overflow:hidden;margin:0 22px -12px 0;pointer-events:none}.rb-mini .rb-caja{width:74px}
+.aycaja video{position:relative;z-index:1}.aycaja:has(.rb-ayuda){padding-top:96px}.aycaja:has(.rb-ayuda) video{max-height:calc(80vh - 96px)}.aycaja:has(.rb-ayuda) .aycerrar{top:90px}
+.rb-ayuda{position:absolute;left:6px;top:0;width:110px;z-index:0;pointer-events:none}
+.rb-mini{width:74px;height:50px;overflow:hidden;margin:0 22px -12px 0;cursor:pointer}.rb-mini .rb-caja{width:74px}
 .aycaja p{font-size:13px;opacity:.75;margin:10px auto 0}
 .aycerrar{position:absolute;top:-6px;right:-6px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#000;font-size:24px;line-height:1;cursor:pointer}
 body.admin #ayuda{bottom:max(84px,env(safe-area-inset-bottom))}
@@ -813,13 +814,13 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('.aycerrar')){d.querySelector('video').pause();d.remove()}};
   // Robocito asoma por detrás del vídeo y mueve la boca mientras se reproduce.
   if(window.Robocito){const rb=Robocito.nuevo('rb-ayuda'),v=d.querySelector('video');d.querySelector('.aycaja').prepend(rb);
-   rb.animate([{transform:'translateY(10%)'},{transform:'translateY(-64%)'}],{duration:700,delay:250,easing:'cubic-bezier(.3,1.45,.5,1)',fill:'both'});
+   rb.animate([{transform:'translateY(80%)'},{transform:'translateY(0)'}],{duration:700,delay:250,easing:'cubic-bezier(.3,1.45,.5,1)',fill:'both'});setTimeout(()=>rb.gira(),900);
    v.addEventListener('play',()=>rb.habla(true));v.addEventListener('pause',()=>rb.habla(false));v.addEventListener('ended',()=>rb.habla(false));if(!v.paused)rb.habla(true)}};
  S.pintaAyuda=()=>{const a=S.site?.ayuda;$('#ay-pie')&&($('#ay-pie').hidden=!a?.video);
   if(!a?.video||localStorage.getItem(AY+'-no')){ayudaBox.innerHTML='';return}
   const vistas=+localStorage.getItem(AY+'-vistas')||0;
   ayudaBox.innerHTML=`${vistas>1?'<button class="ayno" data-ay="no">✕ No mostrar más</button>':''}<div class="rb-mini" aria-hidden="true"></div><button class="aybtn" data-ay="ver"><span>▶</span> Cómo funciona la web</button>`;
-  if(window.Robocito)ayudaBox.querySelector('.rb-mini').appendChild(Robocito.nuevo())};
+  if(window.Robocito){const mini=Robocito.nuevo('',{fps:30});ayudaBox.querySelector('.rb-mini').appendChild(mini);mini.onclick=()=>{mini.gira();setTimeout(()=>mini.saluda(),1300)}}};
  document.addEventListener('click',e=>{const t=e.target.closest('[data-ay]');if(!t)return;
   if(t.dataset.ay==='ver')abreAyuda();
   if(t.dataset.ay==='no'){localStorage.setItem(AY+'-no','1');S.pintaAyuda();toast('Hecho. La ayuda sigue abajo del todo, en «Cómo funciona la web».')}});
@@ -1176,6 +1177,7 @@ marca()})();
 (function(){
 if(window.Robocito)return;
 const css=`
+.rb-caja{position:relative}.rb-caja.es3d .rb-3d{width:100%;aspect-ratio:200/250}.rb-caja .rb-3d canvas{pointer-events:none}.rb-mini .rb-3d canvas{pointer-events:auto}
 .rbc{display:block;overflow:visible;filter:drop-shadow(0 10px 14px rgba(40,6,16,.28))}
 .rbc *{transform-box:fill-box}
 .rbc .rb-todo{transform-origin:50% 100%;animation:rb-flota 3.2s ease-in-out infinite}
@@ -1266,12 +1268,18 @@ const svg=()=>{const u='rb'+(++n);return `<svg class="rbc" viewBox="0 0 200 250"
   </g>
  </g>
 </g></svg>`};
-const nuevo=(clases='')=>{const d=document.createElement('div');d.className='rb-caja '+clases;d.innerHTML=svg();const s=d.firstElementChild;
- d.habla=on=>{s.classList.toggle('habla',!!on);if(!on){s.classList.add('feliz');clearTimeout(d._f);d._f=setTimeout(()=>s.classList.remove('feliz'),1600)}};
- d.pon=(c,on)=>s.classList.toggle(c,on);
+// Robocito en 3D real: se carga la primera vez que hace falta; si el móvil no tiene 3D, queda el dibujo animado.
+let carga3D=null;
+const pide3D=()=>carga3D||(carga3D=new Promise(ok=>{if(window.Robocito3D)return ok(window.Robocito3D);const e=document.createElement('script');e.src='/robocito3d.js?v=1';e.async=true;e.onload=()=>ok(window.Robocito3D||null);e.onerror=()=>ok(null);document.head.appendChild(e)}));
+const nuevo=(clases='',opt={})=>{const d=document.createElement('div');d.className='rb-caja '+clases;d.innerHTML=svg();const s=d.firstElementChild;
+ d.habla=on=>{if(d._3d){d._3d.habla(on);return}s.classList.toggle('habla',!!on);if(!on){s.classList.add('feliz');clearTimeout(d._f);d._f=setTimeout(()=>s.classList.remove('feliz'),1600)}};
+ d.pon=(c,on)=>{if(d._3d){if(c==='feliz')d._3d.feliz(on);if(c==='saluda'&&on)d._3d.saluda();if(c==='mira-i')d._3d.mira(on?-.8:0,0);if(c==='mira-d')d._3d.mira(on?.8:0,0);return}s.classList.toggle(c,on)};
+ d.gira=()=>d._3d?.gira();d.saluda=()=>d._3d?d._3d.saluda():d.pon('saluda',true);
+ d.quita=()=>{d._3d?.quita();d._3d=null};
+ pide3D().then(R=>{if(!R||d._3d)return;try{const c=document.createElement('div');c.className='rb-3d';d.appendChild(c);d._3d=R.crea(c,opt);s.style.display='none';d.classList.add('es3d');if(d._quiere)d._quiere()}catch(e){}});
  // Mira a los lados de vez en cuando, como si estuviera vivo.
- d._v=setInterval(()=>{if(!d.isConnected){clearInterval(d._v);return}if(s.classList.contains('habla'))return;const r=Math.random();s.classList.remove('mira-i','mira-d','mira-a');
-  if(r<.3)s.classList.add('mira-i');else if(r<.6)s.classList.add('mira-d');else if(r<.72)s.classList.add('mira-a');
+ d._v=setInterval(()=>{if(!d.isConnected){clearInterval(d._v);d.quita();return}if(s.classList.contains('habla'))return;const r=Math.random();s.classList.remove('mira-i','mira-d','mira-a');
+  if(d._3d)return;if(r<.3)s.classList.add('mira-i');else if(r<.6)s.classList.add('mira-d');else if(r<.72)s.classList.add('mira-a');
   if(Math.random()<.15){s.classList.add('feliz');setTimeout(()=>s.classList.remove('feliz'),1400)}},2600);
  return d};
 const espera=t=>new Promise(r=>setTimeout(r,t));
@@ -1280,12 +1288,13 @@ const asoma=async(texto)=>{if(enCurso){enCurso.querySelector('.rb-bocadillo').te
  const d=nuevo('rb-asoma');enCurso=d;const s=d.querySelector('svg');d.insertAdjacentHTML('beforeend','<div class="rb-bocadillo"></div>');d.querySelector('.rb-bocadillo').textContent=texto||'¡Bien hecho!';
  document.body.appendChild(d);const sube=(y,ms,ease)=>d.animate([{transform:getComputedStyle(d).transform},{transform:`translateY(${y}%)`}],{duration:ms,easing:ease,fill:'forwards'}).finished;
  try{
-  await sube(14,650,'cubic-bezier(.3,1.45,.5,1)');s.classList.add('feliz','saluda');d.classList.add('dice');
+  if(!d._3d)await Promise.race([new Promise(r=>d._quiere=r),espera(1500)]);
+  await sube(14,650,'cubic-bezier(.3,1.45,.5,1)');d.gira();await espera(d._3d?1300:0);d.pon('feliz',true);d.saluda();d.classList.add('dice');
   await espera(2300);s.classList.remove('saluda');d.classList.remove('dice');
   await sube(50,320,'ease-in');s.classList.add('mira-i');await espera(450);s.classList.replace('mira-i','mira-d');await espera(450);s.classList.remove('mira-d');
   await sube(14,380,'cubic-bezier(.3,1.6,.5,1)');await espera(700);
   await sube(115,420,'cubic-bezier(.6,-.3,.8,.6)');
- }finally{d.remove();enCurso=null}};
+ }finally{d.quita();d.remove();enCurso=null}};
 window.Robocito={nuevo,asoma};
 })();
 </script>

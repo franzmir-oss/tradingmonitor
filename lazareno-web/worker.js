@@ -10,6 +10,7 @@ import SW from "./sw.js.txt";
 import MANT from "./mantenimiento.html";
 import DISENO from "./diseno.css";
 import PARTICULAS from "./particulas.js.txt";
+import ROBOCITO3D from "./robocito3d.js.txt";
 import F_CEREBRO from "./forma-cerebro.png";
 import F_CAMARA from "./forma-camara.png";
 import F_IPHONE from "./forma-iphone.png";
@@ -29,6 +30,7 @@ const ESTATICOS = {
   "/mantenimiento.html": [MANT, "text/html; charset=utf-8"],
   "/diseno.css": [DISENO, "text/css; charset=utf-8"],
   "/particulas.js": [PARTICULAS, "text/javascript; charset=utf-8"],
+  "/robocito3d.js": [ROBOCITO3D, "text/javascript; charset=utf-8"],
   "/formas/cerebro.png": [F_CEREBRO, "image/png"],
   "/formas/camara.png": [F_CAMARA, "image/png"],
   "/formas/iphone.png": [F_IPHONE, "image/png"],
