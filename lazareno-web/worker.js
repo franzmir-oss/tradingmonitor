@@ -327,7 +327,7 @@ Responde SOLO con un JSON válido: [{"i":0,"texto":"pie de foto listo para publi
 Historias: ${JSON.stringify(hist.map((h, i) => ({ i, dia: dias[i].nombre, hora: h.hora, pieza: h.titulo, recuerdo: h.recuerdo })))}
 Responde SOLO con un JSON válido: [{"i":0,"idea":"qué poner en la historia y qué sticker usar, una frase","texto":"texto corto sobre la imagen, máximo 12 palabras"}]`;
   const [rf, rh] = await Promise.all([pFeed, pHist].map((pr) => conTiempo(ia(env, { system, messages: [{ role: "user", content: pr }] }), 22000).then(jsonLista).catch(() => [])));
-  for (const x of rf) { const h = feed[Number(x.i)]; if (!h) continue; if (x.texto) h.texto = String(x.texto).slice(0, 2000); if (x.hashtags) h.hashtags = (Array.isArray(x.hashtags) ? x.hashtags.join(" ") : String(x.hashtags)).slice(0, 400); if (x.idea) h.idea = String(x.idea).slice(0, 400); }
+  for (const x of rf) { const h = feed[Number(x.i)]; if (!h) continue; if (x.texto) h.texto = String(x.texto).slice(0, 2000); if (x.hashtags) h.hashtags = (Array.isArray(x.hashtags) ? x.hashtags.join(" ") : String(x.hashtags)).split(/[\s,]+/).map((w) => w.replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean).slice(0, 10).map((w) => "#" + w).join(" "); if (x.idea) h.idea = String(x.idea).slice(0, 400); }
   for (const x of rh) { const h = hist[Number(x.i)]; if (!h) continue; if (x.idea) h.idea = String(x.idea).slice(0, 300); if (x.texto) h.texto = String(x.texto).slice(0, 200); }
   return { semana, generado: Date.now(), fuente: datos ? "instagram" : "sector", ia: rf.length > 0 || rh.length > 0, horas, dias };
 }
