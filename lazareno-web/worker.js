@@ -285,7 +285,8 @@ const mejorHora = (posts, tipo) => {
 };
 // «#a #b», «a, b c», ["a b", "#c"] → «#a #bc #c»: cada hashtag de varias palabras queda junto.
 const limpiaHashtags = (x) => { const t = Array.isArray(x) ? x.join(",") : String(x); const l = t.includes("#") ? t.split("#") : t.includes(",") ? t.split(",") : t.split(/\s+/);
-  return [...new Set(l.map((w) => w.replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean))].slice(0, 10).map((w) => "#" + w).join(" "); };
+  const vacias = new Set(["de", "del", "en", "el", "la", "los", "las", "y", "o", "con", "por", "para", "un", "una", "a", "al"]);
+  return [...new Set(l.map((w) => w.replace(/[^\p{L}\p{N}_]/gu, "")).filter((w) => w && !vacias.has(w.toLowerCase())))].slice(0, 10).map((w) => "#" + w).join(" "); };
 const conTiempo = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error("tiempo")), ms))]);
 const jsonLista = (t) => { try { const m = String(t).match(/\[[\s\S]*\]/); return m ? JSON.parse(m[0]) : []; } catch { return []; } };
 async function generaPlan(env, cli) {
@@ -325,7 +326,8 @@ async function generaPlan(env, cli) {
   const ctx = recientes.length ? "\nYa publicado hace poco en su Instagram (no repitas estos temas ni frases): " + JSON.stringify(recientes) : "";
   const pFeed = `Prepara el texto de Instagram de cada publicación de esta semana. Si la pieza ya tiene texto, mejóralo sin cambiar lo que dice. Si no hay pieza (titulo vacío), en "idea" propón qué grabar o fotografiar y deja "texto" con un borrador.${ctx}
 Publicaciones: ${JSON.stringify(feed.map((h, i) => ({ i, dia: dias[i].nombre, hora: h.hora, formato: h.tipo, titulo: h.titulo, texto_actual: h.texto.slice(0, 400) })))}
-Responde SOLO con un JSON válido: [{"i":0,"texto":"pie de foto listo para publicar: 2 a 4 frases, cercano, con una llamada a la acción","hashtags":"5 a 8 hashtags separados por espacios","idea":""}]`;
+En "hashtags" pon una lista de 5 a 8 hashtags, cada uno empezando por # y sin espacios (ej.: "#pasteleriaartesana", "#aranjuez").
+Responde SOLO con un JSON válido: [{"i":0,"texto":"pie de foto listo para publicar: 2 a 4 frases, cercano, con una llamada a la acción","hashtags":["#unapalabra","#otrohashtag"],"idea":""}]`;
   const pHist = `Prepara una historia de Instagram para cada día de esta semana. Si "recuerdo" es true, la pieza ya se publicó en el feed: dale una segunda vida en historias (encuesta, pregunta, cuenta atrás, «¿lo has probado?»…), sin repetir el mismo texto. Si no, es un adelanto de la publicación del día.${ctx}
 Historias: ${JSON.stringify(hist.map((h, i) => ({ i, dia: dias[i].nombre, hora: h.hora, pieza: h.titulo, recuerdo: h.recuerdo })))}
 Responde SOLO con un JSON válido: [{"i":0,"idea":"qué poner en la historia y qué sticker usar, una frase","texto":"texto corto sobre la imagen, máximo 12 palabras"}]`;
