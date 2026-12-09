@@ -234,6 +234,11 @@ footer{background:var(--choc)
 .cal-c h4{margin:2px 0 6px;font:500 15px var(--texto-f)}.cal-idea{margin:0 0 6px;font:400 13.5px/1.5 var(--texto-f)}
 .cal-txt{margin:0 0 6px;font:300 14px/1.55 var(--texto-f);white-space:pre-wrap}.cal-hash{margin:0 0 8px;font:400 12.5px var(--texto-f);opacity:.65}
 .cal-c .sm.on{background:#101820;color:#fff}
+.cal-guia{margin:0 0 6px;font:500 10.5px var(--texto-f);letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.cal-solo{margin:-4px 0 8px;font:400 13px var(--texto-f);opacity:.65}
+.cal-datos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:16px 0 4px}
+.cal-datos div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.55)}.cal-datos b{display:block;font:300 22px var(--titular)}.cal-datos span{font:400 11.5px var(--texto-f);opacity:.65}
+.cal-reglas{margin:0 0 22px;padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.55)}.cal-reglas summary{cursor:pointer;font:500 13px var(--texto-f)}.cal-reglas li{margin:6px 0;font:400 13.5px/1.5 var(--texto-f)}
 @media(max-width:600px){.cal-mejores{grid-template-columns:1fr 1fr;gap:8px}.cal-mejores div{padding:12px 14px}.cal-mejores b{font-size:18px}.cal-dia{padding:14px}.cal-h{grid-template-columns:64px 1fr;}.cal-mini{grid-row:span 1;width:64px;height:80px}.cal-c{grid-column:1/-1}.cal-hora b{font-size:21px}}
 </style>
 <style>{{TEMA}}</style>
@@ -1157,16 +1162,19 @@ let PLAN=null,espera=null;
 const hueco=(h,pasado)=>{const img=h.mini?`<button class="cal-mini" data-open="${escH(h.mediaId)}" aria-label="Ver ${escH(h.titulo)}"><img src="/m/${encodeURIComponent(h.mini)}" alt="" loading="lazy"></button>`:'<div class="cal-mini cal-sin">Nuevo</div>';
  const copia=[h.texto,h.hashtags].filter(Boolean).join('\n\n');
  return `<div class="cal-h${h.hecho?' hecho':''}" data-h="${escH(h.id)}"><div class="cal-hora"><b>${escH(h.hora)}</b><span class="cal-t cal-${h.tipo}">${N[h.tipo]||h.tipo}</span></div>${img}
- <div class="cal-c">${h.titulo?`<h4>${escH(h.titulo)}</h4>`:`<h4>Contenido nuevo</h4>`}
+ <div class="cal-c">${h.titulo?`<h4>${escH(h.titulo)}</h4>`:`<h4>${h.tema?escH(h.tema):'Contenido nuevo'}</h4>`}
+ ${h.guia?`<p class="cal-guia">${escH(h.guia)}</p>`:''}
  ${h.idea?`<p class="cal-idea">${h.tipo==='historia'?'💡 ':'🎬 '}${escH(h.idea)}</p>`:''}
  ${h.texto?`<p class="cal-txt">${escH(h.texto)}</p>`:''}${h.hashtags?`<p class="cal-hash">${escH(h.hashtags)}</p>`:''}
  <div class="row">${copia?`<button class="sm" data-cal="copia">Copiar texto</button>`:''}${h.mediaId?`<button class="sm" data-open="${escH(h.mediaId)}">Ver pieza</button>`:''}<button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Publicado':'Ya lo he publicado'}</button></div></div></div>`};
 const pinta=()=>{const p=PLAN;if(!p){box.innerHTML='<p class="note">Preparando vuestro calendario de esta semana… tarda unos segundos.</p>';return}
  const hoy=hoyF(),fin=p.dias[6].fecha,H=p.horas||{},hh=t=>H[t]?`${escH(H[t].lab)}<small>laborables</small>${escH(H[t].fin)}<small>fin de semana</small>`:'';
  box.innerHTML=`<p class="lead">Semana del ${fl(p.dias[0].fecha)} al ${fl(fin)}. Cada día, la mejor hora para publicar, qué pieza subir y el texto ya preparado. Se renueva solo cada lunes.</p>
- <p class="note">${p.fuente==='instagram'?'Horas calculadas con vuestras estadísticas reales de Instagram.':'Horas de partida para vuestro sector en España; cuando conectéis Instagram se ajustarán con vuestras estadísticas reales.'}</p>
- <div class="cal-mejores"><div><span>Reels</span><b>${hh('reel')}</b></div><div><span>Carruseles</span><b>${hh('carrusel')}</b></div><div><span>Fotos</span><b>${hh('foto')}</b></div><div><span>Historias</span><b>${escH((H.historia?.lab||[]).join(' · '))}<small>laborables</small>${escH((H.historia?.fin||[]).join(' · '))}<small>fin de semana</small></b></div></div>
- ${p.dias.map(d=>{const pas=d.fecha<hoy;return `<section class="cal-dia${d.fecha===hoy?' hoy':''}${pas?' pasado':''}"><h3>${escH(d.nombre)} <small>${fl(d.fecha)}${d.fecha===hoy?' · hoy':''}</small></h3>${d.huecos.map(h=>hueco(h,pas)).join('')}</section>`}).join('')}
+ <p class="note">${p.fuente==='fijo'?escH(p.fuenteTexto||'Horario fijo preparado con vuestras estadísticas reales de Instagram.'):p.fuente==='instagram'?'Horas calculadas con vuestras estadísticas reales de Instagram.':'Horas de partida para vuestro sector en España; cuando conectéis Instagram se ajustarán con vuestras estadísticas reales.'}</p>
+ ${(p.datos||[]).length&&document.body.classList.contains('admin')?`<div class="cal-datos admin-only">${p.datos.map(x=>`<div><b>${escH(x[0])}</b><span>${escH(x[1])}</span></div>`).join('')}</div>`:''}
+ ${(p.resumen||[]).length?`<div class="cal-mejores">${p.resumen.map(x=>`<div><span>${escH(x.nombre)}</span><b>${escH(x.hora)}</b>${x.detalle?`<small>${escH(x.detalle)}</small>`:''}</div>`).join('')}</div>`:`<div class="cal-mejores"><div><span>Reels</span><b>${hh('reel')}</b></div><div><span>Carruseles</span><b>${hh('carrusel')}</b></div><div><span>Fotos</span><b>${hh('foto')}</b></div><div><span>Historias</span><b>${escH((H.historia?.lab||[]).join(' · '))}<small>laborables</small>${escH((H.historia?.fin||[]).join(' · '))}<small>fin de semana</small></b></div></div>`}
+ ${(p.reglas||[]).length?`<details class="cal-reglas"><summary>Reglas para estas semanas</summary><ul>${p.reglas.map(x=>`<li>${escH(x)}</li>`).join('')}</ul></details>`:''}
+ ${p.dias.map(d=>{const pas=d.fecha<hoy;return `<section class="cal-dia${d.fecha===hoy?' hoy':''}${pas?' pasado':''}"><h3>${escH(d.nombre)} <small>${fl(d.fecha)}${d.fecha===hoy?' · hoy':''}</small></h3>${d.solo?`<p class="cal-solo">${escH(d.solo)}</p>`:''}${d.huecos.map(h=>hueco(h,pas)).join('')}</section>`}).join('')}
  ${document.body.classList.contains('admin')?'<div class="row" style="justify-content:center;margin-top:20px"><button class="sm admin-only" data-cal="rehacer">Rehacer el calendario de esta semana</button></div>':''}`};
 const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pinta();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
 box.addEventListener('click',async ev=>{const b=ev.target.closest('[data-cal]');if(!b)return;const q=b.dataset.cal,el=b.closest('[data-h]'),h=el&&PLAN.dias.flatMap(d=>d.huecos).find(x=>x.id===el.dataset.h);

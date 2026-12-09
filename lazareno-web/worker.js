@@ -308,33 +308,65 @@ async function generaPlan(env, cli) {
     libres[t] = [...l.filter((m) => !antes.has(m.id)), ...l.filter((m) => antes.has(m.id))];
   }
   const recuerdo = piezas.filter(yaPublicada).sort((a, b) => (b.publicadaEn || 0) - (a.publicadaEn || 0));
-  const semana = lunesDe(), dias = [], feed = [], hist = [];
+  const semana = lunesDe(), dias = [], feed = [], hist = [], feedDia = [], histDia = [];
+  const mini = (m) => (m ? m.posterId || m.assetId || "" : "");
+  // Horario fijo del cliente (sale de sus estadísticas reales; lo guarda el gestor en site.calendario) o, si no hay, el de su sector.
+  const K = e.site?.calendario, fijo = Array.isArray(K?.dias) && K.dias.length === 7;
+  let ri = 0;
+  const otroRecuerdo = (alt) => (recuerdo.length ? recuerdo[ri++ % recuerdo.length] : alt);
   for (let i = 0; i < 7; i++) {
-    const fecha = sumaDias(semana, i), finde = i >= 5;
-    let tipo = ROTA[i];
-    if (!libres[tipo].length) tipo = ["reel", "carrusel", "foto"].sort((a, b) => libres[b].length - libres[a].length)[0];
-    const m = libres[tipo].shift() || null;
-    const hp = { id: fecha + "-p", tipo: m ? tipoDeMedia(m) : ROTA[i], hora: horas[m ? tipoDeMedia(m) : ROTA[i]][finde ? "fin" : "lab"], mediaId: m?.id || "", titulo: m?.title || "", mini: m ? m.posterId || m.assetId || "" : "", texto: m?.caption || "", hashtags: m?.hashtags || "", idea: "" };
-    const hs = horas.historia[finde ? "fin" : "lab"], s = recuerdo.length ? recuerdo[i % recuerdo.length] : m;
-    const hh = { id: fecha + "-h", tipo: "historia", hora: hs[i % hs.length], mediaId: s?.id || "", titulo: s?.title || "", mini: s ? s.posterId || s.assetId || "" : "", texto: "", hashtags: "", idea: "", recuerdo: !!(s && s !== m) };
-    feed.push(hp); hist.push(hh);
-    dias.push({ fecha, nombre: NOMBRES_DIA[i], huecos: [hh, hp].sort((a, b) => a.hora.localeCompare(b.hora)) });
+    const fecha = sumaDias(semana, i), finde = i >= 5, huecos = [];
+    let solo = "";
+    if (fijo) {
+      const dd = { ...K.dias[i], ...(K.excepciones?.[fecha] || {}) };
+      let hp = null, mf = null;
+      if (dd.feed?.tipo) {
+        const t = dd.feed.tipo;
+        // Si el plan de la semana marca un tema concreto, se graba para eso: no se asigna una pieza cualquiera.
+        mf = dd.tema ? null : (libres[t] || []).shift() || null;
+        hp = { id: fecha + "-p", tipo: t, hora: dd.feed.hora, mediaId: mf?.id || "", titulo: mf?.title || "", mini: mini(mf), texto: mf?.caption || "", hashtags: mf?.hashtags || "", idea: dd.tema || "", tema: dd.tema || "", guia: dd.feed.que || "" };
+        feed.push(hp); feedDia.push(i); huecos.push(hp);
+      } else solo = dd.que || "Solo historias";
+      const hs = Array.isArray(dd.historias) ? dd.historias : [];
+      hs.forEach((hora, j) => {
+        const bl = K.bloques || [], guia = bl[Math.min(j, bl.length - 1)] || "";
+        const adelanto = !!(hp && j === hs.length - 1 && hora <= hp.hora);
+        const sm = adelanto ? mf : otroRecuerdo(mf);
+        const hh = { id: fecha + "-h" + j, tipo: "historia", hora, mediaId: sm?.id || "", titulo: sm?.title || "", mini: mini(sm), texto: "", hashtags: "", idea: "", guia, recuerdo: !!(sm && sm !== mf), adelanto, tema: dd.tema || "" };
+        hist.push(hh); histDia.push(i); huecos.push(hh);
+      });
+    } else {
+      let tipo = ROTA[i];
+      if (!libres[tipo].length) tipo = ["reel", "carrusel", "foto"].sort((a, b) => libres[b].length - libres[a].length)[0];
+      const m = libres[tipo].shift() || null;
+      const hp = { id: fecha + "-p", tipo: m ? tipoDeMedia(m) : ROTA[i], hora: horas[m ? tipoDeMedia(m) : ROTA[i]][finde ? "fin" : "lab"], mediaId: m?.id || "", titulo: m?.title || "", mini: mini(m), texto: m?.caption || "", hashtags: m?.hashtags || "", idea: "" };
+      const hs = horas.historia[finde ? "fin" : "lab"], sm = recuerdo.length ? recuerdo[i % recuerdo.length] : m;
+      const hh = { id: fecha + "-h", tipo: "historia", hora: hs[i % hs.length], mediaId: sm?.id || "", titulo: sm?.title || "", mini: mini(sm), texto: "", hashtags: "", idea: "", recuerdo: !!(sm && sm !== m) };
+      feed.push(hp); feedDia.push(i); hist.push(hh); histDia.push(i); huecos.push(hh, hp);
+    }
+    dias.push({ fecha, nombre: NOMBRES_DIA[i], solo, huecos: huecos.sort((a, b) => a.hora.localeCompare(b.hora)) });
   }
+  // Resumen de horas para la cabecera del calendario.
+  const resumen = fijo && Array.isArray(K.resumen) ? K.resumen : [
+    { nombre: "Reels", hora: horas.reel.lab, detalle: "laborables · " + horas.reel.fin + " fin de semana" },
+    { nombre: "Carruseles", hora: horas.carrusel.lab, detalle: "laborables · " + horas.carrusel.fin + " fin de semana" },
+    { nombre: "Fotos", hora: horas.foto.lab, detalle: "laborables · " + horas.foto.fin + " fin de semana" },
+    { nombre: "Historias", hora: horas.historia.lab.join(" · "), detalle: "laborables · " + horas.historia.fin.join(" · ") + " fin de semana" }];
   // La IA escribe el texto de cada publicación y la idea de cada historia, con el tono del cliente.
-  const system = [C.marca, e.site?.conocimiento ? "Lo que debes saber de este negocio (datos fiables): " + e.site.conocimiento : ""].filter(Boolean).join("\n\n");
+  const system = [C.marca, e.site?.conocimiento ? "Lo que debes saber de este negocio (datos fiables): " + e.site.conocimiento : "", fijo && K.contexto ? String(K.contexto) : ""].filter(Boolean).join("\n\n");
   const recientes = posts.slice(0, 12).map((p) => p.caption).filter(Boolean);
   const ctx = recientes.length ? "\nYa publicado hace poco en su Instagram (no repitas estos temas ni frases): " + JSON.stringify(recientes) : "";
-  const pFeed = `Prepara el texto de Instagram de cada publicación de esta semana. Si la pieza ya tiene texto, mejóralo sin cambiar lo que dice. Si no hay pieza (titulo vacío), en "idea" propón qué grabar o fotografiar y deja "texto" con un borrador.${ctx}
-Publicaciones: ${JSON.stringify(feed.map((h, i) => ({ i, dia: dias[i].nombre, hora: h.hora, formato: h.tipo, titulo: h.titulo, texto_actual: h.texto.slice(0, 400) })))}
+  const pFeed = `Prepara el texto de Instagram de cada publicación de esta semana. Si la pieza ya tiene texto, mejóralo sin cambiar lo que dice. Si no hay pieza (titulo vacío), en "idea" propón qué grabar o fotografiar y deja "texto" con un borrador. Si hay "tema", el texto y la idea tratan exactamente de ese tema. Respeta la "guia" de cada publicación.${ctx}
+Publicaciones: ${JSON.stringify(feed.map((h, i) => ({ i, dia: NOMBRES_DIA[feedDia[i]], hora: h.hora, formato: h.tipo, titulo: h.titulo, tema: h.tema || "", guia: h.guia || "", texto_actual: h.texto.slice(0, 400) })))}
 En "hashtags" pon una lista de 5 a 8 hashtags, cada uno empezando por # y sin espacios (ej.: "#pasteleriaartesana", "#aranjuez").
 Responde SOLO con un JSON válido: [{"i":0,"texto":"pie de foto listo para publicar: 2 a 4 frases, cercano, con una llamada a la acción","hashtags":["#unapalabra","#otrohashtag"],"idea":""}]`;
-  const pHist = `Prepara una historia de Instagram para cada día de esta semana. Si "recuerdo" es true, la pieza ya se publicó en el feed: dale una segunda vida en historias (encuesta, pregunta, cuenta atrás, «¿lo has probado?»…), sin repetir el mismo texto. Si no, es un adelanto de la publicación del día.${ctx}
-Historias: ${JSON.stringify(hist.map((h, i) => ({ i, dia: dias[i].nombre, hora: h.hora, pieza: h.titulo, recuerdo: h.recuerdo })))}
+  const pHist = `Prepara cada historia de Instagram de esta semana. Cada una tiene su "guia" (para qué sirve ese bloque): respétala. Si "adelanto" es true, va justo antes de la publicación del día y lleva a reservar. Si hay "tema", va de ese tema. Si "recuerdo" es true, la pieza ya se publicó en el feed: dale una segunda vida en historias (encuesta, pregunta, cuenta atrás, «¿lo has probado?»…), sin repetir el mismo texto. Si no, es un adelanto de la publicación del día.${ctx}
+Historias: ${JSON.stringify(hist.map((h, i) => ({ i, dia: NOMBRES_DIA[histDia[i]], hora: h.hora, pieza: h.titulo, guia: h.guia || "", tema: h.tema || "", adelanto: !!h.adelanto, recuerdo: h.recuerdo })))}
 Responde SOLO con un JSON válido: [{"i":0,"idea":"qué poner en la historia y qué sticker usar, una frase","texto":"texto corto sobre la imagen, máximo 12 palabras"}]`;
   const [rf, rh] = await Promise.all([pFeed, pHist].map((pr) => conTiempo(ia(env, { system, messages: [{ role: "user", content: pr }] }), 22000).then(jsonLista).catch(() => [])));
-  for (const x of rf) { const h = feed[Number(x.i)]; if (!h) continue; if (x.texto) h.texto = String(x.texto).slice(0, 2000); if (x.hashtags) h.hashtags = limpiaHashtags(x.hashtags); if (x.idea) h.idea = String(x.idea).slice(0, 400); }
+  for (const x of rf) { const h = feed[Number(x.i)]; if (!h) continue; if (x.texto) h.texto = String(x.texto).slice(0, 2000); if (x.hashtags) h.hashtags = limpiaHashtags(x.hashtags); if (x.idea && !(h.tema && h.tipo !== "historia")) h.idea = String(x.idea).slice(0, 400); }
   for (const x of rh) { const h = hist[Number(x.i)]; if (!h) continue; if (x.idea) h.idea = String(x.idea).slice(0, 300); if (x.texto) h.texto = String(x.texto).slice(0, 200); }
-  return { semana, generado: Date.now(), fuente: datos ? "instagram" : "sector", ia: rf.length > 0 || rh.length > 0, horas, dias };
+  return { semana, generado: Date.now(), fuente: fijo ? "fijo" : datos ? "instagram" : "sector", fuenteTexto: fijo ? String(K.fuente || "") : "", datos: fijo && Array.isArray(K.datos) ? K.datos : [], reglas: fijo && Array.isArray(K.reglas) ? K.reglas : [], ia: rf.length > 0 || rh.length > 0, horas, resumen, dias };
 }
 const dispositivo = (ua = "") => /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "PC" : "Navegador";
 const diaDe = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
