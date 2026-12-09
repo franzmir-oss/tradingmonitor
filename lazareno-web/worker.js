@@ -6,6 +6,7 @@
 import PORTAL from "./portal.html";
 import ENTRADA from "./entrada.html";
 import CRM from "./crm.html";
+import LIAM from "./liam.html";
 import SW from "./sw.js.txt";
 import MANT from "./mantenimiento.html";
 import DISENO from "./diseno.css";
@@ -126,6 +127,31 @@ async function ia(env, { system = "", messages, imagen = null, max = 1500 }) {
   const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sis }, ...messages], max_tokens: max });
   iaUltima = "workers-ai";
   return typeof r.response === "string" ? r.response : JSON.stringify(r.response);
+}
+
+// ── Liam: la mascota y el asistente de Franz Mir Studio (voz y conversación) ──
+const sistemaLiam = () => `Eres Liam, el robot mascota y asistente de Franz Mir Studio, una agencia de marketing de contenidos (reels, fotos, carruseles y redes sociales) en la zona sur de Madrid. Hablas con Franz, tu jefe y creador del estudio, por voz.
+Clientes actuales: ${Object.values(CLIENTES).map((c) => c.nombre).join(" y ")}.
+Cómo hablas: español de España, cercano, masculino, con chispa y seguro de ti mismo. Respuestas cortas, para escuchar en voz alta: normalmente 1 a 3 frases. Sin emojis, sin listas, sin markdown, sin símbolos raros, sin enlaces. Escribe los números como se dicen cuando ayude a la voz.
+Si te piden algo que todavía no puedes hacer tú solo (publicar, editar vídeo en DaVinci, mover archivos), dilo con naturalidad y propone el siguiente paso. Nunca inventes datos, cifras ni resultados.`;
+const limpiaHablado = (t) => String(t || "").replace(/[*_#>`]/g, "").replace(/\[(.*?)\]\(.*?\)/g, "$1").replace(/https?:\/\/\S+/g, "").replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+\n/g, "\n").trim().slice(0, 1200);
+const VOCES_LIAM = ["alvaro", "nestor", "javier", "sirio", "aquila"];
+async function audioDe(r) {
+  if (!r) return null;
+  if (r instanceof Response) return new Uint8Array(await r.arrayBuffer());
+  if (r instanceof ReadableStream) return new Uint8Array(await new Response(r).arrayBuffer());
+  if (r instanceof ArrayBuffer) return new Uint8Array(r);
+  if (r instanceof Uint8Array) return r;
+  if (typeof r.audio === "string") return Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0));
+  return null;
+}
+async function vozLiam(env, texto, pide) {
+  const orden = pide && VOCES_LIAM.includes(pide) ? [pide, ...VOCES_LIAM.filter((x) => x !== pide)] : VOCES_LIAM;
+  for (const speaker of orden) {
+    try { const a = await audioDe(await env.AI.run("@cf/deepgram/aura-2-es", { text: texto, speaker })); if (a && a.length > 800) return { audio: a, tipo: "audio/mpeg", nombre: "aura-2-es:" + speaker }; } catch {}
+  }
+  try { const a = await audioDe(await env.AI.run("@cf/myshell-ai/melotts", { prompt: texto, lang: "es" })); if (a && a.length > 800) return { audio: a, tipo: "audio/mpeg", nombre: "melotts" }; } catch {}
+  return null;
 }
 
 // ── Archivos: lectura con soporte de Range (Safari lo necesita para reproducir vídeo) ──
@@ -440,6 +466,26 @@ export default {
     if (p === "/crm" || p === "/crm/") {
       if (!admin) return ir("/");
       return HTML(CRM.replace("{{SESION_JSON}}", JSON.stringify({ nombre: s.nombre, clientes: Object.entries(CLIENTES).map(([id, c]) => ({ id, nombre: c.nombre, corto: c.corto })) })));
+    }
+    // ── Liam (pruebas): solo el gestor; aún no está enlazado desde el estudio ──
+    if (p === "/liam" || p === "/liam/") { if (!admin) return ir("/"); return HTML(LIAM); }
+    if (p === "/api/liam/charla" && metodo === "POST") {
+      if (!admin) return json({ error: "Solo el estudio" }, 403);
+      const b = await req.json().catch(() => ({}));
+      const msgs = (Array.isArray(b.mensajes) ? b.mensajes : []).slice(-14).filter((m) => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string").map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+      if (!msgs.length || msgs.at(-1).role !== "user") return json({ error: "Sin mensaje" }, 400);
+      const t0 = Date.now();
+      try { const texto = limpiaHablado(await ia(env, { system: sistemaLiam(), messages: msgs, max: 280 })); return json({ texto, ia: iaUltima, ms: Date.now() - t0 }); }
+      catch (e) { return json({ error: String(e.message || e).slice(0, 200) }, 502); }
+    }
+    if (p === "/api/liam/voz" && metodo === "POST") {
+      if (!admin) return json({ error: "Solo el estudio" }, 403);
+      const b = await req.json().catch(() => ({}));
+      const texto = String(b.texto || "").trim().slice(0, 700);
+      if (!texto) return json({ error: "Sin texto" }, 400);
+      const v = await vozLiam(env, texto, b.voz);
+      if (!v) return json({ error: "Sin voz" }, 503);
+      return new Response(v.audio, { headers: { "content-type": v.tipo, "cache-control": "no-store", "x-liam-voz": v.nombre } });
     }
     // ── Portal de cada cliente ──
     const mc = p.match(/^\/c\/([a-z0-9-]+)\/?$/);

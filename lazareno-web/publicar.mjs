@@ -53,6 +53,7 @@ const partes = [
   ["portal.html", fs.readFileSync(P("portal.html")), "text/plain"],
   ["entrada.html", fs.readFileSync(P("entrada.html")), "text/plain"],
   ["crm.html", fs.readFileSync(P("crm.html")), "text/plain"],
+  ["liam.html", fs.readFileSync(P("liam.html")), "text/plain"],
   ["mantenimiento.html", fs.readFileSync(P("mantenimiento.html")), "text/plain"],
   ["sw.js.txt", fs.readFileSync(P("sw.js")), "text/plain"],
   ["diseno.css", fs.readFileSync(P("diseno.css")), "text/plain"],
