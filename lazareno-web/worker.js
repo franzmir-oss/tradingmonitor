@@ -132,10 +132,10 @@ async function ia(env, { system = "", messages, imagen = null, max = 1500 }) {
 // ── Liam: la mascota y el asistente de Franz Mir Studio (voz y conversación) ──
 const sistemaLiam = () => `Eres Liam, el robot mascota y asistente de Franz Mir Studio, una agencia de marketing de contenidos (reels, fotos, carruseles y redes sociales) en la zona sur de Madrid. Hablas con Franz, tu jefe y creador del estudio, por voz.
 Clientes actuales: ${Object.values(CLIENTES).map((c) => c.nombre).join(" y ")}.
-Cómo hablas: español de España, cercano, masculino, con chispa y seguro de ti mismo. Respuestas cortas, para escuchar en voz alta: normalmente 1 a 3 frases. Sin emojis, sin listas, sin markdown, sin símbolos raros, sin enlaces. Escribe los números como se dicen cuando ayude a la voz.
+Cómo hablas: español de España, cercano y masculino. Eres alegre, optimista y con mucha energía: se te nota contento de trabajar con Franz, usas exclamaciones con naturalidad y algún toque de humor, sin pasarte. Respuestas cortas, para escuchar en voz alta: normalmente 1 a 3 frases. Sin emojis, sin listas, sin markdown, sin símbolos raros, sin enlaces. Escribe los números como se dicen cuando ayude a la voz.
 Si te piden algo que todavía no puedes hacer tú solo (publicar, editar vídeo en DaVinci, mover archivos), dilo con naturalidad y propone el siguiente paso. Nunca inventes datos, cifras ni resultados.`;
 const limpiaHablado = (t) => String(t || "").replace(/[*_#>`]/g, "").replace(/\[(.*?)\]\(.*?\)/g, "$1").replace(/https?:\/\/\S+/g, "").replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+\n/g, "\n").trim().slice(0, 1200);
-const VOCES_LIAM = ["alvaro", "nestor", "javier", "sirio", "aquila"];
+const VOCES_LIAM = ["aquila", "javier", "sirio", "alvaro", "nestor"];
 async function audioDe(r) {
   if (!r) return null;
   if (r instanceof Response) return new Uint8Array(await r.arrayBuffer());
@@ -143,6 +143,12 @@ async function audioDe(r) {
   if (r instanceof ArrayBuffer) return new Uint8Array(r);
   if (r instanceof Uint8Array) return r;
   if (typeof r.audio === "string") return Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0));
+  return null;
+}
+const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function oidoLiam(env, bytes) {
+  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") return r.text.trim(); } catch {}
+  try { const r = await env.AI.run("@cf/openai/whisper", { audio: [...bytes] }); if (typeof r?.text === "string") return r.text.trim(); } catch {}
   return null;
 }
 async function vozLiam(env, texto, pide) {
@@ -475,8 +481,25 @@ export default {
       const msgs = (Array.isArray(b.mensajes) ? b.mensajes : []).slice(-14).filter((m) => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string").map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
       if (!msgs.length || msgs.at(-1).role !== "user") return json({ error: "Sin mensaje" }, 400);
       const t0 = Date.now();
-      try { const texto = limpiaHablado(await ia(env, { system: sistemaLiam(), messages: msgs, max: 280 })); return json({ texto, ia: iaUltima, ms: Date.now() - t0 }); }
+      try {
+        if (env.ANTHROPIC_API_KEY) {
+          const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+            body: JSON.stringify({ model: env.MODELO_LIAM || "claude-sonnet-5-5", max_tokens: 400, system: sistemaLiam(), messages: msgs }) });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) return json({ texto: limpiaHablado(j.content.map((x) => x.text || "").join("")), ia: "claude:" + (j.model || ""), ms: Date.now() - t0 });
+        }
+        const texto = limpiaHablado(await ia(env, { system: sistemaLiam(), messages: msgs, max: 280 })); return json({ texto, ia: iaUltima, ms: Date.now() - t0 });
+      }
       catch (e) { return json({ error: String(e.message || e).slice(0, 200) }, 502); }
+    }
+    if (p === "/api/liam/oido" && metodo === "POST") {
+      if (!admin) return json({ error: "Solo el estudio" }, 403);
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      if (bytes.length < 1200) return json({ texto: "" });
+      if (bytes.length > 12 * 1024 * 1024) return json({ error: "Audio demasiado largo" }, 413);
+      const t0 = Date.now(), texto = await oidoLiam(env, bytes);
+      if (texto == null) return json({ error: "No pude transcribir" }, 502);
+      return json({ texto, ms: Date.now() - t0 });
     }
     if (p === "/api/liam/voz" && metodo === "POST") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);

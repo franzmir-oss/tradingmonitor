@@ -124,8 +124,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 (() => {
 const $ = (s) => document.querySelector(s);
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-const VOCES = [["alvaro", "Álvaro"], ["nestor", "Néstor"], ["javier", "Javier"], ["sirio", "Sirio"], ["aquila", "Áquila"]];
-let voz = localStorage.getItem("liam-voz") || "alvaro";
+const VOCES = [["aquila", "Áquila · alegre"], ["javier", "Javier"], ["sirio", "Sirio · grave"], ["alvaro", "Álvaro · serio"], ["nestor", "Néstor · serio"]];
+let voz = localStorage.getItem("liam-voz2") || "aquila";
+const VIVEZA = 1.06; // un pelín más rápido y agudo: suena más contento
 let historia = (() => { try { return JSON.parse(localStorage.getItem("liam-historia") || "[]"); } catch { return []; } })();
 let L = null, estado = "reposo", manos = localStorage.getItem("liam-manos") === "1", turno = 0, nivelVoz = 0, ultimaAccion = Date.now(), dormido = false;
 
@@ -145,10 +146,11 @@ const bucle = (t) => {
   const s = (t - t0) / 1000;
   // voz: analizador de audio → boca y aros
   if (anal && estado === "habla") { anal.getFloatTimeDomainData(buf); let q = 0; for (let i = 0; i < buf.length; i++) q += buf[i] * buf[i]; nivelVoz = Math.min(1, Math.sqrt(q / buf.length) * 5.5); }
+  else if (estado === "oye" && micAnal) { micAnal.getFloatTimeDomainData(micBuf); let q = 0; for (let i = 0; i < micBuf.length; i++) q += micBuf[i] * micBuf[i]; nivelMic = Math.sqrt(q / micBuf.length); nivelVoz = Math.min(1, nivelMic * 9); vad(nivelMic); }
   else if (estado === "habla" && hablaSintesis) nivelVoz = .35 + Math.abs(Math.sin(s * 11)) * .5;
   else nivelVoz *= .85;
   if (L) L.nivel(estado === "habla" ? (nivelVoz < .06 ? 0 : nivelVoz) : null);
-  const obj = estado === "habla" ? nivelVoz : estado === "oye" ? .25 + Math.sin(s * 4) * .12 : estado === "piensa" ? .15 + Math.sin(s * 9) * .08 : .04 + Math.sin(s * 1.2) * .03;
+  const obj = estado === "habla" ? nivelVoz : estado === "oye" ? .18 + nivelVoz * .9 + Math.sin(s * 4) * .05 : estado === "piensa" ? .15 + Math.sin(s * 9) * .08 : .04 + Math.sin(s * 1.2) * .03;
   suave += (obj - suave) * .18;
   aros.forEach((a, i) => { const k = 1 + suave * (.10 + i * .07); a.setAttribute("transform", `rotate(${(s * (i % 2 ? -8 : 6) * (1 + suave * 2)) % 360} 100 92) translate(100 92) scale(${k}) translate(-100 -92)`); a.style.stroke = estado === "oye" ? "#b3264f" : estado === "piensa" ? "#e8a317" : estado === "habla" ? "#2f9e4f" : "#74102c"; });
   $("#sombra").style.transform = `translateX(-50%) scale(${1 - Math.sin(s * 2.1) * .04})`;
@@ -201,8 +203,11 @@ function diSistema(texto, mio) {
     if (mio !== turno) return ok(); speechSynthesis.speak(u);
   });
 }
-function reproduce(b, mio) {
-  return new Promise((ok) => { if (mio !== turno) return ok(); const s = audio().createBufferSource(); s.buffer = b; s.connect(anal); s.onended = () => { if (fuente === s) fuente = null; ok(); }; fuente = s; s.start(); });
+async function reproduce(b, mio) {
+  if (mio !== turno) return; const c = audio(); try { await c.resume(); } catch {}
+  return new Promise((ok) => { let listo = false; const fin = () => { if (listo) return; listo = true; if (fuente === s) fuente = null; ok(); };
+    const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = VIVEZA; s.connect(anal); s.onended = fin; fuente = s; s.start();
+    setTimeout(fin, b.duration / VIVEZA * 1000 + 1500); });
 }
 // Subtítulo palabra a palabra al ritmo de la frase
 function subtitula(frase, dur, mio) {
@@ -221,7 +226,7 @@ async function dice(texto) {
     const b = await audios[i];
     if (mio !== turno) return;
     if (/!/.test(fs[i]) && L && Math.random() < .5) L.salta();
-    if (b) { subtitula(fs[i], b.duration, mio); await reproduce(b, mio); }
+    if (b) { subtitula(fs[i], b.duration / VIVEZA, mio); await reproduce(b, mio); }
     else { subtitula(fs[i], fs[i].length / 14, mio); await diSistema(fs[i], mio); }
   }
   if (mio !== turno) return;
@@ -251,24 +256,58 @@ async function pregunta(texto) {
   }
 }
 
-// ── Escuchar (reconocimiento de voz del navegador) ──
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, oido = "";
-function escucha() {
+// ── Escuchar: graba el micro, corta solo cuando callas y lo transcribe (Whisper) ──
+let micStream = null, micAnal = null, micBuf = null, nivelMic = 0, grab = null, trozos = [], vadEstado = null;
+const TIPOS = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+async function abreMicro() {
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const c = audio(); const src = c.createMediaStreamSource(micStream); micAnal = c.createAnalyser(); micAnal.fftSize = 1024; micBuf = new Float32Array(micAnal.fftSize); src.connect(micAnal);
+}
+function cierraMicro() { try { micStream && micStream.getTracks().forEach((t) => t.stop()); } catch {} micStream = null; micAnal = null; }
+// Detección de voz: aprende el ruido del sitio, espera a que hables y corta tras 1,1 s de silencio.
+function vad(v) {
+  const e = vadEstado; if (!e) return; const ahora = performance.now();
+  if (ahora - e.t0 < 350) { e.ruido = Math.max(e.ruido, v); return; }
+  const umbral = Math.max(.012, e.ruido * 2.2);
+  if (v > umbral) { e.voz = true; e.ultVoz = ahora; if (!e.inicio) e.inicio = ahora; }
+  if (e.voz && ahora - e.ultVoz > 1100 && ahora - e.inicio > 400) return paraGrabar(true);
+  if (!e.voz && ahora - e.t0 > 9000) return paraGrabar(false, "No te he oído. Toca el micro y prueba otra vez.");
+  if (ahora - e.t0 > 45000) return paraGrabar(true);
+}
+async function escucha() {
   despierta(); audio();
-  if (!SR) { $("#ayuda").textContent = "Este navegador no reconoce la voz: escríbeme."; abreTeclado(true); return; }
-  if (rec) { try { rec.stop(); } catch {} return; }
-  callaYa(); oido = "";
-  rec = new SR(); rec.lang = "es-ES"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-  pon("oye"); $("#ayuda").textContent = "Habla cuando quieras…"; $("#frase").textContent = "";
-  rec.onresult = (e) => { let fin = "", par = ""; for (let i = e.resultIndex; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (par += e.results[i][0].transcript)); if (fin) oido += fin; $("#yo").textContent = (oido + par).trim() ? "Tú: " + (oido + par).trim() : ""; if (L && Math.random() < .08) L.mira((Math.random() - .5) * .3, .12, .8); };
-  rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { $("#ayuda").textContent = "Necesito permiso para usar el micrófono."; manos = false; marcaManos(); } };
-  rec.onend = () => { rec = null; $("#ayuda").textContent = manos ? "Manos libres activado" : "Toca el micro y háblame"; if (oido.trim()) pregunta(oido); else if (estado === "oye") pon("reposo"); };
-  try { rec.start(); } catch { rec = null; pon("reposo"); }
+  if (grab) return paraGrabar(true);
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { $("#ayuda").textContent = "Este navegador no deja usar el micro: escríbeme."; abreTeclado(true); return; }
+  callaYa();
+  try { await abreMicro(); } catch (e) { $("#ayuda").textContent = "Necesito permiso para usar el micrófono."; manos = false; marcaManos(); pon("reposo"); return; }
+  const tipo = TIPOS.find((t) => MediaRecorder.isTypeSupported?.(t)) || "";
+  trozos = []; grab = new MediaRecorder(micStream, tipo ? { mimeType: tipo } : undefined);
+  grab.ondataavailable = (e) => { if (e.data?.size) trozos.push(e.data); };
+  grab.start(250);
+  vadEstado = { t0: performance.now(), ruido: 0, voz: false, ultVoz: 0, inicio: 0 };
+  pon("oye"); $("#ayuda").textContent = "Te escucho… (toca otra vez para terminar)"; $("#frase").textContent = ""; $("#yo").textContent = "";
+}
+function paraGrabar(enviar, aviso) {
+  const g = grab; if (!g) return; grab = null; vadEstado = null;
+  g.onstop = async () => {
+    cierraMicro();
+    const blob = new Blob(trozos, { type: g.mimeType || "audio/webm" }); trozos = [];
+    if (!enviar || blob.size < 1500) { pon("reposo"); $("#ayuda").textContent = aviso || "Toca el micro y háblame"; return; }
+    pon("piensa", "Entendiendo"); $("#ayuda").textContent = manos ? "Manos libres activado" : "Toca el micro y háblame";
+    try {
+      const r = await fetch("/api/liam/oido", { method: "POST", headers: { "content-type": blob.type || "application/octet-stream" }, body: blob });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || r.status);
+      const t = (j.texto || "").trim();
+      if (!t || /^(gracias\.?|subtítulos.*|\.+)$/i.test(t)) { pon("reposo"); $("#ayuda").textContent = "No te he entendido bien. ¿Me lo repites?"; if (manos) setTimeout(() => estado === "reposo" && escucha(), 600); return; }
+      pregunta(t);
+    } catch (e) { pon("reposo"); $("#frase").textContent = "No he podido oírte bien (" + (e.message || e) + "). Prueba otra vez."; }
+  };
+  try { g.stop(); } catch { cierraMicro(); pon("reposo"); }
 }
 
 // ── Botones ──
-$("#mic").onclick = () => { if (estado === "habla" || estado === "piensa") { callaYa(); pon("reposo"); escucha(); return; } escucha(); };
+$("#mic").onclick = () => { if (estado === "habla" || estado === "piensa") { callaYa(); pon("reposo"); } escucha(); };
 const marcaManos = () => { $("#manos").setAttribute("aria-pressed", manos); localStorage.setItem("liam-manos", manos ? "1" : "0"); };
 $("#manos").onclick = () => { manos = !manos; marcaManos(); $("#ayuda").textContent = manos ? "Manos libres: te escucho después de cada respuesta" : "Toca el micro y háblame"; if (manos && estado === "reposo") escucha(); };
 marcaManos();
@@ -279,7 +318,7 @@ $("#ajustes").onclick = (e) => { e.stopPropagation(); $("#panel").classList.togg
 document.addEventListener("click", (e) => { if (!e.target.closest("#panel,#ajustes")) $("#panel").classList.remove("on"); });
 const pintaVoces = () => { $("#voces").innerHTML = VOCES.map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === voz}">${n}</button>`).join(""); };
 pintaVoces();
-$("#voces").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; voz = b.dataset.v; localStorage.setItem("liam-voz", voz); pintaVoces(); audio(); dice("Hola, así sueno yo ahora. ¿Qué te parece?"); };
+$("#voces").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; voz = b.dataset.v; localStorage.setItem("liam-voz2", voz); pintaVoces(); audio(); dice("Hola, así sueno yo ahora. ¿Qué te parece?"); };
 $("#borra").onclick = () => { historia = []; localStorage.removeItem("liam-historia"); $("#panel").classList.remove("on"); $("#yo").textContent = ""; $("#frase").textContent = "Conversación nueva. ¿En qué te ayudo?"; };
 addEventListener("keydown", (e) => { if (e.code === "Space" && document.activeElement?.tagName !== "INPUT") { e.preventDefault(); $("#mic").click(); } });
 
