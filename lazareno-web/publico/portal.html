@@ -1347,7 +1347,7 @@ vigila.p=false;new MutationObserver(vigila).observe(document.body,{subtree:true,
 caja.querySelector('.rb-cuerpo').onclick=()=>{rb.gira();setTimeout(()=>rb.saluda(),1300);
  const p=window.FMS_CAL?.plan(),hoy=new Date(),f=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0'),hm=String(hoy.getHours()).padStart(2,'0')+':'+String(hoy.getMinutes()).padStart(2,'0');
  const d=p?.dias?.find(x=>x.fecha===f),sig=d?.huecos.find(h=>!h.hecho&&h.hora>=hm),N={reel:'un reel',carrusel:'un carrusel',foto:'una foto',historia:'una historia'};
- let t=sig?`Lo siguiente: <b>${N[sig.tipo]||sig.tipo} a las ${esc(sig.hora)}</b>${sig.titulo||sig.tema?' · '+esc(sig.titulo||sig.tema):''}.`:d&&d.huecos.length&&d.huecos.every(h=>h.hecho)?'¡Hoy ya está todo publicado! 🎉':d?'Hoy ya no queda nada a su hora. ¡Mañana más! 😊':'¡Hola! 👋';
+ let t=sig?`Lo siguiente: <b>${N[sig.tipo]||sig.tipo} a las ${esc(sig.hora)}</b>. Publicad lo que queráis 😊`:d&&d.huecos.length&&d.huecos.every(h=>h.hecho)?'¡Hoy ya está todo publicado! 🎉':d?'Hoy ya no queda nada a su hora. ¡Mañana más! 😊':'¡Hola! 👋';
  t+=`<span class="rb-acc"><a href="#calendario">Ver la semana</a>${document.querySelector('.aybtn,[data-ay=ver]')?'<button data-ay="ver">▶ Ayuda</button>':''}</span>`;dice(t,7)};
 bur.addEventListener('click',e=>{if(e.target.closest('a,button'))callar()});
 })();
@@ -1384,17 +1384,18 @@ const pinta=()=>{const p=PLAN;if(!p){box.innerHTML='<p class="note">Preparando v
 const hoyBox=document.getElementById('hoy-pub');
 const ahoraHM=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
 ahoraHM.menos15=()=>{const d=new Date(Date.now()-15*60e3),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
+const TOCA={reel:'un reel',carrusel:'un carrusel',foto:'una foto',historia:'una historia'};
 const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;return}
  const hoy=hoyF(),d=p.dias.find(x=>x.fecha===hoy);if(!d){hoyBox.hidden=true;return}
  const hm=ahoraHM(),prox=d.huecos.find(h=>!h.hecho&&h.hora>=hm),quedan=d.huecos.filter(h=>!h.hecho).length;
  // Llega la hora de una publicación: Robocito asoma para recordarlo (una vez por publicación).
  const ya=d.huecos.find(h=>!h.hecho&&h.hora<=hm&&h.hora>=ahoraHM.menos15());if(ya&&!sessionStorage.getItem('rb-'+ya.id)){sessionStorage.setItem('rb-'+ya.id,'1');window.Robocito?.asoma('¡Es la hora! Toca '+(N[ya.tipo]||ya.tipo).toLowerCase()+' 📸')}
  const fila=h=>{const pasada=!h.hecho&&h.hora<hm;return `<div class="hoy-l${h.hecho?' ya':''}${h===prox?' ahora':''}" data-h="${escH(h.id)}"><div><b class="h">${escH(h.hora)}</b><br><span class="cal-t cal-${h.tipo}">${N[h.tipo]||h.tipo}</span></div>
-  <div><h4>${h.hecho?'✓ ':''}${escH(h.titulo||h.tema||'Contenido nuevo')}</h4>${h.idea||h.guia?`<p>${escH(h.idea||h.guia)}</p>`:''}${pasada?'<p>Se ha pasado la hora: si aún no está, publícalo en cuanto puedas.</p>':''}</div>
-  <div class="row">${[h.texto,h.hashtags].some(Boolean)?'<button class="sm" data-cal="copia">Copiar texto</button>':''}<button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Hecho':'Ya está'}</button></div></div>`};
+  <div><h4>${h.hecho?'✓ ':''}${h.hecho?'Publicado':'Toca '+(TOCA[h.tipo]||h.tipo)}</h4><p>${h.hecho?'¡Bien hecho!':pasada?'Se ha pasado la hora: si aún no está, publicad en cuanto podáis.':'Publicad lo que queráis.'}</p></div>
+  <div class="row"><button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Hecho':'Ya está'}</button></div></div>`};
  hoyBox.innerHTML=`<div class="hoy"><div class="hoy-cab"><b><img class="robot" src="/robot-ia.png?v=1" alt="" width="34" height="34">Hoy te toca publicar</b><span>${escH(d.nombre)} · ${fl(d.fecha)}</span></div>
  ${d.solo?`<p class="cal-solo" style="margin:0 0 6px">${escH(d.solo)}</p>`:''}${d.huecos.map(fila).join('')}
- <div class="hoy-pie"><span>${quedan?prox?`Lo siguiente: ${escH(N[prox.tipo]||prox.tipo)} a las ${escH(prox.hora)}`:'Te queda algo pendiente de hoy':'¡Todo lo de hoy publicado! 🎉'}</span><a href="#calendario">Ver toda la semana →</a></div></div>`;
+ <div class="hoy-pie"><span>${quedan?prox?`Lo siguiente: ${escH(TOCA[prox.tipo]||prox.tipo)} a las ${escH(prox.hora)}`:'Te queda algo pendiente de hoy':'¡Todo lo de hoy publicado! 🎉'}</span><a href="#calendario">Ver toda la semana →</a></div></div>`;
  hoyBox.hidden=false};
 const pintaTodo=()=>{pinta();pintaHoy()};window.FMS_CAL={plan:()=>PLAN};
 const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pintaTodo();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
