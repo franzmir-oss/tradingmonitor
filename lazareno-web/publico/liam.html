@@ -68,8 +68,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel .lin b{font-weight:600;color:var(--ink);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .panel .borra{margin-top:10px;width:100%;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px}
 /* entrada */
-.velo{position:fixed;inset:0;z-index:30;display:grid;place-items:end center;padding-bottom:calc(150px + env(safe-area-inset-bottom));background:transparent}
-.velo button{border:0;border-radius:99px;padding:15px 28px;background:var(--ink);color:#fff;font-weight:650;box-shadow:0 14px 34px rgba(20,20,30,.22);animation:sube .6s .9s both}
 @keyframes sube{from{opacity:0;transform:translateY(16px)}}
 @media (max-height:640px){.mic{width:70px;height:70px}.frase{font-size:19px}}
 </style>
@@ -114,10 +112,11 @@ button{font:inherit;color:inherit;cursor:pointer}
  <div class="voces" id="voces"></div>
  <div class="lin"><span>Voz usada</span><b id="d-voz">—</b></div>
  <div class="lin"><span>IA</span><b id="d-ia">—</b></div>
- <div class="lin"><span>Tiempo de respuesta</span><b id="d-ms">—</b></div>
+ <div class="lin"><span>Entenderte</span><b id="d-oido">—</b></div>
+ <div class="lin"><span>Pensar</span><b id="d-ms">—</b></div>
+ <div class="lin"><span>Empezar a hablar</span><b id="d-vozms">—</b></div>
  <button class="borra" id="borra">Empezar conversación nueva</button>
 </div>
-<div class="velo" id="velo"><button id="hola">Despertar a Liam</button></div>
 
 <script src="/robocito3d.js?v=4"></script>
 <script>
@@ -187,10 +186,10 @@ let ac = null, anal = null, buf = null, fuente = null, hablaSintesis = false;
 const audio = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); anal = ac.createAnalyser(); anal.fftSize = 1024; buf = new Float32Array(anal.fftSize); anal.connect(ac.destination); } if (ac.state === "suspended") ac.resume(); return ac; };
 const callaYa = () => { turno++; try { fuente && fuente.stop(); } catch {} fuente = null; try { speechSynthesis.cancel(); } catch {} hablaSintesis = false; };
 
-async function pideVoz(texto) {
+async function pideVoz(texto, callado) {
   const r = await fetch("/api/liam/voz", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ texto, voz }) });
   if (!r.ok) throw new Error("voz " + r.status);
-  $("#d-voz").textContent = r.headers.get("x-liam-voz") || "—";
+  if (!callado) $("#d-voz").textContent = r.headers.get("x-liam-voz") || "—";
   return audio().decodeAudioData(await r.arrayBuffer());
 }
 const vozSistema = () => { const vs = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang)); return vs.find((v) => /jorge|juan|diego|pablo|enrique|carlos|álvaro|alvaro|male|hombre/i.test(v.name) && /es-ES/i.test(v.lang)) || vs.find((v) => /jorge|juan|diego|pablo|carlos|male/i.test(v.name)) || vs.find((v) => /es-ES/i.test(v.lang)) || vs[0]; };
@@ -215,9 +214,10 @@ function subtitula(frase, dur, mio) {
   const sp = [...$("#frase").children], tot = ws.reduce((a, w) => a + w.length + 2, 0); let acc = 0;
   ws.forEach((w, i) => { const t = acc / tot * dur * 1000 * .92; acc += w.length + 2; setTimeout(() => { if (mio === turno) sp[i]?.classList.add("on"); }, t); });
 }
-const frases = (t) => (t.match(/[^.!?¿¡…]*(?:[¿¡][^?!]*[?!]|[^.!?…]+[.!?…]+|[^.!?…]+$)/g) || [t]).map((x) => x.trim()).filter(Boolean).reduce((a, f) => { if (a.length && (a.at(-1).length < 28)) a[a.length - 1] += " " + f; else a.push(f); return a; }, []);
+const frases0 = (t) => (t.match(/[^.!?¿¡…]*(?:[¿¡][^?!]*[?!]|[^.!?…]+[.!?…]+|[^.!?…]+$)/g) || [t]).map((x) => x.trim()).filter(Boolean).reduce((a, f) => { if (a.length && (a.at(-1).length < 28)) a[a.length - 1] += " " + f; else a.push(f); return a; }, []);
 
-async function dice(texto) {
+const frases = (t) => { const f = frases0(t); if (f.length && f[0].length > 70) { const k = f[0].indexOf(", ", 18); if (k > 0 && k < 70) f.splice(0, 1, f[0].slice(0, k + 1), f[0].slice(k + 2)); } return f; };
+async function dice(texto, alSonar) {
   const mio = ++turno; const fs = frases(texto); if (!fs.length) return;
   pon("habla");
   const audios = fs.map((f) => pideVoz(f).catch(() => null));   // todas a la vez; suenan en orden
@@ -226,12 +226,24 @@ async function dice(texto) {
     const b = await audios[i];
     if (mio !== turno) return;
     if (/!/.test(fs[i]) && L && Math.random() < .5) L.salta();
+    if (i === 0 && alSonar) alSonar();
     if (b) { subtitula(fs[i], b.duration / VIVEZA, mio); await reproduce(b, mio); }
     else { subtitula(fs[i], fs[i].length / 14, mio); await diSistema(fs[i], mio); }
   }
   if (mio !== turno) return;
   pon("reposo"); ultimaAccion = Date.now();
   if (manos) setTimeout(() => { if (estado === "reposo" && mio === turno) escucha(); }, 350);
+}
+
+// Acuse: «¡Vale!», «A ver…»… ya preparados al despertar, suenan al instante cuando terminas de hablar.
+const ACUSES = ["¡Vale!", "A ver…", "Mmm, vale.", "¡Entendido!"];
+let acuses = [], ultAcuse = -1;
+async function preparaAcuses() { acuses = await Promise.all(ACUSES.map((t) => pideVoz(t, true).catch(() => null))); }
+function acuse() {
+  const ok = acuses.map((b, i) => b ? i : -1).filter((i) => i >= 0 && i !== ultAcuse); if (!ok.length) return;
+  const i = ok[Math.floor(Math.random() * ok.length)]; ultAcuse = i; const b = acuses[i], c = audio();
+  const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = VIVEZA; s.connect(anal); s.start();
+  if (L) { L.feliz(0, 1); L.habla(true); L.nivel(.6); setTimeout(() => { if (estado !== "habla") { L.habla(false); L.nivel(null); } }, b.duration / VIVEZA * 1000); }
 }
 
 // ── Conversación ──
@@ -249,7 +261,7 @@ async function pregunta(texto) {
     if (mio !== turno) return;
     $("#d-ia").textContent = j.ia || "—"; $("#d-ms").textContent = ((performance.now() - t) / 1000).toFixed(1) + " s";
     historia.push({ role: "assistant", content: j.texto }); localStorage.setItem("liam-historia", JSON.stringify(historia));
-    await dice(j.texto);
+    const tV = performance.now(); dice(j.texto, () => { $("#d-vozms").textContent = ((performance.now() - tV) / 1000).toFixed(1) + " s"; });
   } catch (e) {
     if (mio !== turno) return;
     historia.pop(); pon("reposo"); $("#frase").textContent = "Uy, se me ha cortado la conexión. ¿Me lo repites?";
@@ -263,14 +275,18 @@ async function abreMicro() {
   micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   const c = audio(); const src = c.createMediaStreamSource(micStream); micAnal = c.createAnalyser(); micAnal.fftSize = 1024; micBuf = new Float32Array(micAnal.fftSize); src.connect(micAnal);
 }
+let cierreMicro = 0;
+function sueltaMicro() { clearTimeout(cierreMicro); cierreMicro = setTimeout(cierraMicro, 60000); }
 function cierraMicro() { try { micStream && micStream.getTracks().forEach((t) => t.stop()); } catch {} micStream = null; micAnal = null; }
 // Detección de voz: aprende el ruido del sitio, espera a que hables y corta tras 1,1 s de silencio.
 function vad(v) {
   const e = vadEstado; if (!e) return; const ahora = performance.now();
-  if (ahora - e.t0 < 350) { e.ruido = Math.max(e.ruido, v); return; }
-  const umbral = Math.max(.012, e.ruido * 2.2);
-  if (v > umbral) { e.voz = true; e.ultVoz = ahora; if (!e.inicio) e.inicio = ahora; }
-  if (e.voz && ahora - e.ultVoz > 1100 && ahora - e.inicio > 400) return paraGrabar(true);
+  // El ruido de fondo es el nivel más bajo reciente (sube muy despacio): hablar desde el primer instante no lo engaña.
+  e.ruido = e.ruido == null ? v : Math.min(v, e.ruido * 1.004 + .00002);
+  const umbral = Math.max(.006, e.ruido * 3 + .003);
+  if (v > umbral) { if (!e.inicio) e.inicio = ahora; e.ultVoz = ahora; if (ahora - e.inicio > 120) e.voz = true; }
+  else if (!e.voz && e.inicio && ahora - e.ultVoz > 200) e.inicio = 0;     // un golpe suelto no cuenta
+  if (e.voz && ahora - e.ultVoz > 750) return paraGrabar(true);
   if (!e.voz && ahora - e.t0 > 9000) return paraGrabar(false, "No te he oído. Toca el micro y prueba otra vez.");
   if (ahora - e.t0 > 45000) return paraGrabar(true);
 }
@@ -279,31 +295,33 @@ async function escucha() {
   if (grab) return paraGrabar(true);
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { $("#ayuda").textContent = "Este navegador no deja usar el micro: escríbeme."; abreTeclado(true); return; }
   callaYa();
-  try { await abreMicro(); } catch (e) { $("#ayuda").textContent = "Necesito permiso para usar el micrófono."; manos = false; marcaManos(); pon("reposo"); return; }
+  clearTimeout(cierreMicro);
+  try { if (!micStream || !micStream.active) await abreMicro(); } catch (e) { $("#ayuda").textContent = "Necesito permiso para usar el micrófono."; manos = false; marcaManos(); pon("reposo"); return; }
   const tipo = TIPOS.find((t) => MediaRecorder.isTypeSupported?.(t)) || "";
   trozos = []; grab = new MediaRecorder(micStream, tipo ? { mimeType: tipo } : undefined);
   grab.ondataavailable = (e) => { if (e.data?.size) trozos.push(e.data); };
   grab.start(250);
-  vadEstado = { t0: performance.now(), ruido: 0, voz: false, ultVoz: 0, inicio: 0 };
+  vadEstado = { t0: performance.now(), ruido: null, voz: false, ultVoz: 0, inicio: 0 };
   pon("oye"); $("#ayuda").textContent = "Te escucho… (toca otra vez para terminar)"; $("#frase").textContent = ""; $("#yo").textContent = "";
 }
 function paraGrabar(enviar, aviso) {
   const g = grab; if (!g) return; grab = null; vadEstado = null;
   g.onstop = async () => {
-    cierraMicro();
+    sueltaMicro();
     const blob = new Blob(trozos, { type: g.mimeType || "audio/webm" }); trozos = [];
     if (!enviar || blob.size < 1500) { pon("reposo"); $("#ayuda").textContent = aviso || "Toca el micro y háblame"; return; }
-    pon("piensa", "Entendiendo"); $("#ayuda").textContent = manos ? "Manos libres activado" : "Toca el micro y háblame";
+    pon("piensa", "Entendiendo"); acuse();
+    const tO = performance.now(); $("#ayuda").textContent = manos ? "Manos libres activado" : "Toca el micro y háblame";
     try {
       const r = await fetch("/api/liam/oido", { method: "POST", headers: { "content-type": blob.type || "application/octet-stream" }, body: blob });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || r.status);
-      const t = (j.texto || "").trim();
+      const t = (j.texto || "").trim(); $("#d-oido").textContent = ((performance.now() - tO) / 1000).toFixed(1) + " s · " + (j.motor || "");
       if (!t || /^(gracias\.?|subtítulos.*|\.+)$/i.test(t)) { pon("reposo"); $("#ayuda").textContent = "No te he entendido bien. ¿Me lo repites?"; if (manos) setTimeout(() => estado === "reposo" && escucha(), 600); return; }
       pregunta(t);
     } catch (e) { pon("reposo"); $("#frase").textContent = "No he podido oírte bien (" + (e.message || e) + "). Prueba otra vez."; }
   };
-  try { g.stop(); } catch { cierraMicro(); pon("reposo"); }
+  try { g.stop(); } catch { sueltaMicro(); pon("reposo"); }
 }
 
 // ── Botones ──
@@ -322,15 +340,18 @@ $("#voces").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) r
 $("#borra").onclick = () => { historia = []; localStorage.removeItem("liam-historia"); $("#panel").classList.remove("on"); $("#yo").textContent = ""; $("#frase").textContent = "Conversación nueva. ¿En qué te ayudo?"; };
 addEventListener("keydown", (e) => { if (e.code === "Space" && document.activeElement?.tagName !== "INPUT") { e.preventDefault(); $("#mic").click(); } });
 
-// ── Entrada: Liam llega, saluda y se presenta ──
-$("#hola").onclick = async () => {
-  audio(); $("#velo").remove();
+// ── Entrada: sin botones. Liam saluda; el primer toque activa el sonido. ──
+const h = new Date().getHours(), saludo = h < 13 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches";
+const bienvenida = historia.length ? `${saludo}, Franz. Aquí sigo. ¿Seguimos donde lo dejamos?` : `${saludo}, Franz. Soy Liam. Toca el micro y háblame.`;
+let sonidoListo = false;
+const activaSonido = () => { if (sonidoListo) return; sonidoListo = true; audio(); preparaAcuses(); };
+addEventListener("pointerdown", activaSonido, { capture: true });
+addEventListener("keydown", activaSonido, { capture: true });
+setTimeout(async () => {
   if (L) { L.salta(); setTimeout(() => L.saluda(), 350); }
-  await espera(500);
-  const h = new Date().getHours(), saludo = h < 13 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches";
-  dice(historia.length ? `${saludo}, Franz. Aquí sigo. ¿Seguimos donde lo dejamos?` : `${saludo}, Franz. Soy Liam. Ya tengo cuerpo, voz y oído. Cuéntame, ¿qué hacemos hoy?`);
-};
-setTimeout(() => { if (L) L.saluda(); }, 1200);
+  try { const c = audio(); await c.resume(); if (c.state === "running") { activaSonido(); return dice(bienvenida); } } catch {}
+  $("#frase").textContent = bienvenida;
+}, 900);
 })();
 </script>
 </body>
