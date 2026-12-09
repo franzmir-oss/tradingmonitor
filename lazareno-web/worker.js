@@ -106,10 +106,12 @@ const PENSAR_GEMINI = [{ thinkingLevel: "low" }, { thinkingLevel: "minimal" }, {
 let geminiFallo = "";
 async function gemini(env, system, messages, max = 400) {
   const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+  const limite = Date.now() + 5000;   // como mucho 5 s en total; si no, contesta la IA de Cloudflare
   for (const modelo of MODELOS_GEMINI(env)) {
+    if (Date.now() > limite - 800) break;
     for (const pensar of PENSAR_GEMINI) {
       let r; try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-        body: JSON.stringify({ ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}), contents, generationConfig: { maxOutputTokens: max, temperature: .9, ...(pensar ? { thinkingConfig: pensar } : {}) } }), signal: AbortSignal.timeout(7000) }); } catch { geminiFallo = modelo + ": tardó demasiado"; break; }
+        body: JSON.stringify({ ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}), contents, generationConfig: { maxOutputTokens: max, temperature: .9, ...(pensar ? { thinkingConfig: pensar } : {}) } }), signal: AbortSignal.timeout(Math.max(800, limite - Date.now())) }); } catch { geminiFallo = modelo + ": tardó demasiado"; break; }
       const j = await r.json().catch(() => ({}));
       if (r.ok) { const t = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join(""); if (t.trim()) return { texto: t, modelo }; geminiFallo = modelo + ": respuesta vacía"; break; }
       geminiFallo = modelo + ": " + (j.error?.message || r.status).toString().slice(0, 160) + " (" + r.status + ")";
