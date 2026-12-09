@@ -755,7 +755,7 @@ export default {
       if (!msgs[0].content || JSON.stringify(msgs).length > 40000) return json({ error: "Pregunta vacía o demasiado larga" }, 400);
       while (msgs.length && msgs[0].role !== "user") msgs.shift();
       const site = (await pideDB("leer", {})).site || {};
-      const system = [CLIENTES[cli].marca, reglaHashtags(CLIENTES[cli]), site.conocimiento ? "Lo que debes saber de este negocio (datos fiables: respétalos siempre; el enfoque del texto lo marca la idea que te den los propietarios):\n" + site.conocimiento : "", String(sistema).slice(0, 4000)].filter(Boolean).join("\n\n");
+      const system = [CLIENTES[cli].marca, reglaHashtags(CLIENTES[cli]), site.conocimiento ? "Lo que debes saber de este negocio (datos fiables: respétalos siempre; el enfoque del texto lo marca la idea que te den los propietarios):\n" + site.conocimiento : "", String(sistema).slice(0, admin ? 24000 : 4000)].filter(Boolean).join("\n\n");
       try { return json({ text: await ia(env, { system, messages: msgs, imagen: imagen || null, max: 900 }) }); }
       catch (e) { return json({ error: "La IA no respondió: " + String(e.message || e).slice(0, 200) }, 502); }
     }

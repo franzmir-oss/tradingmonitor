@@ -268,6 +268,43 @@ input:focus,textarea:focus,select:focus{outline:0;border-bottom-color:var(--tint
 .bib-dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .bib-e-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;bottom:-26px;padding:14px 0 6px;background:linear-gradient(rgba(255,255,255,0),#fff 35%)}.bib-e-acc .sp{flex:1}
 body.bib-abierto{overflow:hidden}
+
+/* ── Liam: órdenes por voz en Archivos ── */
+.lv-fab{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:91;display:flex;align-items:center;gap:10px;height:58px;padding:0 8px 0 6px;border:0;border-radius:99px;background:#6e1a28;color:#fff;font:500 15px var(--texto-f);cursor:pointer;box-shadow:0 16px 40px rgba(110,26,40,.35);transition:transform .2s}
+.lv-fab:hover{transform:translateY(-2px)}.lv-fab:active{transform:scale(.96)}
+.lv-fab img{width:46px;height:46px;border-radius:50%;background:#fff;object-fit:cover}
+.lv-fab-mic{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.lv-fab svg,.lv-mic svg,.lv-env svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.lv-abierto .lv-fab,body:has(.seleccion) .lv-fab,body:not(.en-archivos) .lv-fab,body:not(.en-archivos) .lv{display:none}
+.lv{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:93;width:min(420px,calc(100vw - 24px));height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column;border-radius:24px;background:rgba(250,250,252,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 30px 90px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1);overflow:hidden;animation:sube .35s var(--ease)}
+.lv[hidden]{display:none}
+.lv-top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#6e1a28;color:#fff}
+.lv-top img{width:40px;height:40px;border-radius:50%;background:#fff}.lv-top div{flex:1}.lv-top b{display:block;font:600 16px var(--texto-f)}.lv-top small{font-size:12px;opacity:.8}
+.lv-top .fm-x{background:rgba(255,255,255,.18);color:#fff}
+.lv-chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lv-b{max-width:88%;padding:10px 13px;border-radius:18px;font:400 14.5px/1.45 var(--texto-f);white-space:pre-wrap}
+.lv-b.yo{align-self:flex-end;background:#6e1a28;color:#fff;border-bottom-right-radius:5px}
+.lv-b.el{align-self:flex-start;background:#fff;color:#111;border-bottom-left-radius:5px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.lv-b.el small{display:block;color:#777;font-size:12.5px;margin-top:6px}
+.lv-ej{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.lv-ej button{text-align:left;border:1px solid rgba(110,26,40,.2);background:#fff;border-radius:12px;padding:8px 11px;font:400 13.5px var(--texto-f);color:#6e1a28;cursor:pointer}
+.lv-plan{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lv-plan li{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:7px 9px;border-radius:10px;background:rgba(0,0,0,.04)}
+.lv-plan li.rojo{background:rgba(229,49,43,.08);color:#b3221d}.lv-plan li.ok::before{content:"✓";color:#30b158;font-weight:700}.lv-plan li.ko::before{content:"✗";color:#e5312b;font-weight:700}
+.lv-th{display:flex;margin-left:auto}.lv-th img{width:28px;height:28px;border-radius:6px;object-fit:cover;border:1.5px solid #fff;margin-left:-8px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.lv-si{display:flex;gap:8px;margin-top:10px}.lv-si .b{flex:1}
+.lv-pensando{display:flex;align-items:center;gap:8px;color:#6e1a28}.lv-pensando i{width:8px;height:8px;border-radius:50%;background:#6e1a28;animation:lvp 1s infinite}.lv-pensando i:nth-child(2){animation-delay:.15s}.lv-pensando i:nth-child(3){animation-delay:.3s}
+@keyframes lvp{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.lv-oye{padding:0 14px;color:#6e1a28;font:italic 400 14px var(--texto-f);min-height:0}
+.lv-pie{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:.5px solid rgba(0,0,0,.08)}
+.lv-pie textarea{flex:1;resize:none;max-height:110px;min-height:44px;border:1px solid rgba(0,0,0,.12);border-radius:14px;padding:11px 12px;font:400 15px var(--texto-f);background:#fff;outline:0}
+.lv-pie textarea:focus{border-color:#6e1a28}
+.lv-mic,.lv-env{flex:none;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer}
+.lv-mic{background:#6e1a28;color:#fff;box-shadow:0 8px 20px rgba(110,26,40,.3)}.lv-env{background:rgba(0,0,0,.06);color:#111}
+.lv-mic.on{background:#e5312b;animation:lvm 1.2s infinite}
+@keyframes lvm{0%{box-shadow:0 0 0 0 rgba(229,49,43,.5)}100%{box-shadow:0 0 0 16px rgba(229,49,43,0)}}
+@media(max-width:700px){.lv-fab{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:54px}.lv-fab span{display:none}
+ .lv{left:0;right:0;bottom:0;width:100%;height:min(78vh,640px);border-radius:24px 24px 0 0}}
 /* ── Gestor de archivos (estilo Archivos de iOS) ── */
 .fm-bar{position:sticky;top:8px;z-index:30;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid #fff;border-radius:22px;background:rgba(246,248,250,.82);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:var(--sombra)}
 .fm-bar[hidden],.fm-ruta[hidden]{display:none}
@@ -465,6 +502,13 @@ body.bib-abierto{overflow:hidden}
  <p class="err" id="h-e"></p>
  <div class="acc" style="margin-top:0"><button class="b p" id="h-ok">Guardar y confirmar ✓✓</button><button type="button" class="b" id="h-no">Cancelar</button></div>
 </form></div>
+  <button type="button" class="lv-fab" id="lv-fab" aria-label="Hablar con Liam"><img src="/robot-ia.png?v=1" alt=""><span>Háblale a Liam</span><i class="lv-fab-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i></button>
+  <aside class="lv" id="lv" hidden aria-label="Liam, asistente del estudio">
+   <div class="lv-top"><img src="/robot-ia.png?v=1" alt=""><div><b>Liam</b><small id="lv-sub">Asistente del estudio</small></div><button type="button" class="fm-x" id="lv-x" aria-label="Cerrar">✕</button></div>
+   <div class="lv-chat" id="lv-chat"></div>
+   <div class="lv-oye" id="lv-oye"></div>
+   <div class="lv-pie"><button type="button" class="lv-mic" id="lv-mic" aria-label="Hablar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="lv-in" rows="1" placeholder="Dime qué hago…"></textarea><button type="button" class="lv-env" id="lv-env" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </aside>
 <div class="fm-velo" id="fm-velo" hidden><div class="fm-menu" id="fm-menu" role="menu"></div></div>
 <div class="fm-velo fm-hv" id="fm-hojav" hidden><div class="fm-hoja" id="fm-hoja" role="dialog" aria-modal="true"></div></div>
 <aside class="fm-cola" id="fm-cola" hidden><div class="fm-cola-top"><b id="fm-cola-t">Subiendo</b><button type="button" class="fm-x" id="fm-cola-x" aria-label="Ocultar">✕</button></div><div id="fm-cola-l"></div></aside>
@@ -633,7 +677,7 @@ const pinta = () => {
   const np = pendientes().length, ns = ideasNuevas().length, nl = sinLeer();
   $("#n-agenda").textContent = np || ""; $("#n-sug").textContent = ns || ""; $("#n-av").textContent = nl || ""; $("#bad").textContent = (np + ns + nl) || "";
   if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio(); else if (tab === "biblioteca") bibCarga(); else if (tab === "diseno") diseno(); else if (tab === "instagram") instagram();
-  document.body.classList.toggle("full", tab === "webs" || tab === "estudio"); altoCab();
+  document.body.classList.toggle("full", tab === "webs" || tab === "estudio"); document.body.classList.toggle("en-archivos", tab === "biblioteca"); altoCab();
   if (navigator.setAppBadge) navigator.setAppBadge(np + ns + nl).catch(() => {});
 };
 let editando = false;
@@ -1101,6 +1145,123 @@ $("#t-biblioteca").addEventListener("click", async (ev) => {
   } catch (err) { toast(err.message); t.disabled = false; }
 });
 $("#bib-q").addEventListener("input", (ev) => { BIB.q = ev.target.value; bibPinta(); });
+// ── Liam en el estudio: órdenes por voz o por escrito sobre los archivos del cliente ──
+const LV = { chat: [], plan: null, refs: {}, oyendo: false, rec: null };
+const lvRefs = () => { const pre = { foto: "F", video: "R", carrusel: "C" }, n = { foto: 0, video: 0, carrusel: 0 }, refs = {};
+  const l = [...bibPub()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const lin = l.slice(0, 120).map((m) => { const r = pre[m.kind] + ++n[m.kind]; refs[r] = m.id;
+    return `${r} | ${BIB_K[m.kind][0]} | «${(m.title || "Sin título").slice(0, 50)}» | carpeta: ${m.carpeta || "(sin carpeta)"} | ${bibFecha(m.createdAt)}${m.kind === "carrusel" ? " | " + (m.assets?.length || 1) + " fotos" : ""}${enPortada(m) ? " | en portada" : ""}${m.caption ? " | texto: " + m.caption.slice(0, 50).replace(/\s+/g, " ") : " | sin texto"}`; });
+  return { refs, lin }; };
+const lvSistema = (lin) => { const c = deCli(BIB.cli);
+  const carps = Object.keys(BIB_K).map((k) => `${BIB_K[k][4]}: ${bibCarps(k).join(", ") || "ninguna"}`).join(" · ");
+  return `ERES LIAM, EL ASISTENTE DEL ESTUDIO (olvida el papel de community manager para esta tarea). Franz, el gestor, te habla (a menudo dictado por voz, con muletillas) para gestionar los archivos de la web de su cliente «${c.nombre}». Tu trabajo: entender la orden y convertirla en acciones.
+ARCHIVOS (ordenados del más reciente al más antiguo dentro de cada tipo: F = fotos, R = reels, C = carruseles; «las últimas fotos» = F1, F2, F3…):
+${lin.join("\n") || "(no hay archivos)"}
+CARPETAS → ${carps}
+Ahora está mirando: ${BIB_K[BIB.kind][4]}${BIB.car ? " › " + BIB.car : ""}.
+ACCIONES (usa SOLO estas y SOLO referencias de la lista; tipo = foto | video | carrusel):
+{"a":"mover","refs":["F1","F2"],"carpeta":"Navidad"}  (carpeta "" = sin carpeta; si no existe, se crea)
+{"a":"eliminar","refs":["F1"]}
+{"a":"carrusel","refs":["F1","F2","F3"],"titulo":"…","carpeta":"","quitar_fotos":true}  (une 2 a 20 FOTOS en un carrusel nuevo; quitar_fotos true si dice «muévelas/pásalas a carrusel», false si dice «haz un carrusel con» o «copia»)
+{"a":"texto","ref":"F1","titulo":"…","descripcion":"…","hashtags":"#… #…"}  (pon solo los campos que cambian; descripción lista para Instagram, 2-4 frases; como máximo 4 hashtags)
+{"a":"renombrar","ref":"F1","titulo":"…"}
+{"a":"carpeta_nueva","tipo":"foto","ruta":"Navidad"}
+{"a":"renombrar_carpeta","tipo":"foto","ruta":"Navidad","nueva":"Navidad 2026"}
+{"a":"eliminar_carpeta","tipo":"foto","ruta":"Navidad","con_contenido":false}
+{"a":"portada","ref":"R1","poner":true}
+{"a":"primero","refs":["F3"]}
+{"a":"abrir","tipo":"foto","carpeta":"Navidad"}
+REGLAS: si dice un número («las 3 últimas»), coge exactamente ese número. Si la orden es ambigua o no existe lo que pide, NO hagas nada y pregunta en "respuesta". No inventes referencias ni carpetas que no pida. Si pide cambiar textos, escríbelos tú con el estilo de la marca.
+Responde SOLO con JSON válido: {"respuesta":"1-2 frases cercanas en español diciendo lo que haces (o tu pregunta)","acciones":[…]}`; };
+const lvB = (cls, html) => { const d = document.createElement("div"); d.className = "lv-b " + cls; d.innerHTML = html; $("#lv-chat").append(d); $("#lv-chat").scrollTop = 1e9; return d; };
+const lvBienvenida = () => { $("#lv-chat").innerHTML = ""; const c = deCli(BIB.cli);
+  lvB("el", `¡Hola, Franz! Soy Liam. Dime qué hago con los archivos de <b>${e(c.nombre)}</b>: toca el micrófono y háblame.<div class="lv-ej">${["Mueve las 3 últimas fotos a una carpeta Navidad", "Coge las 4 últimas fotos y pásalas a un carrusel", "Escribe una descripción nueva para el último reel", "Elimina la última foto"].map((t) => `<button type="button" data-lvej="${e(t)}">«${e(t)}»</button>`).join("")}</div>`); };
+const lvAbre = () => { if (!BIB.cli) { toast("Elige primero un cliente"); return; } $("#lv").hidden = false; document.body.classList.add("lv-abierto");
+  $("#lv-sub").textContent = "Archivos de " + deCli(BIB.cli).nombre; if (LV.cli !== BIB.cli) { LV.cli = BIB.cli; LV.chat = []; LV.plan = null; lvBienvenida(); } };
+const lvCierra = () => { $("#lv").hidden = true; document.body.classList.remove("lv-abierto"); lvPara(); };
+const lvThumbs = (ids) => `<span class="lv-th">${ids.slice(0, 5).map((id) => fmPieza(id)).filter(Boolean).map((m) => bibThumb(m)).filter(Boolean).map((x) => `<img src="${bibUrl(x)}" alt="">`).join("")}</span>`;
+const KN = { foto: "foto", video: "reel", carrusel: "carrusel" };
+const lvTipo = (t) => (["foto", "video", "carrusel"].includes(t) ? t : t === "reel" ? "video" : "foto");
+// Traduce las referencias y describe cada acción en castellano
+const lvPrepara = (acciones) => acciones.map((x) => { const ids = (x.refs || (x.ref ? [x.ref] : [])).map((r) => LV.refs[String(r).toUpperCase()]).filter(Boolean), n = ids.length, pl = n === 1 ? "" : "s";
+  const q = (ids.map(fmPieza)[0] || {}).title || "";
+  switch (x.a) {
+    case "mover": return n && { ...x, ids, txt: `Mover ${n} archivo${pl} a «${x.carpeta || "sin carpeta"}»` };
+    case "eliminar": return n && { ...x, ids, rojo: 1, txt: `Eliminar ${n} archivo${pl} para siempre` };
+    case "carrusel": { const f = ids.filter((id) => fmPieza(id)?.kind === "foto"); return f.length >= 2 && { ...x, ids: f.slice(0, 20), txt: `Crear un carrusel con ${Math.min(f.length, 20)} fotos${x.quitar_fotos !== false ? " (salen de Fotos)" : ""}` }; }
+    case "texto": return n && { ...x, ids, txt: `Cambiar el texto de «${q}»` + (x.descripcion ? `:\n${x.descripcion}${x.hashtags ? "\n" + lv4(x.hashtags) : ""}` : "") };
+    case "renombrar": return n && x.titulo && { ...x, ids, txt: `Renombrar «${q}» → «${x.titulo}»` };
+    case "carpeta_nueva": return x.ruta && { ...x, txt: `Crear la carpeta «${x.ruta}» en ${BIB_K[lvTipo(x.tipo)][4]}` };
+    case "renombrar_carpeta": return x.ruta && x.nueva && { ...x, txt: `Renombrar la carpeta «${x.ruta}» → «${x.nueva}»` };
+    case "eliminar_carpeta": return x.ruta && { ...x, rojo: x.con_contenido ? 1 : 0, txt: `Eliminar la carpeta «${x.ruta}»${x.con_contenido ? " y todo lo de dentro" : " (lo de dentro sube un nivel)"}` };
+    case "portada": return n && { ...x, ids, txt: `${x.poner === false ? "Quitar de" : "Poner en"} la portada «${q}»` };
+    case "primero": return n && { ...x, ids, txt: `Poner ${n} archivo${pl} al principio` };
+    case "abrir": return { ...x, txt: `Abrir ${BIB_K[lvTipo(x.tipo)][4]}${x.carpeta ? " › " + x.carpeta : ""}` };
+  } return null; }).filter(Boolean);
+const lv4 = (t) => [...new Set(String(t || "").match(/#[^\s#,.;:!?¡¿()"'«»]+/g) || [])].slice(0, 4).join(" ");
+const lvHaz = async (x) => { const cli = BIB.cli, P = (id, c) => pide("PATCH", `/api/c/${cli}/media/${encodeURIComponent(id)}`, c);
+  switch (x.a) {
+    case "mover": { const dest = String(x.carpeta || "").replace(/^\/+|\/+$/g, ""), kinds = new Set(x.ids.map((id) => fmPieza(id)?.kind));
+      if (dest) for (const k of kinds) if (k && !bibCarps(k).includes(dest)) await pide("POST", `/api/c/${cli}/carpetas`, { accion: "crear", kind: k, ruta: dest });
+      for (const id of x.ids) await P(id, { carpeta: dest }); return; }
+    case "eliminar": for (const id of x.ids) { const m = fmPieza(id); if (m) await bibBorra(m); } return;
+    case "carrusel": { const fs = x.ids.map(fmPieza).filter(Boolean), assets = fs.map((m) => ({ assetId: m.assetId, contentType: m.contentType || "image/jpeg", size: m.size || 0, ...(m.originalId ? { originalId: m.originalId } : {}) }));
+      const dest = String(x.carpeta || "").replace(/^\/+|\/+$/g, ""); if (dest && !bibCarps("carrusel").includes(dest)) await pide("POST", `/api/c/${cli}/carpetas`, { accion: "crear", kind: "carrusel", ruta: dest });
+      await pide("POST", `/api/c/${cli}/media`, { kind: "carrusel", uso: "entrega", carpeta: dest, title: String(x.titulo || fs[0].title || "Carrusel").slice(0, 80), notes: "", assetId: assets[0].assetId, posterId: "", assets, contentType: assets[0].contentType, size: assets.reduce((a, b) => a + (b.size || 0), 0), createdAt: Date.now(), caption: fs[0].caption || "", hashtags: fs[0].hashtags || "", hora: "" });
+      // Las fotos pasan al carrusel: se quita su ficha, pero NO el archivo (lo usa el carrusel)
+      if (x.quitar_fotos !== false) for (const m of fs) await pide("DELETE", `/api/c/${cli}/media/${encodeURIComponent(m.id)}`); return; }
+    case "texto": { const c = {}; if (x.titulo) c.title = String(x.titulo).slice(0, 80); if (x.descripcion) c.caption = String(x.descripcion);
+      if (x.hashtags) c.hashtags = [...new Set(String(x.hashtags).match(/#[^\s#,.;:!?¡¿()"'«»]+/g) || [])].slice(0, 4).join(" "); for (const id of x.ids) await P(id, c); return; }
+    case "renombrar": for (const id of x.ids) await P(id, { title: String(x.titulo).slice(0, 80) }); return;
+    case "carpeta_nueva": return pide("POST", `/api/c/${cli}/carpetas`, { accion: "crear", kind: lvTipo(x.tipo), ruta: String(x.ruta) });
+    case "renombrar_carpeta": return pide("POST", `/api/c/${cli}/carpetas`, { accion: "renombrar", kind: lvTipo(x.tipo), ruta: String(x.ruta), nueva: String(x.nueva) });
+    case "eliminar_carpeta": { const k = lvTipo(x.tipo); if (x.con_contenido) for (const m of bibPub().filter((m) => m.kind === k && dentroDe(m.carpeta || "", x.ruta))) await bibBorra(m);
+      return pide("POST", `/api/c/${cli}/carpetas`, { accion: "borrar", kind: k, ruta: String(x.ruta) }); }
+    case "portada": { const m = fmPieza(x.ids[0]); if (m && enPortada(m) !== (x.poner !== false)) await fmPortada(m); return; }
+    case "primero": { const m0 = fmPieza(x.ids[0]); if (!m0) return; BIB.kind = m0.kind; const l = bibPub().filter((m) => m.kind === m0.kind).map((m) => m.id); return bibGuardaOrden([...x.ids, ...l.filter((id) => !x.ids.includes(id))]); }
+    case "abrir": BIB.kind = lvTipo(x.tipo); BIB.car = String(x.carpeta || ""); return;
+  } };
+const lvEjecuta = async (plan, caja) => { const lis = caja.querySelectorAll(".lv-plan li"); let ok = 0;
+  for (let i = 0; i < plan.length; i++) { try { await lvHaz(plan[i]); lis[i]?.classList.add("ok"); ok++; } catch (err) { lis[i]?.classList.add("ko"); lis[i] && (lis[i].title = err.message); } }
+  await bibCarga(true); const kinds = plan.flatMap((x) => (x.ids || []).map((id) => x.a === "carrusel" ? "carrusel" : null)).filter(Boolean);
+  if (kinds.length && !plan.some((x) => x.a === "abrir")) { BIB.kind = "carrusel"; BIB.car = ""; bibPinta(); }
+  lvB("el", ok === plan.length ? "Hecho ✓ Ya lo tienes en su web." : `He hecho ${ok} de ${plan.length}. Lo que tiene ✗ no se pudo; dímelo de otra forma.`);
+  LV.chat.push({ role: "assistant", content: ok === plan.length ? "Hecho." : "Hecho en parte." }); };
+const lvEnvia = async (txt) => { txt = String(txt || "").trim(); if (!txt || LV.ocupado) return; if (!BIB.est) await bibCarga(true);
+  lvB("yo", e(txt)); $("#lv-in").value = ""; $("#lv-oye").textContent = ""; LV.ocupado = true;
+  const pens = lvB("el", `<span class="lv-pensando"><i></i><i></i><i></i> Entendiendo tu orden…</span>`);
+  try { const { refs, lin } = lvRefs(); LV.refs = refs; LV.chat.push({ role: "user", content: txt });
+    const { text } = await pide("POST", `/api/c/${BIB.cli}/ia`, { sistema: lvSistema(lin), messages: LV.chat.slice(-8) });
+    let j; try { j = JSON.parse((String(text).match(/\{[\s\S]*\}/) || ["{}"])[0]); } catch { j = { respuesta: String(text).slice(0, 300), acciones: [] }; }
+    const plan = lvPrepara(Array.isArray(j.acciones) ? j.acciones : []); pens.remove();
+    LV.chat.push({ role: "assistant", content: JSON.stringify({ respuesta: j.respuesta || "", acciones: j.acciones || [] }) });
+    const caja = lvB("el", e(j.respuesta || (plan.length ? "Vale, lo hago:" : "No he entendido bien qué quieres que haga. ¿Me lo dices de otra forma?")) +
+      (plan.length ? `<ul class="lv-plan">${plan.map((x) => `<li class="${x.rojo ? "rojo" : ""}"><span>${e(x.txt)}</span>${x.ids ? lvThumbs(x.ids) : ""}</li>`).join("")}</ul>` : ""));
+    if (!plan.length) return;
+    if (plan.some((x) => x.rojo)) { const d = document.createElement("div"); d.className = "lv-si"; d.innerHTML = `<button type="button" class="b" data-lvno>No</button><button type="button" class="b p" data-lvsi>Sí, hazlo</button>`; caja.append(d);
+      LV.plan = { plan, caja, d }; caja.insertAdjacentHTML("beforeend", "<small>Esto no se puede deshacer. ¿Lo hago?</small>"); $("#lv-chat").scrollTop = 1e9; return; }
+    await lvEjecuta(plan, caja);
+  } catch (err) { pens.remove(); lvB("el", "No me ha llegado bien: " + e(err.message || "sin respuesta") + ". Prueba otra vez."); }
+  finally { LV.ocupado = false; } };
+// Micrófono (dictado del navegador, en español de España)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const lvPara = () => { try { LV.rec?.stop(); } catch {} };
+const lvEscucha = () => { if (LV.oyendo) return lvPara(); if (!SR) { toast("Este navegador no permite dictar: usa Safari o Chrome, o escríbelo"); $("#lv-in").focus(); return; }
+  const r = new SR(); LV.rec = r; r.lang = "es-ES"; r.interimResults = true; r.continuous = false; let final = "";
+  r.onstart = () => { LV.oyendo = true; $("#lv-mic").classList.add("on"); $("#lv-oye").textContent = "Te escucho…"; };
+  r.onresult = (ev) => { let t = ""; final = ""; for (const x of ev.results) { if (x.isFinal) final += x[0].transcript; else t += x[0].transcript; } $("#lv-oye").textContent = (final + " " + t).trim() || "Te escucho…"; };
+  r.onerror = (ev) => { if (ev.error === "not-allowed") toast("Da permiso al micrófono en el navegador"); };
+  r.onend = () => { LV.oyendo = false; $("#lv-mic").classList.remove("on"); const t = (final || $("#lv-oye").textContent.replace("Te escucho…", "")).trim(); $("#lv-oye").textContent = ""; if (t) lvEnvia(t); };
+  try { r.start(); } catch {} };
+$("#lv-fab").addEventListener("click", (ev) => { ev.stopPropagation(); lvAbre(); if (SR) lvEscucha(); });
+$("#lv").addEventListener("click", async (ev) => { ev.stopPropagation(); const b = ev.target.closest("button"); if (!b) return;
+  if (b.id === "lv-x") return lvCierra(); if (b.id === "lv-mic") return lvEscucha(); if (b.id === "lv-env") return lvEnvia($("#lv-in").value);
+  if (b.dataset.lvej) return lvEnvia(b.dataset.lvej);
+  if (("lvsi" in b.dataset || "lvno" in b.dataset) && LV.plan) { const { plan, caja, d } = LV.plan; LV.plan = null; d.remove();
+    if ("lvno" in b.dataset) { LV.chat.push({ role: "assistant", content: "Cancelado." }); return lvB("el", "Vale, no toco nada."); }
+    return lvEjecuta(plan, caja); } });
+$("#lv-in").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); lvEnvia($("#lv-in").value); } });
+
 $("#bib-velo").addEventListener("click", async (ev) => {
   if (ev.target.id === "bib-velo") return bibCierra();
   const t = ev.target.closest("button"); if (!t) return; ev.stopPropagation();
