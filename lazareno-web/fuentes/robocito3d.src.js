@@ -72,7 +72,7 @@ function modelo(M) {
   cabeza.add(m(superForma(0.2, 0.06, 0.18, 0.8), M.vino, 0, 1.16, 0));
   const antena = new THREE.Group(); antena.position.set(0, 1.19, 0); cabeza.add(antena);
   antena.add(m(new THREE.CylinderGeometry(0.028, 0.035, 0.26, 16), M.vino, 0, 0.13, 0));
-  antena.add(m(new THREE.SphereGeometry(0.075, 32, 16), M.vino, 0, 0.28, 0));
+  const bola = m(new THREE.SphereGeometry(0.075, 32, 16), M.vino.clone(), 0, 0.28, 0); bola.material.emissive = new THREE.Color(0xff4d7a); bola.material.emissiveIntensity = 0; antena.add(bola);
   for (const s of [-1, 1]) { const o = m(superForma(0.08, 0.19, 0.19, 0.75), M.vino, 0.63 * s, 0.6, 0); cabeza.add(o); }
   // Cara: borde y placa clara
   cabeza.add(m(superForma(0.5, 0.41, 0.12, 0.62, 48), M.borde, 0, 0.58, 0.43));
@@ -88,7 +88,7 @@ function modelo(M) {
   const abierta = m(new THREE.CircleGeometry(0.06, 32), M.bocaDentro, 0, -0.14, 0.006); abierta.visible = false; rasgos.add(abierta);
   const mofletes = [-1, 1].map((s) => { const o = m(new THREE.CircleGeometry(0.055, 24), M.moflete, 0.32 * s, -0.1, -0.005); o.scale.y = 0.55; rasgos.add(o); return o; });
 
-  return { raiz, giro, bote, cabeza, antena, ojos, ojoI, ojoD, rasgos, placa, sonrisa, risa, abierta, mofletes, brazoD, brazoI };
+  return { raiz, giro, bote, cabeza, antena, bola, ojos, ojoI, ojoD, rasgos, placa, sonrisa, risa, abierta, mofletes, brazoD, brazoI };
 }
 
 const suave = (a, b, k) => a + (b - a) * k;
@@ -117,7 +117,7 @@ function crea(cont, opt = {}) {
   encuadre();
   const ro = new ResizeObserver(encuadre); ro.observe(cont);
 
-  const est = { feliz: false, habla: false, saluda: 0, gira: null, mira: [0, 0], miraObj: [0, 0], parpadeo: 2 + Math.random() * 2, vivo: true, visible: true, auto: opt.auto !== false };
+  const est = { feliz: false, habla: false, saluda: 0, gira: null, mira: [0, 0], miraObj: [0, 0], parpadeo: 2 + Math.random() * 2, vivo: true, visible: true, auto: opt.auto !== false, miraHasta: 0, duerme: false, piensa: false, salto: null };
   const fps = opt.fps || 60;
   let ult = performance.now(), t = 0, proxMira = 1.5, proxGiro = 8 + Math.random() * 8;
   const io = new IntersectionObserver((e) => { est.visible = e[0].isIntersecting; }); io.observe(cont);
@@ -131,14 +131,22 @@ function crea(cont, opt = {}) {
     const dt = Math.min((ahora - ult) / 1000, 0.05); ult = ahora;
     t += dt;
     // Vida: flota, la antena se mueve, parpadea y mira alrededor.
-    R.bote.position.y = Math.sin(t * 2.1) * 0.025;
+    const vel = est.duerme ? 0.7 : 2.1;
+    let sy = Math.sin(t * vel) * (est.duerme ? 0.035 : 0.025), esc = 1;
+    if (est.salto !== null) { const k = (t - est.salto) / 0.55; if (k >= 1) est.salto = null; else { sy += Math.sin(Math.PI * k) * 0.32; esc = 1 + Math.sin(Math.PI * 2 * k) * 0.04; } }
+    R.bote.position.y = sy; R.bote.scale.set(2 - esc, esc, 2 - esc);
     R.antena.rotation.z = Math.sin(t * 2.6) * 0.18; R.antena.rotation.x = Math.sin(t * 1.7) * 0.08;
     est.parpadeo -= dt; let ojoY = 1;
     if (est.parpadeo < 0.12) ojoY = Math.max(0.08, Math.abs(est.parpadeo - 0.06) / 0.06);
     if (est.parpadeo < 0) est.parpadeo = 2.5 + Math.random() * 3;
+    if (est.duerme) ojoY = 0.08;
     R.ojoI.scale.y = R.ojoD.scale.y = ojoY;
-    if (est.auto) { proxMira -= dt; if (proxMira < 0) { proxMira = 1.6 + Math.random() * 2.4; est.miraObj = Math.random() < 0.35 ? [0, 0] : [(Math.random() - 0.5) * 1.4, (Math.random() - 0.3) * 0.6]; }
-      proxGiro -= dt; if (proxGiro < 0 && !est.habla) { proxGiro = 14 + Math.random() * 12; api.gira(); } }
+    // Pensando: la bola de la antena se enciende y late.
+    R.bola.material.emissiveIntensity = suave(R.bola.material.emissiveIntensity, est.piensa ? 0.6 + Math.sin(t * 8) * 0.4 : 0, 0.15);
+    if (est.piensa) R.antena.rotation.z = Math.sin(t * 9) * 0.25;
+    if (est.piensa) est.miraObj = [0.45, 0.7]; else if (est.duerme) est.miraObj = [0, -0.6];
+    if (est.auto && !est.piensa && !est.duerme && t > est.miraHasta) { proxMira -= dt; if (proxMira < 0) { proxMira = 1.6 + Math.random() * 2.4; est.miraObj = Math.random() < 0.35 ? [0, 0] : [(Math.random() - 0.5) * 1.4, (Math.random() - 0.3) * 0.6]; }
+} if (est.auto && !est.duerme && !est.piensa) { proxGiro -= dt; if (proxGiro < 0 && !est.habla) { proxGiro = 18 + Math.random() * 14; api.gira(); } }
     est.mira[0] = suave(est.mira[0], est.miraObj[0], 0.08); est.mira[1] = suave(est.mira[1], est.miraObj[1], 0.08);
     R.cabeza.rotation.y = est.mira[0] * 0.45; R.cabeza.rotation.x = -est.mira[1] * 0.25;
     R.ojos.position.x = est.mira[0] * 0.035; R.ojos.position.y = est.mira[1] * 0.025;
@@ -161,7 +169,10 @@ function crea(cont, opt = {}) {
     habla(on) { est.habla = !!on; if (!on) est.felizHasta = t + 1.6; },
     saluda() { est.saluda = 2.2; est.felizHasta = t + 2.4; },
     gira() { if (!est.gira) est.gira = t; },
-    mira(x, y) { est.miraObj = [x, y]; },
+    mira(x, y, seg) { est.miraObj = [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))]; est.miraHasta = t + (seg || 0); },
+    duerme(on) { est.duerme = !!on; },
+    piensa(on) { est.piensa = !!on; },
+    salta() { est.salto = t; },
     quita() { est.vivo = false; ro.disconnect(); io.disconnect(); renderer.dispose(); pm.dispose(); renderer.forceContextLoss(); cv.remove(); },
   };
   requestAnimationFrame(paso);

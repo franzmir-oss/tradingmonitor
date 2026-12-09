@@ -819,8 +819,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  S.pintaAyuda=()=>{const a=S.site?.ayuda;$('#ay-pie')&&($('#ay-pie').hidden=!a?.video);
   if(!a?.video||localStorage.getItem(AY+'-no')){ayudaBox.innerHTML='';return}
   const vistas=+localStorage.getItem(AY+'-vistas')||0;
-  ayudaBox.innerHTML=`${vistas>1?'<button class="ayno" data-ay="no">✕ No mostrar más</button>':''}<div class="rb-mini" aria-hidden="true"></div><button class="aybtn" data-ay="ver"><span>▶</span> Cómo funciona la web</button>`;
-  if(window.Robocito){const mini=Robocito.nuevo('',{fps:30});ayudaBox.querySelector('.rb-mini').appendChild(mini);mini.onclick=()=>{mini.gira();setTimeout(()=>mini.saluda(),1300)}}};
+  ayudaBox.innerHTML=`${vistas>1?'<button class="ayno" data-ay="no">✕ No mostrar más</button>':''}<button class="aybtn" data-ay="ver"><span>▶</span> Cómo funciona la web</button>`;};
  document.addEventListener('click',e=>{const t=e.target.closest('[data-ay]');if(!t)return;
   if(t.dataset.ay==='ver')abreAyuda();
   if(t.dataset.ay==='no'){localStorage.setItem(AY+'-no','1');S.pintaAyuda();toast('Hecho. La ayuda sigue abajo del todo, en «Cómo funciona la web».')}});
@@ -1205,6 +1204,17 @@ const css=`
 @keyframes rb-habla{0%{transform:scale(1,.35)}12%{transform:scale(1,1)}24%{transform:scale(.9,.5)}38%{transform:scale(1.05,1.1)}50%{transform:scale(1,.3)}64%{transform:scale(.95,.85)}78%{transform:scale(1,.45)}90%{transform:scale(1.05,1)}100%{transform:scale(1,.35)}}
 @keyframes rb-asiente{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 @keyframes rb-saluda{0%,100%{transform:rotate(0)}20%{transform:rotate(-150deg)}40%{transform:rotate(-125deg)}60%{transform:rotate(-155deg)}80%{transform:rotate(-125deg)}}
+.rb-dock{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:89;width:84px;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+body.admin .rb-dock{bottom:max(80px,env(safe-area-inset-bottom))}
+body.rb-fuera .rb-dock,body.ed-on .rb-dock,body:has(.aymodal) .rb-dock,body:has(.ov.on) .rb-dock,body:has(#avb) .rb-dock{transform:translateY(140%);opacity:0;pointer-events:none}
+.rb-dock .rb-cuerpo{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rb-dock .rb-cuerpo .rb-3d canvas{pointer-events:none}
+.rb-dice{position:absolute;left:12px;bottom:calc(100% + 4px);width:max-content;max-width:min(260px,calc(100vw - 40px));padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#2a0a14;font:500 13.5px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 12px 34px rgba(40,6,16,.2);opacity:0;transform:translateY(8px) scale(.9);transform-origin:0 100%;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.rb-dock.habla .rb-dice{opacity:1;transform:none;pointer-events:auto}
+.rb-acc{display:flex;gap:8px;margin-top:8px}.rb-acc a,.rb-acc button{font:600 12px system-ui,sans-serif;color:#74102c;background:#f6edf0;border:0;border-radius:99px;padding:6px 11px;text-decoration:none;cursor:pointer}
+.rb-dock.zzz::after{content:"z z z";position:absolute;right:-2px;top:2px;font:700 13px system-ui,sans-serif;color:#74102c;letter-spacing:2px;animation:rb-zzz 2.4s ease-in-out infinite}
+@keyframes rb-zzz{0%{opacity:0;transform:translate(0,6px)}40%{opacity:.9}100%{opacity:0;transform:translate(10px,-14px)}}
+@media(max-width:600px){.rb-dock{width:70px}}
 .rb-asoma{position:fixed;left:max(8px,4vw);bottom:0;z-index:250;width:140px;pointer-events:none;transform:translateY(110%)}
 .rb-asoma .rb-bocadillo{position:absolute;left:60%;bottom:calc(100% - 8px);transform:translateX(-50%) scale(.6);opacity:0;white-space:nowrap;background:#fff;color:#2a0a14;font:600 14px/1.2 system-ui,-apple-system,sans-serif;padding:9px 14px;border-radius:16px;box-shadow:0 10px 30px rgba(40,6,16,.2);transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
 .rb-asoma .rb-bocadillo::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
@@ -1270,11 +1280,12 @@ const svg=()=>{const u='rb'+(++n);return `<svg class="rbc" viewBox="0 0 200 250"
 </g></svg>`};
 // Robocito en 3D real: se carga la primera vez que hace falta; si el móvil no tiene 3D, queda el dibujo animado.
 let carga3D=null;
-const pide3D=()=>carga3D||(carga3D=new Promise(ok=>{if(window.Robocito3D)return ok(window.Robocito3D);const e=document.createElement('script');e.src='/robocito3d.js?v=1';e.async=true;e.onload=()=>ok(window.Robocito3D||null);e.onerror=()=>ok(null);document.head.appendChild(e)}));
+const pide3D=()=>carga3D||(carga3D=new Promise(ok=>{if(window.Robocito3D)return ok(window.Robocito3D);const e=document.createElement('script');e.src='/robocito3d.js?v=2';e.async=true;e.onload=()=>ok(window.Robocito3D||null);e.onerror=()=>ok(null);document.head.appendChild(e)}));
 const nuevo=(clases='',opt={})=>{const d=document.createElement('div');d.className='rb-caja '+clases;d.innerHTML=svg();const s=d.firstElementChild;
  d.habla=on=>{if(d._3d){d._3d.habla(on);return}s.classList.toggle('habla',!!on);if(!on){s.classList.add('feliz');clearTimeout(d._f);d._f=setTimeout(()=>s.classList.remove('feliz'),1600)}};
  d.pon=(c,on)=>{if(d._3d){if(c==='feliz')d._3d.feliz(on);if(c==='saluda'&&on)d._3d.saluda();if(c==='mira-i')d._3d.mira(on?-.8:0,0);if(c==='mira-d')d._3d.mira(on?.8:0,0);return}s.classList.toggle(c,on)};
  d.gira=()=>d._3d?.gira();d.saluda=()=>d._3d?d._3d.saluda():d.pon('saluda',true);
+ d.mira=(x,y,seg)=>d._3d?.mira(x,y,seg);d.duerme=on=>{if(d._3d)d._3d.duerme(on);else s.classList.toggle('mira-a',false)};d.piensa=on=>{if(d._3d)d._3d.piensa(on);else s.classList.toggle('mira-a',!!on)};d.salta=()=>d._3d?.salta();d.feliz=seg=>{if(d._3d)d._3d.feliz(true,seg||2);else{s.classList.add('feliz');setTimeout(()=>s.classList.remove('feliz'),(seg||2)*1000)}};
  d.quita=()=>{d._3d?.quita();d._3d=null};
  pide3D().then(R=>{if(!R||d._3d)return;try{const c=document.createElement('div');c.className='rb-3d';d.appendChild(c);d._3d=R.crea(c,opt);s.style.display='none';d.classList.add('es3d');if(d._quiere)d._quiere()}catch(e){}});
  // Mira a los lados de vez en cuando, como si estuviera vivo.
@@ -1285,7 +1296,7 @@ const nuevo=(clases='',opt={})=>{const d=document.createElement('div');d.classNa
 const espera=t=>new Promise(r=>setTimeout(r,t));
 let enCurso=null;
 const asoma=async(texto)=>{if(enCurso){enCurso.querySelector('.rb-bocadillo').textContent=texto||'';return}
- const d=nuevo('rb-asoma');enCurso=d;const s=d.querySelector('svg');d.insertAdjacentHTML('beforeend','<div class="rb-bocadillo"></div>');d.querySelector('.rb-bocadillo').textContent=texto||'¡Bien hecho!';
+ const d=nuevo('rb-asoma');enCurso=d;document.body.classList.add('rb-fuera');const s=d.querySelector('svg');d.insertAdjacentHTML('beforeend','<div class="rb-bocadillo"></div>');d.querySelector('.rb-bocadillo').textContent=texto||'¡Bien hecho!';
  document.body.appendChild(d);const sube=(y,ms,ease)=>d.animate([{transform:getComputedStyle(d).transform},{transform:`translateY(${y}%)`}],{duration:ms,easing:ease,fill:'forwards'}).finished;
  try{
   if(!d._3d)await Promise.race([new Promise(r=>d._quiere=r),espera(1500)]);
@@ -1294,8 +1305,51 @@ const asoma=async(texto)=>{if(enCurso){enCurso.querySelector('.rb-bocadillo').te
   await sube(50,320,'ease-in');s.classList.add('mira-i');await espera(450);s.classList.replace('mira-i','mira-d');await espera(450);s.classList.remove('mira-d');
   await sube(14,380,'cubic-bezier(.3,1.6,.5,1)');await espera(700);
   await sube(115,420,'cubic-bezier(.6,-.3,.8,.6)');
- }finally{d.quita();d.remove();enCurso=null}};
+ }finally{d.quita();d.remove();enCurso=null;document.body.classList.remove('rb-fuera')}};
 window.Robocito={nuevo,asoma};
+})();
+</script>
+<script>
+/* Robocito vive en la web: sigue con la mirada, saluda, explica cada sección, piensa con la IA, se duerme y se despierta. */
+(function(){
+if(!window.Robocito)return;
+const YO={{CLIENTE_JSON}},esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const caja=document.createElement('div');caja.className='rb-dock';caja.innerHTML='<div class="rb-dice" role="status" aria-live="polite"></div><button class="rb-cuerpo" aria-label="Robocito, vuestro asistente"></button>';
+document.body.appendChild(caja);const rb=Robocito.nuevo('',{fps:40});caja.querySelector('.rb-cuerpo').appendChild(rb);
+const bur=caja.querySelector('.rb-dice');let tBur;
+const dice=(html,seg=4.5)=>{bur.innerHTML=html;caja.classList.add('habla');rb.habla(true);clearTimeout(tBur);const hablar=Math.min(seg,Math.max(1.2,bur.textContent.length/16));
+ setTimeout(()=>rb.habla(false),hablar*1000);tBur=setTimeout(()=>caja.classList.remove('habla'),seg*1000)};
+const callar=()=>{clearTimeout(tBur);caja.classList.remove('habla');rb.habla(false)};
+// Saludo según la hora, una vez por visita.
+const hola=()=>{if(sessionStorage.getItem('rb-hola'))return;if(document.querySelector('#avb,.aymodal,.ov.on')){setTimeout(hola,1500);return}sessionStorage.setItem('rb-hola','1');const h=new Date().getHours(),s=h<6?'¡Buenas noches':h<14?'¡Buenos días':h<21?'¡Buenas tardes':'¡Buenas noches';
+ rb.gira();setTimeout(()=>{rb.saluda();dice(`${s}, ${esc(YO.corto||YO.nombre)}! 👋 Soy Robocito. Tocadme si necesitáis algo.`,6)},1300)};setTimeout(hola,1800);
+// Mira hacia donde está el dedo o el ratón.
+let mx=null,my=null,pend=false;
+const mira=()=>{pend=false;if(mx===null)return;const r=caja.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.35;rb.mira((mx-cx)/(innerWidth*.45),(cy-my)/(innerHeight*.5),2.5)};
+const mueve=e=>{const p=e.touches?e.touches[0]:e;if(!p)return;mx=p.clientX;my=p.clientY;if(!pend){pend=true;requestAnimationFrame(mira)}actividad()};
+addEventListener('pointermove',mueve,{passive:true});addEventListener('touchstart',mueve,{passive:true});
+// Al hacer scroll, mira hacia arriba o hacia abajo.
+let ys=scrollY;addEventListener('scroll',()=>{const d=scrollY-ys;ys=scrollY;if(Math.abs(d)>4)rb.mira(0,d>0?-.7:.7,.8);actividad()},{passive:true});
+// Se duerme si nadie hace nada y se despierta de un salto.
+let ultimo=Date.now(),dormido=false;
+function actividad(){ultimo=Date.now();if(dormido){dormido=false;rb.duerme(false);caja.classList.remove('zzz');rb.salta();rb.feliz(1.5);if(!caja.classList.contains('habla'))dice('¡Uy! Ya estoy aquí 👀',2.5)}}
+addEventListener('keydown',actividad);addEventListener('click',actividad,true);
+setInterval(()=>{if(!dormido&&Date.now()-ultimo>45000&&!caja.classList.contains('habla')){dormido=true;rb.duerme(true);caja.classList.add('zzz')}},3000);
+// Explica cada sección la primera vez que se entra.
+const TIPS={videos:'Aquí están vuestros reels 🎬 Tocad uno para descargarlo o pedirme el texto.',carruseles:'Carruseles listos para subir 📚 Las fotos van en orden.',fotos:'Fotos en alta calidad 📷 Descargadlas y publicad.',
+ calendario:'Vuestra semana: qué publicar y a qué hora 📅 Marcad «Ya lo he publicado» y lo apunto.',agenda:'Pedid aquí una sesión de grabación 🗓️ Franz la confirma.'};
+const seccion=()=>{const k=(location.hash||'#inicio').slice(1);rb.salta();if(TIPS[k]&&!localStorage.getItem('rb-tip-'+k)){localStorage.setItem('rb-tip-'+k,'1');setTimeout(()=>dice(esc(TIPS[k]),6),500)}};
+addEventListener('hashchange',seccion);
+// Con la IA: piensa mientras escribe y habla cuando contesta.
+const vigila=()=>{const p=!!document.querySelector('#chat .think, #opts .think');if(p!==vigila.p){vigila.p=p;rb.piensa(p);if(p){callar();dice('Déjame pensar… 🤔',30)}else{callar();rb.feliz(2);dice('¡Listo! Mirad lo que he escrito ✨',3)}}};
+vigila.p=false;new MutationObserver(vigila).observe(document.body,{subtree:true,childList:true});
+// Al tocarlo: da la vuelta, saluda y dice qué toca publicar.
+caja.querySelector('.rb-cuerpo').onclick=()=>{rb.gira();setTimeout(()=>rb.saluda(),1300);
+ const p=window.FMS_CAL?.plan(),hoy=new Date(),f=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0'),hm=String(hoy.getHours()).padStart(2,'0')+':'+String(hoy.getMinutes()).padStart(2,'0');
+ const d=p?.dias?.find(x=>x.fecha===f),sig=d?.huecos.find(h=>!h.hecho&&h.hora>=hm),N={reel:'un reel',carrusel:'un carrusel',foto:'una foto',historia:'una historia'};
+ let t=sig?`Lo siguiente: <b>${N[sig.tipo]||sig.tipo} a las ${esc(sig.hora)}</b>${sig.titulo||sig.tema?' · '+esc(sig.titulo||sig.tema):''}.`:d&&d.huecos.length&&d.huecos.every(h=>h.hecho)?'¡Hoy ya está todo publicado! 🎉':d?'Hoy ya no queda nada a su hora. ¡Mañana más! 😊':'¡Hola! 👋';
+ t+=`<span class="rb-acc"><a href="#calendario">Ver la semana</a>${document.querySelector('.aybtn,[data-ay=ver]')?'<button data-ay="ver">▶ Ayuda</button>':''}</span>`;dice(t,7)};
+bur.addEventListener('click',e=>{if(e.target.closest('a,button'))callar()});
 })();
 </script>
 <script>
@@ -1342,7 +1396,7 @@ const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;ret
  ${d.solo?`<p class="cal-solo" style="margin:0 0 6px">${escH(d.solo)}</p>`:''}${d.huecos.map(fila).join('')}
  <div class="hoy-pie"><span>${quedan?prox?`Lo siguiente: ${escH(N[prox.tipo]||prox.tipo)} a las ${escH(prox.hora)}`:'Te queda algo pendiente de hoy':'¡Todo lo de hoy publicado! 🎉'}</span><a href="#calendario">Ver toda la semana →</a></div></div>`;
  hoyBox.hidden=false};
-const pintaTodo=()=>{pinta();pintaHoy()};
+const pintaTodo=()=>{pinta();pintaHoy()};window.FMS_CAL={plan:()=>PLAN};
 const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pintaTodo();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
 const clic=async ev=>{const b=ev.target.closest('[data-cal]');if(!b)return;const q=b.dataset.cal,el=b.closest('[data-h]'),h=el&&PLAN.dias.flatMap(d=>d.huecos).find(x=>x.id===el.dataset.h);
  try{if(q==='copia'){await navigator.clipboard.writeText([h.texto,h.hashtags].filter(Boolean).join('\n\n'));toast('Texto copiado ✓');window.Robocito?.asoma('¡Copiado! Ahora a Instagram 📸')}
