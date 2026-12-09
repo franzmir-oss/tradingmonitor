@@ -125,7 +125,7 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--fresa);border-co
 .liam-dice{position:relative;padding:14px 16px;border-radius:18px 18px 18px 6px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(16,24,32,.07)}
 .liam-dice b{display:block;font:600 clamp(19px,2.2vw,23px)/1.25 system-ui,-apple-system,sans-serif;color:#2a0a14}
 .liam-dice span{display:block;margin-top:4px;font:500 16px/1.35 system-ui,-apple-system,sans-serif;color:#2a0a14}
-.liam-dice em{display:block;margin-top:10px;font:400 italic 15px/1.45 system-ui,-apple-system,sans-serif;color:#5b4a50}.liam-dice em:empty{display:none}
+.liam-ej{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#f7f2ee;font:400 normal 14.5px/1.5 system-ui,-apple-system,sans-serif;color:#2a0a14;white-space:pre-line}.liam-ej small{display:block;margin-bottom:6px;font:600 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#74102c}.liam-ej:empty{display:none}
 .liam-mic{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;border:0;border-radius:99px;background:#74102c;color:#fff;font:600 18px system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 14px 30px rgba(116,16,44,.3);transition:transform .2s}
 .liam-mic:active{transform:scale(.98)}.liam-mic.on{background:#c0284f;animation:liam-oye 1.2s ease-in-out infinite}
 @keyframes liam-oye{0%,100%{box-shadow:0 0 0 0 rgba(192,40,79,.45)}50%{box-shadow:0 0 0 14px rgba(192,40,79,0)}}
@@ -467,7 +467,8 @@ body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:n
     <div class="row"><button class="sm" data-copy="all">Copiar todo</button><button class="sm" data-copy="cap">Solo texto</button><button class="sm" data-copy="hash">Solo hashtags</button></div>
    </div>
    <div class="panel">
-    <div class="liam"><div class="liam-tip" id="liam-tip" aria-live="polite"></div><div class="liam-rb" id="liam-rb"></div><div class="liam-dice"><b>¿En qué te puedo ayudar?</b><span>Háblame y te pongo la descripción.</span><em id="liam-ej"></em></div></div>
+    <div class="liam"><div class="liam-tip" id="liam-tip" aria-live="polite"></div><div class="liam-rb" id="liam-rb"></div><div class="liam-dice"><b>¿En qué te puedo ayudar?</b><span>Háblame y te pongo la descripción.</span></div></div>
+    <div class="liam-ej" id="liam-ej"></div>
     <button class="liam-mic" id="liam-mic" type="button"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="liam-mic-t">Toca y háblame</span></button>
     <p class="liam-oye" id="liam-oye" aria-live="polite"></p>
     <div class="chat" id="chat" aria-live="polite"></div>
@@ -585,7 +586,10 @@ const prevText=t=>{const c=$('#d-media .cap');if(c)c.textContent=t};
 const TIPO={video:'Reel',foto:'Foto',carrusel:'Carrusel'};
 const fotoMini=S.fotoMini=async m=>{if(m._mini)return m._mini;const id=m.kind==='video'?m.posterId:(m.posterId||m.assetId||m.fotos?.[0]?.assetId);if(!id)return '';
  try{const im=new Image();im.src=blob(id);await im.decode();const k=Math.min(1,512/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return m._mini=c.toDataURL('image/jpeg',.8).split(',')[1]}catch{return ''}};
-const ejemplo=n=>{const e=$('#liam-ej');if(e)e.textContent=n?`Por ejemplo: «Hoy tenemos ${n.charAt(0).toLowerCase()+n.slice(1)}, solo este fin de semana. Que reserven por mensaje».`:'Por ejemplo: «Esto lo tenemos solo este fin de semana. Que nos escriban para reservar».'};
+const EJ_DESC=(location.pathname.split('/')[2]||'')==='lazareno'
+ ?'Hojaldre recién salido del horno, crema hecha en casa y ese crujiente que se oye al primer bocado 🥐✨\nEn nuestro obrador lo elaboramos cada mañana, a mano y sin prisas.\n¿Te guardamos uno para el fin de semana? Escríbenos por mensaje 📩\n#Aranjuez #PasteleríaArtesana #HechoAMano #Obrador'
+ :'Tu piel también merece una pausa 🌿\nCon nuestro tratamiento facial de hidratación profunda la piel se siente más suave, luminosa y descansada.\nReserva tu cita por mensaje y regálate ese momento para ti 💆‍♀️\n#CentroDeBelleza #CuidadoFacial #Skincare #Valdemoro';
+const ejemplo=()=>{const e=$('#liam-ej');if(e&&!e.dataset.ok){e.dataset.ok=1;e.innerHTML='<small>Así puede quedar tu descripción:</small>'+esc(EJ_DESC)}};
 S.pintaNombre=async m=>{const t=$('#d-title');t.textContent=m.nombre||TIPO[m.kind]||'Pieza';ejemplo(m.nombre);if(m.nombre||m._buscando)return;m._buscando=true;
  try{const imagen=await fotoMini(m);if(!imagen)return;const j=await fetch('/api/c/'+encodeURIComponent(location.pathname.split('/')[2]||'')+'/nombre',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({mediaId:m.id,imagen})}).then(x=>x.json());if(j?.nombre){m.nombre=j.nombre;if(S.cur===m){t.textContent=j.nombre;ejemplo(j.nombre)}}}catch{}finally{m._buscando=false}};
 const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;{const o=$('#d-orig'),g=m.kind==='video'&&m.originalId;o.hidden=!g;if(g)o.textContent='Original · '+(m.originalSize>1e9?(m.originalSize/1e9).toFixed(1)+' GB':Math.round(m.originalSize/1e6)+' MB')}
