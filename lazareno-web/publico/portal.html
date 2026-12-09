@@ -234,6 +234,17 @@ footer{background:var(--choc)
 .cal-c h4{margin:2px 0 6px;font:500 15px var(--texto-f)}.cal-idea{margin:0 0 6px;font:400 13.5px/1.5 var(--texto-f)}
 .cal-txt{margin:0 0 6px;font:300 14px/1.55 var(--texto-f);white-space:pre-wrap}.cal-hash{margin:0 0 8px;font:400 12.5px var(--texto-f);opacity:.65}
 .cal-c .sm.on{background:#101820;color:#fff}
+.hoy-wrap{padding:clamp(14px,3vw,26px) clamp(16px,5vw,64px) 0}
+.hoy{max-width:1100px;margin:0 auto;padding:18px 20px;border-radius:24px;background:#fff;box-shadow:0 20px 50px rgba(16,24,32,.1);border:1px solid rgba(16,24,32,.06);color:var(--tinta,#101820)}
+.hoy-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.hoy-cab b{font:400 22px var(--titular)}.hoy-cab span{font:500 10.5px var(--texto-f);letter-spacing:.16em;text-transform:uppercase;opacity:.55}
+.hoy-l{display:grid;grid-template-columns:88px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(16,24,32,.07)}
+.hoy-l:first-of-type{border-top:0}.hoy-l b.h{font:300 22px var(--titular)}
+.hoy-l h4{margin:0;font:500 14.5px var(--texto-f)}.hoy-l p{margin:2px 0 0;font:400 12.5px/1.4 var(--texto-f);opacity:.65}
+.hoy-l.ya{opacity:.45}.hoy-l.ahora{background:#f6f1ea;margin:0 -12px;padding:10px 12px;border-radius:16px;border-top-color:transparent}
+.hoy-l .row{gap:6px;flex-wrap:nowrap}.hoy-pie{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font:400 12.5px var(--texto-f);opacity:.75}
+.hoy-pie a{color:inherit;font-weight:500}
+@media(max-width:600px){.hoy-l{grid-template-columns:80px 1fr}.hoy-l .row{grid-column:1/-1}.hoy-l b.h{font-size:19px}}
 .cal-guia{margin:0 0 6px;font:500 10.5px var(--texto-f);letter-spacing:.12em;text-transform:uppercase;opacity:.55}
 .cal-solo{margin:-4px 0 8px;font:400 13px var(--texto-f);opacity:.65}
 .cal-datos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:16px 0 4px}
@@ -266,6 +277,7 @@ footer{background:var(--choc)
 <main>
 <!-- INICIO -->
 <section class="view" id="v-inicio">
+ <div class="hoy-wrap" id="hoy-pub" hidden></div>
  <header class="band hero" id="hero">
   <div>
    <span class="tag">Vuestro estudio de contenidos</span>
@@ -1176,13 +1188,30 @@ const pinta=()=>{const p=PLAN;if(!p){box.innerHTML='<p class="note">Preparando v
  ${(p.reglas||[]).length?`<details class="cal-reglas"><summary>Reglas para estas semanas</summary><ul>${p.reglas.map(x=>`<li>${escH(x)}</li>`).join('')}</ul></details>`:''}
  ${p.dias.map(d=>{const pas=d.fecha<hoy;return `<section class="cal-dia${d.fecha===hoy?' hoy':''}${pas?' pasado':''}"><h3>${escH(d.nombre)} <small>${fl(d.fecha)}${d.fecha===hoy?' · hoy':''}</small></h3>${d.solo?`<p class="cal-solo">${escH(d.solo)}</p>`:''}${d.huecos.map(h=>hueco(h,pas)).join('')}</section>`}).join('')}
  ${document.body.classList.contains('admin')?'<div class="row" style="justify-content:center;margin-top:20px"><button class="sm admin-only" data-cal="rehacer">Rehacer el calendario de esta semana</button></div>':''}`};
-const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pinta();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
-box.addEventListener('click',async ev=>{const b=ev.target.closest('[data-cal]');if(!b)return;const q=b.dataset.cal,el=b.closest('[data-h]'),h=el&&PLAN.dias.flatMap(d=>d.huecos).find(x=>x.id===el.dataset.h);
+// Tarjeta «Hoy te toca» al entrar en la app (Inicio).
+const hoyBox=document.getElementById('hoy-pub');
+const ahoraHM=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
+const pintaHoy=()=>{if(!hoyBox)return;const p=PLAN;if(!p){hoyBox.hidden=true;return}
+ const hoy=hoyF(),d=p.dias.find(x=>x.fecha===hoy);if(!d){hoyBox.hidden=true;return}
+ const hm=ahoraHM(),prox=d.huecos.find(h=>!h.hecho&&h.hora>=hm),quedan=d.huecos.filter(h=>!h.hecho).length;
+ const fila=h=>{const pasada=!h.hecho&&h.hora<hm;return `<div class="hoy-l${h.hecho?' ya':''}${h===prox?' ahora':''}" data-h="${escH(h.id)}"><div><b class="h">${escH(h.hora)}</b><br><span class="cal-t cal-${h.tipo}">${N[h.tipo]||h.tipo}</span></div>
+  <div><h4>${h.hecho?'✓ ':''}${escH(h.titulo||h.tema||'Contenido nuevo')}</h4>${h.idea||h.guia?`<p>${escH(h.idea||h.guia)}</p>`:''}${pasada?'<p>Se ha pasado la hora: si aún no está, publícalo en cuanto puedas.</p>':''}</div>
+  <div class="row">${[h.texto,h.hashtags].some(Boolean)?'<button class="sm" data-cal="copia">Copiar texto</button>':''}<button class="sm${h.hecho?' on':''}" data-cal="hecho">${h.hecho?'✓ Hecho':'Ya está'}</button></div></div>`};
+ hoyBox.innerHTML=`<div class="hoy"><div class="hoy-cab"><b>Hoy te toca publicar</b><span>${escH(d.nombre)} · ${fl(d.fecha)}</span></div>
+ ${d.solo?`<p class="cal-solo" style="margin:0 0 6px">${escH(d.solo)}</p>`:''}${d.huecos.map(fila).join('')}
+ <div class="hoy-pie"><span>${quedan?prox?`Lo siguiente: ${escH(N[prox.tipo]||prox.tipo)} a las ${escH(prox.hora)}`:'Te queda algo pendiente de hoy':'¡Todo lo de hoy publicado! 🎉'}</span><a href="#calendario">Ver toda la semana →</a></div></div>`;
+ hoyBox.hidden=false};
+const pintaTodo=()=>{pinta();pintaHoy()};
+const carga=async()=>{clearTimeout(espera);try{const j=await api('GET','');PLAN=j.plan||PLAN;pintaTodo();if(j.preparando)espera=setTimeout(carga,5000)}catch(e){box.innerHTML='<p class="note">No se pudo cargar el calendario. '+escH(e.message)+'</p>'}};
+const clic=async ev=>{const b=ev.target.closest('[data-cal]');if(!b)return;const q=b.dataset.cal,el=b.closest('[data-h]'),h=el&&PLAN.dias.flatMap(d=>d.huecos).find(x=>x.id===el.dataset.h);
  try{if(q==='copia'){await navigator.clipboard.writeText([h.texto,h.hashtags].filter(Boolean).join('\n\n'));toast('Texto copiado ✓')}
-  if(q==='hecho'){const r=await api('POST','/hecho',{id:h.id,hecho:!h.hecho});Object.assign(h,r.hueco);pinta();toast(h.hecho?'Apuntado como publicado ✓':'Desmarcado')}
-  if(q==='rehacer'){if(!confirm('¿Rehacer el calendario de esta semana? Se vuelven a elegir piezas y textos.'))return;PLAN=null;pinta();await api('POST','/rehacer');setTimeout(carga,6000)}}
- catch(e){toast(e.message||'No se pudo')}});
-const mira=()=>{if(location.hash==='#calendario')carga()};addEventListener('hashchange',mira);mira();
+  if(q==='hecho'){const r=await api('POST','/hecho',{id:h.id,hecho:!h.hecho});Object.assign(h,r.hueco);pintaTodo();toast(h.hecho?'Apuntado como publicado ✓':'Desmarcado')}
+  if(q==='rehacer'){if(!confirm('¿Rehacer el calendario de esta semana? Se vuelven a elegir piezas y textos.'))return;PLAN=null;pintaTodo();await api('POST','/rehacer');setTimeout(carga,6000)}}
+ catch(e){toast(e.message||'No se pudo')}};
+box.addEventListener('click',clic);hoyBox?.addEventListener('click',clic);
+// Se carga al entrar (para la tarjeta de hoy) y al abrir el calendario; la tarjeta se actualiza cada minuto y al volver a la app.
+const mira=()=>{if(location.hash==='#calendario'||location.hash===''||location.hash==='#inicio')carga()};addEventListener('hashchange',mira);carga();
+setInterval(pintaHoy,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)carga()});
 })();
 </script>
 <script>
