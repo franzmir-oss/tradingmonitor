@@ -173,10 +173,10 @@ const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s +=
 let oidoMotor = "";
 async function oidoLiam(env, bytes, tipo) {
   oidoMotor = "";
-  // Deepgram Nova-3 (rápido); si no, Whisper.
+  // Whisper turbo (el más rápido medido: ~1,4 s); si no, Deepgram Nova-3.
+  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") { oidoMotor = "whisper-turbo"; return r.text.trim(); } } catch (e) { oidoMotor = "whisper-turbo falló: " + String(e.message || e).slice(0, 80); }
   try { const r = await env.AI.run("@cf/deepgram/nova-3", { audio: { body: new Blob([bytes]).stream(), contentType: tipo || "audio/webm" }, language: "es", smart_format: true, punctuate: true });
-    const t = r?.results?.channels?.[0]?.alternatives?.[0]?.transcript; if (typeof t === "string") { oidoMotor = "nova-3"; return t.trim(); } } catch (e) { oidoMotor = "nova-3 falló: " + String(e.message || e).slice(0, 80); }
-  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") { oidoMotor += " → whisper-turbo"; return r.text.trim(); } } catch {}
+    const t = r?.results?.channels?.[0]?.alternatives?.[0]?.transcript; if (typeof t === "string") { oidoMotor += " → nova-3"; return t.trim(); } } catch {}
   try { const r = await env.AI.run("@cf/openai/whisper", { audio: [...bytes] }); if (typeof r?.text === "string") return r.text.trim(); } catch {}
   return null;
 }
