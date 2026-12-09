@@ -79,14 +79,32 @@ function portalDe(id) {
 }
 const nuevoId = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
 
-// ── IA: Claude si hay clave ANTHROPIC_API_KEY; si no, Workers AI (gratis en la cuenta) ──
+// ── IA: Muse de Meta si hay clave META_MODEL_KEY; después Claude si hay ANTHROPIC_API_KEY; si no, Workers AI (gratis en la cuenta) ──
+let iaUltima = "";
+async function muse(env, system, messages, imagen) {
+  const conImg = (m, i) => (i === 0 && imagen && m.role === "user") ? { role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + imagen } }] } : m;
+  const pide = async (img) => {
+    const r = await fetch((env.MUSE_BASE || "https://api.meta.ai/v1") + "/chat/completions", { method: "POST", headers: { authorization: "Bearer " + env.META_MODEL_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ model: env.MUSE_MODELO || "muse-spark-1.1", max_tokens: 2000, messages: [...(system ? [{ role: "system", content: system }] : []), ...(img ? messages.map(conImg) : messages)] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j?.error?.message || "Muse respondió " + r.status), { status: r.status });
+    const t = j.choices?.[0]?.message?.content;
+    return typeof t === "string" ? t : Array.isArray(t) ? t.map((x) => x.text || "").join("") : "";
+  };
+  // Si el modelo no acepta la foto, lo intenta solo con el texto.
+  try { return await pide(!!imagen); } catch (e) { if (!imagen || e.status !== 400) throw e; return await pide(false); }
+}
 async function ia(env, { system = "", messages, imagen = null }) {
+  if (env.META_MODEL_KEY) {
+    // Sin saldo, clave mal, modelo no disponible o servicio caído: sigue con la siguiente IA.
+    try { const t = await muse(env, system, messages, imagen); if (t) { iaUltima = "muse"; return t; } } catch (e) { iaUltima = "muse-fallo: " + String(e.message || e).slice(0, 160); }
+  }
   if (env.ANTHROPIC_API_KEY) {
     const msgs = messages.map((m, i) => (i === 0 && imagen && m.role === "user") ? { role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: imagen } }, { type: "text", text: m.content }] } : m);
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model: env.MODELO || "claude-sonnet-5-5", max_tokens: 2000, ...(system ? { system } : {}), messages: msgs }) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok) return j.content.map((b) => b.text || "").join("");
+    if (r.ok) { iaUltima = "claude"; return j.content.map((b) => b.text || "").join(""); }
     // Sin saldo, clave mal o servicio caído: sigue con la IA gratuita de Cloudflare.
     if (![401, 402, 403, 429].includes(r.status) && r.status < 500) throw new Error(j?.error?.message || "ia");
   }
@@ -98,10 +116,11 @@ async function ia(env, { system = "", messages, imagen = null }) {
       const pide = () => env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt, image: bytes, max_tokens: 900 });
       let r;
       try { r = await pide(); } catch (e) { if (!/agree/i.test(String(e))) throw e; await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt: "agree" }); r = await pide(); }
-      if (r?.response) return typeof r.response === "string" ? r.response : JSON.stringify(r.response);
+      if (r?.response) { iaUltima = "workers-ai"; return typeof r.response === "string" ? r.response : JSON.stringify(r.response); }
     } catch {}
   }
   const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sis }, ...messages], max_tokens: 1500 });
+  iaUltima = "workers-ai";
   return typeof r.response === "string" ? r.response : JSON.stringify(r.response);
 }
 
@@ -347,6 +366,13 @@ export default {
       if (!admin) return json({ error: "Solo el gestor" }, 403);
       const lista = await Promise.all(Object.entries(CLIENTES).map(async ([id, c]) => ({ id, nombre: c.nombre, ...(await pideEn(env, id, "actLeer", {})) })));
       return json({ ahora: Date.now(), clientes: lista, misAvisos: ((await pideEn(env, "_studio", "subs", {})).subs || []).length });
+    }
+    // Prueba de la IA (solo gestor): qué IA contesta ahora mismo.
+    if (p === "/api/ia/prueba" && metodo === "GET") {
+      if (!admin) return json({ error: "Solo el gestor" }, 403);
+      iaUltima = "";
+      try { const t = await ia(env, { system: "Contesta en una sola frase corta.", messages: [{ role: "user", content: "Di hola y qué modelo eres." }] }); return json({ ia: iaUltima, muse: !!env.META_MODEL_KEY, modelo: env.MUSE_MODELO || "muse-spark-1.1", texto: String(t).slice(0, 200) }); }
+      catch (e) { return json({ ia: iaUltima, error: String(e.message || e).slice(0, 200) }); }
     }
     if (p === "/api/crm" && metodo === "GET") {
       if (!admin) return json({ error: "Solo el gestor" }, 403);

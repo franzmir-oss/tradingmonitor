@@ -3,7 +3,7 @@
 // Uso (en el Mac):  node publicar.mjs
 // - Lee el token de Cloudflare de Market Report sin mostrarlo.
 // - El PIN del gestor, las contraseñas de los clientes y la llave de las sesiones viven solo en secretos.json (no se suben a git).
-//   secretos.json: { PIN_ADMIN, CLAVE, VAPID_JWK (se crea sola), CLAVES_CLIENTES: { "lazareno": "…", "cristina-prieto": "…" }, ANTHROPIC_API_KEY?, META_APP_ID?, META_APP_SECRET? }
+//   secretos.json: { PIN_ADMIN, CLAVE, VAPID_JWK (se crea sola), CLAVES_CLIENTES: { "lazareno": "…", "cristina-prieto": "…" }, ANTHROPIC_API_KEY?, META_APP_ID?, META_APP_SECRET?, META_MODEL_KEY?, MUSE_MODELO? }
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -68,6 +68,8 @@ const bindings = [
   ...["PIN_ADMIN", "CLAVE", "VAPID_JWK", "PROXY_CLAVE"].map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
   { type: "secret_text", name: "CLAVES_CLIENTES", text: JSON.stringify(sec.CLAVES_CLIENTES || {}) },
   ...(sec.ANTHROPIC_API_KEY ? [{ type: "secret_text", name: "ANTHROPIC_API_KEY", text: sec.ANTHROPIC_API_KEY }] : []),
+  // Muse de Meta como IA principal (la guarda «Activar Muse.command»).
+  ...["META_MODEL_KEY", "MUSE_MODELO"].filter((n) => sec[n]).map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
   // App de Meta para publicar en Instagram (la guarda «Activar Instagram.command»).
   ...["META_APP_ID", "META_APP_SECRET"].filter((n) => sec[n]).map((n) => ({ type: "secret_text", name: n, text: String(sec[n]) })),
 ];
