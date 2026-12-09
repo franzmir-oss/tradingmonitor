@@ -269,6 +269,88 @@ input:focus,textarea:focus,select:focus{outline:0;border-bottom-color:var(--tint
 .bib-e-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;bottom:-26px;padding:14px 0 6px;background:linear-gradient(rgba(255,255,255,0),#fff 35%)}.bib-e-acc .sp{flex:1}
 body.bib-abierto{overflow:hidden}
 
+
+/* ── Diseño: editor visual ── */
+body.en-diseno main{max-width:none!important;padding:0!important;margin:0!important}
+body.en-diseno .salir,body.en-diseno footer{display:none!important}
+.cz{--cz:#8b3dff;display:grid;grid-template-columns:76px 300px 1fr;height:calc(100dvh - var(--hh,150px));min-height:520px;background:#eef0f3;border-top:1px solid rgba(16,24,32,.06)}
+.cz.sin-panel{grid-template-columns:76px 1fr}.cz.sin-panel .cz-panel{display:none}
+.cz-rail{display:flex;flex-direction:column;gap:4px;padding:10px 6px;background:#18191b;overflow:auto}
+.cz-rail button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px;border:0;border-radius:12px;background:none;color:#c9ccd1;font:500 10.5px var(--texto-f);cursor:pointer;transition:background .2s,color .2s}
+.cz-rail button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cz-rail button img{width:28px;height:28px;border-radius:50%;background:#fff}
+.cz-rail button:hover{background:#2a2c30;color:#fff}.cz-rail button[aria-pressed=true]{background:#2f3136;color:#fff}
+.cz-panel{background:#fff;border-right:1px solid rgba(16,24,32,.08);overflow:auto;padding:18px 16px}
+.cz-p .b{white-space:normal;height:auto;min-height:36px;padding:8px 14px;line-height:1.3}
+.cz-p h4{margin:0 0 10px;font:600 15px var(--texto-f);color:#111;display:flex;align-items:center;gap:8px}
+.cz-ayu{color:#777;font:400 12.5px/1.5 var(--texto-f);margin:6px 0 12px}
+.cz-add{display:block;width:100%;text-align:left;padding:14px;margin-bottom:8px;border:1px solid rgba(0,0,0,.1);border-radius:12px;background:#f6f7f9;color:#111;cursor:pointer;transition:background .2s,border-color .2s}
+.cz-add:hover{background:#efeafe;border-color:var(--cz)}
+.cz-add.t1{font:700 24px var(--titular)}.cz-add.t2{font:600 18px var(--titular)}.cz-add.t3{font:400 14px var(--texto-f)}.cz-add.t4{font:600 13px var(--texto-f);text-align:center;background:#6d0f2b;color:#fff;border-radius:99px}.cz-add.t5{font:600 11px var(--texto-f);letter-spacing:.2em;width:fit-content;padding:8px 16px;border-radius:99px;background:#e9c7cf}
+.cz-subir{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:0;border-radius:10px;background:var(--cz);color:#fff;font:600 14px var(--texto-f);cursor:pointer}
+.cz-subir svg,.cz-t svg,.cz-ib svg,.cz-seg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cz-fotos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cz-fotos button{padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:pointer;background:#eee;transition:transform .15s}
+.cz-fotos button:hover{transform:scale(1.03);box-shadow:0 0 0 2px var(--cz)}.cz-fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.cz-els{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cz-els button{aspect-ratio:1;border:1px solid rgba(0,0,0,.08);border-radius:12px;background:#f6f7f9;display:grid;place-items:center;cursor:pointer;color:#6d0f2b}
+.cz-els button:hover{border-color:var(--cz);background:#efeafe}.cz-els i{display:block;width:60%;height:50%;background:#6d0f2b}
+.cz-col{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer}.cz-col:hover{background:#f6f7f9}
+.cz-col input{width:44px;height:44px;border:0;padding:0;border-radius:50%;background:none;cursor:pointer}
+.cz-col input::-webkit-color-swatch-wrapper{padding:0}.cz-col input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%}
+.cz-col b{display:block;font:600 14px var(--texto-f)}.cz-col small{color:#777;font-size:12px}
+.cz-temas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cz-temas button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:5px;align-items:center}
+.cz-temas i{display:flex;gap:4px;align-items:center;justify-content:center;width:100%;aspect-ratio:1.4;border-radius:10px;border:1px solid rgba(0,0,0,.08)}
+.cz-temas i b{width:22px;height:22px;border-radius:50%}.cz-temas small{font-size:11px;color:#555;text-align:center}
+.cz-temas button:hover i{box-shadow:0 0 0 2px var(--cz)}
+.cz-capas{display:flex;flex-direction:column;gap:4px}
+.cz-capa{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.cz-capa:hover{background:#f6f7f9}.cz-capa.on{background:#efeafe;border-color:var(--cz)}.cz-capa.oc{opacity:.5}
+.cz-c-t{flex:1;min-width:0}.cz-c-t b{display:block;font:600 12px var(--texto-f);color:#555}.cz-c-t small{display:block;font:400 13px var(--texto-f);color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cz-capa button{border:0;background:none;font-size:16px;cursor:pointer;color:#777;width:30px;height:30px;border-radius:8px}.cz-capa button:hover{background:#e7e8eb;color:#111}
+.cz-p .dis-ia{flex-direction:column;align-items:stretch;padding:0;background:none;border:0;box-shadow:none}.cz-p .dis-ia textarea{width:100%;border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:10px;font:400 14px var(--texto-f);resize:vertical}
+.cz-p .dis-log{max-height:none}.cz-p .dis-m{max-width:100%}
+.cz-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.cz-top{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid rgba(16,24,32,.08);flex-wrap:wrap}
+.cz-top .sp{flex:1}
+.cz-top select{height:36px;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:0 10px;font:500 14px var(--texto-f);background:#fff}
+.cz-seg{display:flex;background:#f1f2f4;border-radius:10px;padding:3px;gap:2px}
+.cz-seg button{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:8px;background:none;font:500 13px var(--texto-f);color:#555;cursor:pointer}
+.cz-seg button[aria-pressed=true]{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cz-ib{width:36px;height:36px;border:0;border-radius:10px;background:none;display:grid;place-items:center;cursor:pointer;color:#111}.cz-ib:hover{background:#f1f2f4}.cz-ib:disabled{opacity:.3;cursor:default;background:none}
+.cz-amb{display:flex;align-items:center;gap:6px;font:400 12.5px var(--texto-f);color:#555}
+.cz-ver{height:36px;display:flex;align-items:center;padding:0 14px;border-radius:10px;background:var(--cz);color:#fff!important;font:600 13px var(--texto-f)}
+.cz-ctx{display:flex;align-items:center;gap:6px;min-height:52px;padding:7px 14px;background:#fff;border-bottom:1px solid rgba(16,24,32,.08);flex-wrap:wrap;position:relative;z-index:5}
+.cz-ctx.escribiendo{opacity:.5;pointer-events:none}
+.cz-vacio{margin:0;color:#777;font:400 13px var(--texto-f)}
+.cz-nom{font:600 12px var(--texto-f);color:var(--cz);background:#efeafe;padding:6px 10px;border-radius:8px;margin-right:4px}
+.cz-font{height:36px;max-width:190px;border:1px solid rgba(0,0,0,.12);border-radius:8px;padding:0 8px;font:400 14px var(--texto-f);background:#fff}
+.cz-tam{display:flex;align-items:center;border:1px solid rgba(0,0,0,.12);border-radius:8px;overflow:hidden;height:36px}
+.cz-tam button{width:30px;height:100%;border:0;background:#fff;font-size:17px;cursor:pointer}.cz-tam button:hover{background:#f1f2f4}
+.cz-tam input{width:46px;height:100%;border:0;border-left:1px solid rgba(0,0,0,.1);border-right:1px solid rgba(0,0,0,.1);text-align:center;font:500 14px var(--texto-f);-moz-appearance:textfield}
+.cz-tam input::-webkit-inner-spin-button{display:none}
+.cz-t{min-width:36px;height:36px;padding:0 8px;border:0;border-radius:8px;background:none;color:#111;font:500 15px var(--texto-f);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.cz-t.txt{font-size:13px}.cz-t:hover{background:#f1f2f4}.cz-t.on{background:#efeafe;color:var(--cz)}.cz-t.rojo{color:#e5312b}.cz-t.rojo:hover{background:#fdecec}
+.cz-sep{width:1px;height:24px;background:rgba(0,0,0,.1);margin:0 2px}
+.cz-sw{position:relative;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;cursor:pointer}.cz-sw:hover{background:#f1f2f4}
+.cz-sw span{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 0 0 2px #fff}
+.cz-sw input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.cz-mas{position:relative}.cz-pop{position:absolute;top:44px;left:0;width:260px;padding:14px;border-radius:14px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:10px;z-index:10}
+.cz-pop[hidden]{display:none}.cz-pop label{display:flex;flex-direction:column;gap:4px;font:500 12px var(--texto-f);color:#555}.cz-pop input[type=range]{accent-color:var(--cz)}
+.cz-pal{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.cz-pal button{aspect-ratio:1;border-radius:50%;border:1px solid rgba(0,0,0,.15);cursor:pointer;padding:0}.cz-pal button:hover{box-shadow:0 0 0 2px var(--cz)}
+.cz-pop small{color:#888;font-size:11px}
+.cz-lienzo{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;padding:20px;background:#e9ebee radial-gradient(#d5d8dd 1px,transparent 1px) 0 0/18px 18px}
+.cz-disp{width:100%;height:100%;transition:width .35s var(--ease)}
+.cz-disp .wv{height:100%}.cz-disp .marco{height:100%!important;min-height:0;border-radius:12px;box-shadow:0 20px 60px rgba(16,24,32,.18)}
+.cz-disp.movil{width:390px;max-height:844px}.cz-disp.movil .marco{border-radius:38px;border:10px solid #18191b!important}
+.cz-disp.tableta{width:820px;max-height:1100px}.cz-disp.tableta .marco{border-radius:26px;border:10px solid #18191b!important}
+.cz.navegando .cz-ctx{opacity:.45;pointer-events:none}
+@media(max-width:900px){.cz{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;height:auto}
+ .cz-rail{flex-direction:row;overflow-x:auto;padding:6px}.cz-rail button{flex:1;min-width:64px}
+ .cz-panel{max-height:38vh;border-right:0;border-bottom:1px solid rgba(16,24,32,.08)}.cz.sin-panel .cz-panel{display:none}
+ .cz-lienzo{padding:10px;min-height:70vh}.cz-disp.movil,.cz-disp.tableta,.cz-disp.pc{width:100%;max-height:none}.cz-disp.movil .marco,.cz-disp.tableta .marco{border:0!important;border-radius:12px}
+ .cz-amb{display:none}}
 /* ── Liam: órdenes por voz en Archivos ── */
 .lv-fab{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:91;display:flex;align-items:center;gap:10px;height:58px;padding:0 8px 0 6px;border:0;border-radius:99px;background:#6e1a28;color:#fff;font:500 15px var(--texto-f);cursor:pointer;box-shadow:0 16px 40px rgba(110,26,40,.35);transition:transform .2s}
 .lv-fab:hover{transform:translateY(-2px)}.lv-fab:active{transform:scale(.96)}
@@ -482,12 +564,55 @@ body.lv-abierto .lv-fab,body:has(.seleccion) .lv-fab,body:not(.en-archivos) .lv-
  </section>
  <section class="vista" id="t-contenido" hidden><div id="cont"></div></section>
  <section class="vista" id="t-diseno" hidden>
-  <div class="bib-cab"><div><span class="eti">// Diseño</span><h2 id="dis-h">Diseño de la web</h2><p class="bib-sub">Toca cualquier texto o botón para cambiarlo, moverlo o borrarlo; abajo tienes deshacer y rehacer. O díselo a la IA.</p></div></div>
-  <form class="dis-ia" id="dis-f" autocomplete="off"><label class="bib-f"><span><img class="robot" src="/robot-ia.png?v=1" alt="" width="22" height="22">Dile a la IA qué cambiar</span><input id="dis-q" type="text" placeholder="Ej.: oculta el botón Fotos de la portada · cambia el título por «Recién horneado»"></label><button class="b p" id="dis-ok">Hacer</button>
-   <label class="dis-amb"><input type="checkbox" id="dis-amb"> En las dos webs</label></form>
-  <div class="dis-log" id="dis-log"></div>
-  <div id="dis-pet"></div>
-  <div id="dis-fr"></div>
+  <div class="cz" id="cz">
+   <nav class="cz-rail" id="cz-rail" aria-label="Herramientas">
+    <button type="button" data-czp="capas" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><span>Capas</span></button>
+    <button type="button" data-czp="texto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Texto</span></button>
+    <button type="button" data-czp="fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5M15 9.5a1.5 1.5 0 1 0 .01 0"/></svg><span>Fotos</span></button>
+    <button type="button" data-czp="elementos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM17.5 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM4 20l3.5-6 3.5 6zM13 14h7v6h-7z"/></svg><span>Elementos</span></button>
+    <button type="button" data-czp="colores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.2-1.7-.4-1 .3-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10zM7.5 12a1 1 0 1 0 .01 0M10 7.5a1 1 0 1 0 .01 0M15 7.5a1 1 0 1 0 .01 0"/></svg><span>Colores</span></button>
+    <button type="button" data-czp="ia"><img src="/robot-ia.png?v=1" alt=""><span>Liam IA</span></button>
+   </nav>
+   <aside class="cz-panel" id="cz-panel">
+    <div class="cz-p" data-czpp="capas"><h4>Capas de esta página</h4><p class="cz-ayu">Toca una capa para seleccionarla. El ojo la oculta o la vuelve a poner.</p><div id="cz-capas" class="cz-capas"></div></div>
+    <div class="cz-p" data-czpp="texto" hidden><h4>Texto</h4>
+     <button type="button" class="cz-add t1" data-czn="titulo">Añadir un título</button>
+     <button type="button" class="cz-add t2" data-czn="subtitulo">Añadir un subtítulo</button>
+     <button type="button" class="cz-add t3" data-czn="texto">Añadir un párrafo de texto</button>
+     <button type="button" class="cz-add t4" data-czn="boton">Añadir un botón</button>
+     <button type="button" class="cz-add t5" data-czn="etiqueta">Añadir una etiqueta</button>
+     <p class="cz-ayu">Se añade debajo de lo que tengas seleccionado (o al final de la página). Doble clic en un texto para escribir.</p></div>
+    <div class="cz-p" data-czpp="fotos" hidden><h4>Fotos</h4><button type="button" class="cz-subir" id="cz-subir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg> Subir una foto</button><input type="file" id="cz-file" accept="image/*" hidden><p class="cz-ayu">O toca una de su biblioteca:</p><div id="cz-fotos" class="cz-fotos"></div></div>
+    <div class="cz-p" data-czpp="elementos" hidden><h4>Elementos</h4><div class="cz-els">
+     <button type="button" data-cze="rect" title="Rectángulo"><i style="border-radius:10px"></i></button><button type="button" data-cze="circulo" title="Círculo"><i style="border-radius:50%"></i></button>
+     <button type="button" data-cze="linea" title="Línea"><i style="height:4px;border-radius:2px"></i></button><button type="button" data-cze="pildora" title="Píldora"><i style="height:28px;border-radius:99px"></i></button>
+     <button type="button" data-cze="marco" title="Marco"><i style="background:none;border:4px solid currentColor;border-radius:10px"></i></button><button type="button" data-cze="sombra" title="Tarjeta"><i style="background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.18);border-radius:12px"></i></button>
+    </div><p class="cz-ayu">Los elementos se pueden mover, girar y cambiar de tamaño con las esquinas.</p></div>
+    <div class="cz-p" data-czpp="colores" hidden><h4>Colores de la marca</h4>
+     <label class="cz-col"><input type="color" data-czv="principal"><span><b>Principal</b><small>Botones, acentos y enlaces</small></span></label>
+     <label class="cz-col"><input type="color" data-czv="texto"><span><b>Texto</b><small>Títulos y párrafos</small></span></label>
+     <label class="cz-col"><input type="color" data-czv="fondo"><span><b>Fondo</b><small>El fondo de toda la web</small></span></label>
+     <h4 style="margin-top:18px">Combinaciones</h4><div class="cz-temas" id="cz-temas"></div>
+     <button type="button" class="b s" id="cz-col-0" style="margin-top:14px">Volver a los colores originales</button></div>
+    <div class="cz-p" data-czpp="ia" hidden><h4><img class="robot" src="/robot-ia.png?v=1" alt="" width="22" height="22"> Pídeselo a Liam</h4>
+     <form class="dis-ia" id="dis-f" autocomplete="off"><label class="bib-f"><span>Dile qué cambiar</span><textarea id="dis-q" rows="3" placeholder="Ej.: oculta el botón Fotos de la portada · cambia el título por «Recién horneado»"></textarea></label><button class="b p" id="dis-ok">Hacer</button></form>
+     <div class="dis-log" id="dis-log"></div><div id="dis-pet"></div></div>
+   </aside>
+   <div class="cz-main">
+    <div class="cz-top">
+     <select id="cz-pag" aria-label="Página"><option value="#inicio">Inicio</option><option value="#videos">Reels</option><option value="#carruseles">Carruseles</option><option value="#fotos">Fotos</option><option value="#calendario">Calendario</option><option value="#agenda">Agenda</option></select>
+     <div class="cz-seg" id="cz-modo"><button type="button" data-czm="1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button><button type="button" data-czm="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z"/></svg>Navegar</button></div>
+     <div class="cz-seg" id="cz-disp"><button type="button" data-czd="movil" title="Móvil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg></button><button type="button" data-czd="tableta" title="Tableta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/></svg></button><button type="button" data-czd="pc" title="Ordenador" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg></button></div>
+     <span class="sp"></span>
+     <button type="button" class="cz-ib" id="cz-des" title="Deshacer (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="cz-ib" id="cz-reh" title="Rehacer (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+     <label class="cz-amb" title="Los cambios de texto, estilo y orden se aplican también en la otra web"><input type="checkbox" id="dis-amb"> En las dos webs</label>
+     <button type="button" class="cz-ib" id="cz-rec" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+     <a class="cz-ver" id="cz-ver" target="_blank" rel="noopener">Ver su web ↗</a>
+    </div>
+    <div class="cz-ctx" id="cz-ctx"><p class="cz-vacio">Toca cualquier cosa de la web para seleccionarla: arrástrala para moverla, usa las esquinas para el tamaño y ⟳ para girarla. Doble clic en un texto para escribir.</p></div>
+    <div class="cz-lienzo" id="cz-lienzo"><div class="cz-disp pc" id="dis-fr"></div></div>
+   </div>
+  </div>
  </section>
  <section class="vista" id="t-instagram" hidden><div class="bib-cab"><div><span class="eti">// Instagram</span><h2>Instagram</h2><p class="bib-sub">Lo que cada cliente decide publicar o programar desde su web, y cómo le va. Las métricas solo las ves tú.</p></div></div><div id="ig-l"></div></section>
  <section class="vista" id="t-webs" hidden><p class="nota-m">Así ven ellos su web ahora mismo. Lo que cambies en «Biblioteca» o «Subir» les aparece solo en unos segundos.</p><div class="webs" id="webs"></div></section>
@@ -551,7 +676,7 @@ const deCli = (id) => D.clientes.find((c) => c.id === id) || SES.clientes.find((
 
 // ── estado en la dirección: #agenda, #c=lazareno, #avisos… ──
 const leeHash = () => { const h = location.hash.slice(1);
-  for (const p of h.split("&")) { if (p.startsWith("c=")) { const id = p.slice(2); if (SES.clientes.some((c) => c.id === id)) cli = id; } else if (["resumen", "biblioteca", "agenda", "sugerencias", "avisos", "contenido", "webs", "estudio"].includes(p)) tab = p; } };
+  for (const p of h.split("&")) { if (p.startsWith("c=")) { const id = p.slice(2); if (SES.clientes.some((c) => c.id === id)) cli = id; } else if (["resumen", "biblioteca", "diseno", "instagram", "agenda", "sugerencias", "avisos", "contenido", "webs", "estudio"].includes(p)) tab = p; } };
 const ponHash = () => history.replaceState(null, "", "#" + tab + (cli !== "todos" ? "&c=" + cli : ""));
 
 // ── citas ──
@@ -677,7 +802,7 @@ const pinta = () => {
   const np = pendientes().length, ns = ideasNuevas().length, nl = sinLeer();
   $("#n-agenda").textContent = np || ""; $("#n-sug").textContent = ns || ""; $("#n-av").textContent = nl || ""; $("#bad").textContent = (np + ns + nl) || "";
   if (tab === "resumen") resumen(); else if (tab === "agenda") agenda(); else if (tab === "sugerencias") sugerencias(); else if (tab === "avisos") avisos(); else if (tab === "webs") webs(); else if (tab === "estudio") estudio(); else if (tab === "biblioteca") bibCarga(); else if (tab === "diseno") diseno(); else if (tab === "instagram") instagram();
-  document.body.classList.toggle("full", tab === "webs" || tab === "estudio"); document.body.classList.toggle("en-archivos", tab === "biblioteca"); altoCab();
+  document.body.classList.toggle("full", tab === "webs" || tab === "estudio" || tab === "diseno"); document.body.classList.toggle("en-diseno", tab === "diseno"); document.body.classList.toggle("en-archivos", tab === "biblioteca"); altoCab();
   if (navigator.setAppBadge) navigator.setAppBadge(np + ns + nl).catch(() => {});
 };
 let editando = false;
@@ -695,14 +820,115 @@ const disHabla = (msg) => new Promise((ok, ko) => { const f = disMarco(); if (!f
 const disLog = (quien, txt) => { const d = document.createElement("div"); d.className = "dis-m " + quien; d.textContent = txt; $("#dis-log").prepend(d); };
 const disPeticiones = async () => { try { const est = await pide("GET", `/api/c/${DIS.id}/estado`), l = (est.site?.peticiones || []).filter((x) => !x.hecha);
   $("#dis-pet").innerHTML = l.length ? `<div class="dis-pet"><h3>Pendiente para Claude</h3>${l.map((x) => `<div class="dis-p"><p>${e(x.texto)}</p><small>${e(hace(x.t))}</small></div>`).join("")}<p class="nota-m">Cuando abras Claude, dile «revisa las peticiones del estudio» y las hago.</p></div>` : ""; } catch {} };
+// ── Diseño: editor visual sobre la web real del cliente ──
+const CZ = { panel: "capas", sel: null, disp: localStorage.getItem("cz-disp") || "pc", editar: true, fotosDe: "" };
+const czMsg = (d) => { try { disMarco()?.contentWindow.postMessage(d, location.origin); } catch {} };
 const diseno = () => {
   DIS.id = disCli();
-  $("#dis-h").textContent = "Diseño · " + deCli(DIS.id).nombre;
   $("#dis-amb").checked = localStorage.getItem("fms-ed-ambas") !== "0";
-  SES.clientes.forEach((c) => { const w = marco("#dis-fr", "dis-" + c.id, `/c/${encodeURIComponent(c.id)}/?editar=1#inicio`, ""); w.hidden = c.id !== DIS.id; });
-  disPeticiones();
+  SES.clientes.forEach((c) => { const w = marco("#dis-fr", "dis-" + c.id, `/c/${encodeURIComponent(c.id)}/?lienzo=1#inicio`, ""); w.hidden = c.id !== DIS.id; });
+  $("#cz-ver").href = `/c/${encodeURIComponent(DIS.id)}/?vista=cliente#inicio`;
+  czDisp(CZ.disp); czPanel(CZ.panel, true); disPeticiones(); czMsg({ tipo: "lz-capas" }); czMsg({ tipo: "lz-modo", editar: CZ.editar });
 };
-$("#dis-amb").addEventListener("change", (ev) => { localStorage.setItem("fms-ed-ambas", ev.target.checked ? "1" : "0"); try { disMarco().contentWindow.postMessage({ tipo: "fms-ambas", valor: ev.target.checked }, location.origin); } catch {} });
+const czDisp = (d) => { CZ.disp = d; localStorage.setItem("cz-disp", d); $("#dis-fr").className = "cz-disp " + d; document.querySelectorAll("#cz-disp button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.czd === d)); };
+const czPanel = (p, sin) => { CZ.panel = p; document.querySelectorAll("#cz-rail [data-czp]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.czp === p));
+  document.querySelectorAll(".cz-p").forEach((x) => (x.hidden = x.dataset.czpp !== p)); $("#cz").classList.remove("sin-panel");
+  if (p === "capas") czMsg({ tipo: "lz-capas" }); if (p === "fotos") czFotos(); if (p === "colores") { czTemas(); czMsg({ tipo: "lz-vars-leer" }); } };
+// Herramientas que dependen de lo seleccionado (barra de arriba, como en un editor de diseño)
+const FUENTES_CZ = [["", "Fuente de la marca"], ["var(--titular)", "Títulos de la marca"], ["var(--texto-f)", "Texto de la marca"], ...["Playfair Display", "Cormorant Garamond", "DM Serif Display", "Libre Baskerville", "Lora", "Merriweather", "Montserrat", "Poppins", "Raleway", "Inter", "Jost", "Oswald", "Bebas Neue", "Dancing Script", "Great Vibes", "Pacifico"].map((f) => [`"${f}", serif`.replace(', serif', /Display|Baskerville|Lora|Merriweather|Garamond/.test(f) ? ", serif" : /Script|Vibes|Pacifico/.test(f) ? ", cursive" : ", sans-serif"), f])];
+const PALETA = ["#000000", "#ffffff", "#101820", "#6d0f2b", "#8c1d3f", "#c9a227", "#e9c7cf", "#f6eeec", "#2f7d5b", "#0a84ff", "#e5312b", "#f5b942", "#8a8f8d", "#dce2e8", "transparent"];
+const rgbHex = (c) => { c = String(c || "").trim(); if (/^#[0-9a-f]{6}$/i.test(c)) return c.toLowerCase(); if (/^#[0-9a-f]{3}$/i.test(c)) return "#" + [...c.slice(1)].map((x) => x + x).join("").toLowerCase(); const m = c.match(/\d+(\.\d+)?/g); if (!m || (m.length > 3 && +m[3] === 0)) return "#ffffff"; return "#" + m.slice(0, 3).map((x) => (+x).toString(16).padStart(2, "0")).join(""); };
+const czCtx = () => { const i = CZ.sel, c = $("#cz-ctx");
+  if (!i) { c.innerHTML = `<p class="cz-vacio">Toca cualquier cosa de la web para seleccionarla: arrástrala para moverla, usa las esquinas para el tamaño y ⟳ para girarla. Doble clic en un texto para escribir.</p>`; return; }
+  const v = i.c, txt = i.editable || /^(h\d|p|a|button|li|label|small|span)$/.test(i.tag), B = (a, t, ico, x = "") => `<button type="button" class="cz-t ${x}" data-cza="${a}" title="${t}">${ico}</button>`;
+  const sw = (prop, col, t) => `<label class="cz-sw" title="${t}"><span style="background:${e(col)}"></span><input type="color" data-czc="${prop}" value="${rgbHex(col)}"></label>`;
+  c.innerHTML = `<span class="cz-nom">${e(i.nombre)}${i.oculto ? " · oculto" : ""}</span>` +
+    (i.oculto ? `<button type="button" class="cz-t txt" data-cza="mostrar">Volver a poner</button>` :
+    (txt ? `<select class="cz-font" data-czs="font-family" title="Fuente">${FUENTES_CZ.map(([val, n]) => `<option value="${e(val)}"${(i.propios["font-family"] || "") === val ? " selected" : ""} style="font-family:${e(val || "inherit")}">${e(n)}</option>`).join("")}</select>
+      <span class="cz-tam"><button type="button" data-czz="-1" title="Más pequeño">−</button><input type="number" min="6" max="200" value="${Math.round(v.size)}" data-czs="font-size" title="Tamaño"><button type="button" data-czz="1" title="Más grande">+</button></span>
+      ${sw("color", v.color, "Color del texto")}
+      ${B("negrita", "Negrita", "<b>B</b>", +v.weight >= 600 ? "on" : "")}${B("cursiva", "Cursiva", "<i>I</i>", v.style === "italic" ? "on" : "")}${B("subrayado", "Subrayado", "<u>U</u>", /underline/.test(v.deco) ? "on" : "")}${B("mayus", "Mayúsculas", "aA", v.upper === "uppercase" ? "on" : "")}
+      <span class="cz-sep"></span>${B("al-left", "Alinear a la izquierda", "⟸", v.align === "left" || v.align === "start" ? "on" : "")}${B("al-center", "Centrar", "≡", v.align === "center" ? "on" : "")}${B("al-right", "Alinear a la derecha", "⟹", v.align === "right" || v.align === "end" ? "on" : "")}
+      <span class="cz-sep"></span>` : "") +
+    `${sw("background-color", v.bg, "Color de fondo")}
+     <span class="cz-mas"><button type="button" class="cz-t txt" data-czmas="1">Más ▾</button><span class="cz-pop" hidden>
+      <label>Transparencia<input type="range" min="0" max="1" step="0.05" value="${v.opacity}" data-czr="opacity"></label>
+      <label>Esquinas redondeadas<input type="range" min="0" max="80" step="1" value="${v.radius}" data-czr="border-radius" data-u="px"></label>
+      ${txt ? `<label>Espacio entre letras<input type="range" min="-2" max="20" step="0.5" value="${parseFloat(v.spacing) || 0}" data-czr="letter-spacing" data-u="px"></label>` : ""}
+      <div class="cz-pal">${PALETA.map((p) => `<button type="button" data-czpal="${p}" title="${p === "transparent" ? "Sin color" : p}" style="background:${p === "transparent" ? "repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/10px 10px" : p}"></button>`).join("")}</div><small>Toca un color: se aplica al ${txt ? "texto" : "fondo"} (mantén Mayús para el fondo).</small>
+     </span></span>
+     <span class="cz-sep"></span>
+     ${i.editable ? B("texto", "Escribir (o doble clic)", "✎ Escribir", "txt") : ""}
+     ${i.arriba ? B("arriba", "Mover antes", "↑") : ""}${i.abajo ? B("abajo", "Mover después", "↓") : ""}${i.padre ? B("padre", "Seleccionar el bloque que lo contiene", "⤴ Bloque", "txt") : ""}
+     ${i.propios.translate || i.propios.scale || i.propios.rotate ? B("recolocar", "Volver a su sitio y tamaño", "⌖ Recolocar", "txt") : ""}
+     ${B("duplicar", "Duplicar (Ctrl+D)", "⧉")}${i.cambiado && !i.nuevo ? B("restaurar", "Volver al original", "↺ Original", "txt") : ""}`) +
+    `${B("borrar", "Eliminar (Supr)", '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>', "rojo")}${B("deselecciona", "Quitar selección (Esc)", "✕")}`; };
+const czEstilo = (o) => czMsg({ tipo: "lz-estilo", estilos: o });
+$("#cz-ctx").addEventListener("click", (ev) => { ev.stopPropagation(); const b = ev.target.closest("button"); if (!b) return; const i = CZ.sel; if (!i) return; const v = i.c;
+  if (b.dataset.czmas) { const p = b.nextElementSibling; p.hidden = !p.hidden; return; }
+  if (b.dataset.czpal) { const fondo = ev.shiftKey || i.img; return czEstilo({ [fondo ? "background-color" : "color"]: b.dataset.czpal }); }
+  if (b.dataset.czz) return czEstilo({ "font-size": Math.max(6, Math.round(v.size) + +b.dataset.czz * (v.size >= 40 ? 4 : 2)) + "px" });
+  const a = b.dataset.cza;
+  const T = { negrita: { "font-weight": +v.weight >= 600 ? "400" : "700" }, cursiva: { "font-style": v.style === "italic" ? "normal" : "italic" }, subrayado: { "text-decoration": /underline/.test(v.deco) ? "none" : "underline" }, mayus: { "text-transform": v.upper === "uppercase" ? "none" : "uppercase" },
+    "al-left": { "text-align": "left" }, "al-center": { "text-align": "center" }, "al-right": { "text-align": "right" } };
+  if (T[a]) return czEstilo(T[a]); if (a) czMsg({ tipo: "lz-accion", a }); });
+$("#cz-ctx").addEventListener("change", (ev) => { const t = ev.target; if (t.dataset.czs === "font-family") return czEstilo({ "font-family": t.value || null });
+  if (t.dataset.czs === "font-size") return czEstilo({ "font-size": Math.max(6, Math.min(200, +t.value || 16)) + "px" });
+  if (t.dataset.czr) return czEstilo({ [t.dataset.czr]: t.value + (t.dataset.u || "") }); });
+$("#cz-ctx").addEventListener("input", (ev) => { const t = ev.target; if (t.dataset.czc) { t.previousElementSibling.style.background = t.value; clearTimeout(CZ.tc); CZ.tc = setTimeout(() => czEstilo({ [t.dataset.czc]: t.value }), 250); } });
+// Mensajes de la web (lo seleccionado, capas, historial)
+addEventListener("message", (ev) => { if (ev.origin !== location.origin) return; const d = ev.data || {}; if (!String(d.tipo || "").startsWith("lz-")) return;
+  if (ev.source !== disMarco()?.contentWindow) return;
+  if (d.tipo === "lz-sel") { const abierto = !document.querySelector(".cz-pop:not([hidden])"); CZ.sel = d.info; if (abierto) czCtx(); else { const p = document.querySelector(".cz-pop:not([hidden])"); czCtx(); const q = document.querySelector(".cz-mas .cz-pop"); if (q) q.hidden = false; }
+    document.querySelectorAll("#cz-capas [data-czk]").forEach((x) => x.classList.toggle("on", x.dataset.czk === d.info?.k)); if (CZ.panel === "capas") clearTimeout(CZ.tcap), (CZ.tcap = setTimeout(() => czMsg({ tipo: "lz-capas" }), 400)); }
+  if (d.tipo === "lz-hist") { $("#cz-des").disabled = !d.atras; $("#cz-reh").disabled = !d.adelante; }
+  if (d.tipo === "lz-listo") { czMsg({ tipo: "lz-modo", editar: CZ.editar }); $("#cz-pag").value = ["#inicio", "#videos", "#carruseles", "#fotos", "#calendario", "#agenda"].includes(d.hash) ? d.hash : "#inicio"; }
+  if (d.tipo === "lz-capas") { $("#cz-capas").innerHTML = d.lista.length ? d.lista.map((x) => `<div class="cz-capa${x.oculto ? " oc" : ""}${CZ.sel?.k === x.k ? " on" : ""}" data-czk="${e(x.k)}"><span class="cz-c-t"><b>${e(x.nombre)}</b><small>${e(x.texto || "—")}</small></span><button type="button" data-czojo="${x.oculto ? "mostrar" : "ocultar"}" title="${x.oculto ? "Volver a poner" : "Ocultar"}">${x.oculto ? "◌" : "◉"}</button></div>`).join("") : `<p class="cz-ayu">Nada en esta página.</p>`;
+    const pg = { "v-videos": "#videos", "v-carruseles": "#carruseles", "v-fotos": "#fotos", "v-calendario": "#calendario", "v-agenda": "#agenda" }[d.vista] || "#inicio"; $("#cz-pag").value = pg; }
+  if (d.tipo === "lz-vars") { const val = (p, x) => rgbHex(d.vars[p] || x); $('[data-czv="principal"]').value = val("--burdeos", d.calc["--burdeos"]); $('[data-czv="texto"]').value = val("--tinta", d.calc["--tinta"]); $('[data-czv="fondo"]').value = val("--fondo", d.calc["--fondo"]); }
+  if (d.tipo === "lz-escribe") $("#cz-ctx").classList.toggle("escribiendo", d.on); });
+$("#cz-capas").addEventListener("click", (ev) => { ev.stopPropagation(); const c = ev.target.closest("[data-czk]"); if (!c) return; const o = ev.target.closest("[data-czojo]");
+  czMsg({ tipo: "lz-selk", k: c.dataset.czk }); if (o) setTimeout(() => czMsg({ tipo: "lz-accion", a: o.dataset.czojo === "ocultar" ? "borrar" : "mostrar" }), 80); });
+// Añadir textos, elementos y fotos
+const NUEVOS = { titulo: { tipo: "titulo", texto: "Tu título aquí" }, subtitulo: { tipo: "titulo", texto: "Un subtítulo", estilos: { "font-size": "24px" } }, texto: { tipo: "texto", texto: "Escribe aquí tu texto: doble clic para cambiarlo." },
+  boton: { tipo: "boton", texto: "Reserva ahora", href: "#agenda" }, etiqueta: { tipo: "texto", texto: "NOVEDAD", estilos: { "background-color": "#6d0f2b", color: "#ffffff", padding: "6px 14px", "border-radius": "99px", "font-size": "12px", "letter-spacing": "2px", "font-weight": "600", width: "fit-content" } },
+  rect: { tipo: "forma" }, circulo: { tipo: "forma", estilos: { width: "160px", height: "160px", "border-radius": "50%" } }, linea: { tipo: "forma", estilos: { width: "260px", height: "4px", "border-radius": "2px" } },
+  pildora: { tipo: "forma", estilos: { width: "200px", height: "48px", "border-radius": "99px" } }, marco: { tipo: "forma", estilos: { "background-color": "transparent", border: "4px solid #6d0f2b" } }, sombra: { tipo: "forma", estilos: { "background-color": "#ffffff", "box-shadow": "0 20px 50px rgba(16,24,32,.18)" } } };
+$("#cz-panel").addEventListener("click", async (ev) => { ev.stopPropagation(); const b = ev.target.closest("button"); if (!b) return;
+  const n = NUEVOS[b.dataset.czn || b.dataset.cze]; if (n) { czMsg({ tipo: "lz-nuevo", nuevo: JSON.parse(JSON.stringify(n)) }); return toast("Añadido · arrástralo donde quieras"); }
+  if (b.dataset.czfoto) { czMsg({ tipo: "lz-nuevo", nuevo: { tipo: "imagen", src: b.dataset.czfoto } }); return toast("Foto añadida"); }
+  if (b.id === "cz-subir") return $("#cz-file").click();
+  if (b.dataset.cztema) { const [p1, t, f] = b.dataset.cztema.split(","); return czVars(p1, t, f); }
+  if (b.id === "cz-col-0") { czMsg({ tipo: "lz-vars", vars: Object.fromEntries(["--fresa", "--burdeos", "--fresa2", "--burdeos-vivo", "--tinta", "--ink", "--fondo", "--bg", "--fondo-degradado"].map((p) => [p, null])) }); setTimeout(() => czMsg({ tipo: "lz-vars-leer" }), 600); return toast("Colores originales"); } });
+const czFotos = async () => { if (CZ.fotosDe === DIS.id) return; CZ.fotosDe = DIS.id; $("#cz-fotos").innerHTML = `<p class="cz-ayu">Cargando…</p>`;
+  try { const est = await pide("GET", `/api/c/${DIS.id}/estado`), ids = [];
+    for (const m of est.media || []) { if (m.kind === "foto") ids.push(m.assetId); else if (m.kind === "carrusel") (m.assets || []).forEach((a) => ids.push(a.assetId)); else if (m.posterId) ids.push(m.posterId); }
+    $("#cz-fotos").innerHTML = ids.length ? [...new Set(ids)].slice(0, 90).map((id) => `<button type="button" data-czfoto="/m/${e(id)}"><img loading="lazy" src="/m/${e(id)}" alt=""></button>`).join("") : `<p class="cz-ayu">Aún no hay fotos.</p>`; } catch (err) { CZ.fotosDe = ""; toast(err.message); } };
+$("#cz-file").addEventListener("change", async (ev) => { const f = ev.target.files[0]; ev.target.value = ""; if (!f) return; if (f.size > 24 * 1048576) return toast("La foto pesa más de 24 MB");
+  toast("Subiendo foto…"); try { const r = await fetch("/api/archivo", { method: "POST", credentials: "same-origin", headers: { "content-type": f.type || "image/jpeg" }, body: f }); const j = await r.json(); if (!r.ok) throw new Error(j.error || "No se pudo subir");
+    czMsg({ tipo: "lz-nuevo", nuevo: { tipo: "imagen", src: "/m/" + j.id } }); toast("Foto añadida"); } catch (err) { toast(err.message); } });
+// Colores de la marca
+const czVars = (p1, t, f) => { const v = {}; if (p1) Object.assign(v, { "--fresa": p1, "--burdeos": p1, "--fresa2": p1, "--burdeos-vivo": p1 }); if (t) Object.assign(v, { "--tinta": t, "--ink": t }); if (f) Object.assign(v, { "--fondo": f, "--bg": f, "--fondo-degradado": `linear-gradient(180deg,${f} 0,${f} 100%)` });
+  czMsg({ tipo: "lz-vars", vars: v }); setTimeout(() => czMsg({ tipo: "lz-vars-leer" }), 500); };
+document.querySelectorAll("[data-czv]").forEach((inp) => inp.addEventListener("change", () => { const w = inp.dataset.czv; czVars(w === "principal" ? inp.value : "", w === "texto" ? inp.value : "", w === "fondo" ? inp.value : ""); }));
+const TEMAS = [["Burdeos y perla", "#6d0f2b", "#101820", "#eef1f4"], ["Chocolate y crema", "#5a3420", "#2b1a10", "#f7efe4"], ["Rosa empolvado", "#b0566b", "#3a2027", "#f8ecee"], ["Verde salvia", "#4f6f52", "#1f2b20", "#eef3ea"], ["Azul noche", "#1f3a5f", "#0f1a2a", "#eef2f7"], ["Dorado y negro", "#b08d3c", "#111111", "#f5f1e8"]];
+const czTemas = () => { $("#cz-temas").innerHTML = TEMAS.map(([n, a, b, c]) => `<button type="button" data-cztema="${a},${b},${c}" title="${e(n)}"><i style="background:${c}"><b style="background:${a}"></b><b style="background:${b}"></b></i><small>${e(n)}</small></button>`).join(""); };
+// Barra de arriba
+$("#cz").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b || !b.closest(".cz-top,.cz-rail")) return; ev.stopPropagation();
+  if (b.dataset.czp) return czPanel(b.dataset.czp);
+  if (b.dataset.czd) return czDisp(b.dataset.czd);
+  if (b.dataset.czm) { CZ.editar = b.dataset.czm === "1"; document.querySelectorAll("#cz-modo button").forEach((x) => x.setAttribute("aria-pressed", x === b)); czMsg({ tipo: "lz-modo", editar: CZ.editar }); $("#cz").classList.toggle("navegando", !CZ.editar); return toast(CZ.editar ? "Modo editar: toca para seleccionar" : "Modo navegar: muévete por su web como un cliente"); }
+  if (b.id === "cz-des") return czMsg({ tipo: "lz-accion", a: "deshacer" });
+  if (b.id === "cz-reh") return czMsg({ tipo: "lz-accion", a: "rehacer" });
+  if (b.id === "cz-rec") { const f = disMarco(); if (f) f.src = f.src; CZ.sel = null; czCtx(); } });
+$("#cz-pag").addEventListener("change", (ev) => czMsg({ tipo: "lz-ir", hash: ev.target.value }));
+$("#dis-amb").addEventListener("change", (ev) => { localStorage.setItem("fms-ed-ambas", ev.target.checked ? "1" : "0"); czMsg({ tipo: "fms-ambas", valor: ev.target.checked }); });
+$("#dis-q").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("#dis-f").requestSubmit(); } });
+addEventListener("keydown", (ev) => { if (tab !== "diseno" || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return; const m = ev.metaKey || ev.ctrlKey;
+  if (m && ev.key.toLowerCase() === "z") { ev.preventDefault(); czMsg({ tipo: "lz-accion", a: ev.shiftKey ? "rehacer" : "deshacer" }); }
+  else if (m && ev.key.toLowerCase() === "y") { ev.preventDefault(); czMsg({ tipo: "lz-accion", a: "rehacer" }); }
+  else if (CZ.sel && (ev.key === "Delete" || ev.key === "Backspace")) { ev.preventDefault(); czMsg({ tipo: "lz-accion", a: "borrar" }); }
+  else if (ev.key === "Escape") czMsg({ tipo: "lz-accion", a: "deselecciona" }); });
 $("#dis-f").addEventListener("submit", async (ev) => {
   ev.preventDefault(); ev.stopPropagation();
   const q = $("#dis-q").value.trim(); if (!q) return; const b = $("#dis-ok"); b.disabled = true; b.textContent = "Pensando…"; disLog("yo", q);
