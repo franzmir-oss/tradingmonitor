@@ -513,6 +513,20 @@ export default {
       }
       catch (e) { return json({ error: String(e.message || e).slice(0, 200) }, 502); }
     }
+    if (p === "/api/liam/gemini-prueba" && metodo === "GET") {
+      if (!admin || !env.GEMINI_API_KEY) return json({ error: "no" }, 403);
+      const out = [];
+      for (const modelo of (url.searchParams.get("m") || "gemini-flash-lite-latest,gemini-flash-latest,gemini-3.8-flash").split(",")) {
+        for (const [n, cfg] of [["minimal", { thinkingLevel: "minimal" }], ["low", { thinkingLevel: "low" }], ["budget0", { thinkingBudget: 0 }], ["nada", null]]) {
+          const t = Date.now();
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: sistemaLiam() }] }, contents: [{ role: "user", parts: [{ text: "Hola Liam, ¿qué tal el día?" }] }], generationConfig: { maxOutputTokens: 400, ...(cfg ? { thinkingConfig: cfg } : {}) } }) });
+          const j = await r.json().catch(() => ({}));
+          out.push({ modelo, n, status: r.status, ms: Date.now() - t, texto: (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").slice(0, 90), error: j.error?.message?.slice(0, 90) });
+        }
+      }
+      return json(out);
+    }
     if (p === "/api/liam/oido" && metodo === "POST") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);
       const bytes = new Uint8Array(await req.arrayBuffer());
