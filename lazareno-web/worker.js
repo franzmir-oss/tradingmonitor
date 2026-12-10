@@ -106,8 +106,9 @@ async function muse(env, system, messages, imagen) {
 const MODELOS_GEMINI = (env) => [...new Set([env.GEMINI_MODELO, "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"].filter(Boolean))];
 const PENSAR_GEMINI = [{ thinkingLevel: "low" }, { thinkingLevel: "minimal" }, { thinkingBudget: 0 }, null];
 let geminiFallo = "";
-async function gemini(env, system, messages, max = 400) {
+async function gemini(env, system, messages, max = 400, imagen = null) {
   const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+  if (imagen) contents.at(-1).parts.unshift({ inline_data: { mime_type: "image/jpeg", data: imagen } });
   const limite = Date.now() + 5000;   // como mucho 5 s en total; si no, contesta la IA de Cloudflare
   for (const modelo of MODELOS_GEMINI(env)) {
     if (Date.now() > limite - 800) break;
@@ -155,11 +156,34 @@ async function ia(env, { system = "", messages, imagen = null, max = 1500 }) {
 }
 
 // ── Liam: la mascota y el asistente de Franz Mir Studio (voz y conversación) ──
-const sistemaLiam = () => `Eres Liam, el robot mascota y asistente de Franz Mir Studio, una agencia de marketing de contenidos (reels, fotos, carruseles y redes sociales) en la zona sur de Madrid. Hablas con Franz, tu jefe y creador del estudio, por voz.
+const sistemaLiam = (mem) => `Eres Liam, el robot mascota y asistente de Franz Mir Studio, una agencia de marketing de contenidos (reels, fotos, carruseles y redes sociales) en la zona sur de Madrid. Hablas con Franz, tu jefe y creador del estudio, por voz.
 Clientes actuales (no inventes otros productos ni servicios):
 ${Object.values(CLIENTES).map((c) => "- " + c.nombre + ": " + String(c.marca || "").replace(/^Eres (el|la) community manager de [^,]+,\s*/i, "").split(".")[0] + ". Ciudad: " + String(c.hashtags?.ciudad || "").replace("#", "") + ". Temas: " + (c.hashtags?.sector || []).slice(0, 8).map((x) => x.replace("#", "")).join(", ") + ".").join("\n")}
 Cómo hablas: español de España, cercano y masculino. Eres alegre, optimista y con mucha energía: se te nota contento de trabajar con Franz, usas exclamaciones con naturalidad y algún toque de humor, sin pasarte. Respuestas cortas, para escuchar en voz alta: normalmente 1 a 3 frases. Sin emojis, sin listas, sin markdown, sin símbolos raros, sin enlaces. Escribe los números como se dicen cuando ayude a la voz.
-Si te piden algo que todavía no puedes hacer tú solo (publicar, editar vídeo en DaVinci, mover archivos), dilo con naturalidad y propone el siguiente paso. Nunca inventes datos, cifras ni resultados.`;
+Si te piden algo que todavía no puedes hacer tú solo (publicar, editar vídeo en DaVinci, mover archivos), dilo con naturalidad y propone el siguiente paso. Nunca inventes datos, cifras ni resultados.
+Tu cuerpo: eres un robot 3D animado en la pantalla. Para moverte, añade AL FINAL de tu respuesta etiquetas entre corchetes dobles (no se leen en voz alta):
+[[anim: nombre, nombre]] con estos movimientos: ${ANIMS_LIAM.join(", ")}. Úsalas con naturalidad cuando encajen (gafas cuando os ponéis a trabajar, sonrie o baila cuando algo te alegra, asiente al decir que sí). Si te piden uno que no existe, combina los que hay o di con gracia que aún lo estás aprendiendo.
+Memoria: lo importante que Franz te enseña o te cuenta (gustos, datos del estudio, emociones, cómo quiere las cosas) guárdalo con [[recuerda: frase corta en tercera persona]]. Para borrar algo: [[olvida: palabras clave]].
+Habilidades: si Franz te enseña una reacción («cuando te diga X, haz Y»), guárdala con [[habilidad: nombre | cuándo | anim1, anim2]] y desde entonces hazla cuando toque.
+Cámara y pantalla: a veces recibirás una imagen de la cámara de Franz o de su pantalla. Si te pregunta qué ves o algo de ella, descríbela con detalle y naturalidad; si no, úsala solo si ayuda.
+${mem?.hechos?.length ? "Lo que recuerdas:\n" + mem.hechos.slice(-60).map((h) => "- " + h.texto).join("\n") : "Aún no recuerdas nada concreto."}
+${mem?.habilidades?.length ? "Habilidades aprendidas:\n" + mem.habilidades.map((h) => "- " + h.nombre + ": cuando " + h.cuando + " → " + h.pasos.join(", ")).join("\n") : ""}`;
+const ANIMS_LIAM = ["salta", "brinca", "gira", "saluda", "sonrie", "gafas", "quitagafas", "patinete", "foto", "baila", "asiente", "niega", "guina", "sorpresa", "piensa"];
+const memoriaLiam = async (env) => (await env.MEDIA.get("liam:memoria", { type: "json" }).catch(() => null)) || { hechos: [], habilidades: [] };
+// Lee las etiquetas [[...]] de la respuesta: animaciones, recuerdos y habilidades nuevas
+async function etiquetasLiam(env, texto, mem) {
+  const anims = [], aprende = []; let cambia = false;
+  const sin = String(texto || "").replace(/\[\[\s*(\w+)\s*:([^\]]*)\]\]/g, (_, tipo, val) => {
+    tipo = tipo.toLowerCase(); val = val.trim();
+    if (tipo === "anim") anims.push(...val.split(/[,;]/).map((x) => x.trim().toLowerCase()).filter(Boolean));
+    else if (tipo === "recuerda" && val) { mem.hechos.push({ t: Date.now(), texto: val.slice(0, 300) }); mem.hechos = mem.hechos.slice(-200); aprende.push("recuerdo: " + val); cambia = true; }
+    else if (tipo === "olvida" && val) { const k = val.toLowerCase().split(/\s+/).filter((w) => w.length > 2); const antes = mem.hechos.length; mem.hechos = mem.hechos.filter((h) => !k.every((w) => h.texto.toLowerCase().includes(w))); if (mem.hechos.length !== antes) { cambia = true; aprende.push("olvidado: " + val); } }
+    else if (tipo === "habilidad") { const [nombre, cuando, pasos] = val.split("|").map((x) => (x || "").trim()); if (nombre && pasos) { mem.habilidades = mem.habilidades.filter((h) => h.nombre.toLowerCase() !== nombre.toLowerCase()); mem.habilidades.push({ nombre, cuando: cuando || nombre, pasos: pasos.split(/[,;]/).map((x) => x.trim().toLowerCase()).filter(Boolean) }); cambia = true; aprende.push("habilidad: " + nombre); } }
+    return "";
+  }).replace(/\[\[[^\]]*$/, "");
+  if (cambia) await env.MEDIA.put("liam:memoria", JSON.stringify(mem));
+  return { texto: sin.trim(), anims, aprende };
+}
 const limpiaHablado = (t) => String(t || "").replace(/[*_#>`]/g, "").replace(/\[(.*?)\]\(.*?\)/g, "$1").replace(/https?:\/\/\S+/g, "").replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+\n/g, "\n").trim().slice(0, 1200);
 const VOCES_LIAM = ["aquila", "javier", "sirio", "alvaro", "nestor"];
 async function audioDe(r) {
@@ -566,19 +590,22 @@ export default {
     if (p === "/api/liam/charla" && metodo === "POST") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);
       const b = await req.json().catch(() => ({}));
+      const imagen = typeof b.imagen === "string" && b.imagen.length < 1_500_000 ? b.imagen.replace(/^data:image\/\w+;base64,/, "") : null;
+      const mem = await memoriaLiam(env), sis = sistemaLiam(mem) + (imagen ? "\n(Ahora mismo te llega una imagen de " + (b.fuente === "pantalla" ? "la pantalla de Franz" : "la cámara de Franz") + ".)" : "");
+      const responde = async (bruto, ia) => { const e = await etiquetasLiam(env, bruto, mem); return json({ texto: limpiaHablado(e.texto), animaciones: e.anims, aprende: e.aprende, ia, ms: Date.now() - t0 }); };
       const msgs = (Array.isArray(b.mensajes) ? b.mensajes : []).slice(-14).filter((m) => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string").map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
       if (!msgs.length || msgs.at(-1).role !== "user") return json({ error: "Sin mensaje" }, 400);
       const t0 = Date.now();
       try {
         if (env.ANTHROPIC_API_KEY) {
           const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-            body: JSON.stringify({ model: env.MODELO_LIAM || "claude-sonnet-5-5", max_tokens: 400, system: sistemaLiam(), messages: msgs }) });
+            body: JSON.stringify({ model: env.MODELO_LIAM || "claude-sonnet-5-5", max_tokens: 500, system: sis, messages: msgs }) });
           const j = await r.json().catch(() => ({}));
-          if (r.ok) return json({ texto: limpiaHablado(j.content.map((x) => x.text || "").join("")), ia: "claude:" + (j.model || ""), ms: Date.now() - t0 });
+          if (r.ok) return responde(j.content.map((x) => x.text || "").join(""), "claude:" + (j.model || ""));
         }
-        if (env.GEMINI_API_KEY) { const g = await gemini(env, sistemaLiam(), msgs, 400); if (g) return json({ texto: limpiaHablado(g.texto), ia: "gemini:" + g.modelo, ms: Date.now() - t0 }); }
-        const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sistemaLiam() + "\n\nRespondes siempre en español de España." }, ...msgs], max_tokens: 280 });
-        return json({ texto: limpiaHablado(typeof r.response === "string" ? r.response : JSON.stringify(r.response)), ia: "workers-ai" + (env.GEMINI_API_KEY ? " (Gemini falló: " + geminiFallo + ")" : ""), ms: Date.now() - t0 });
+        if (env.GEMINI_API_KEY) { const g = await gemini(env, sis, msgs, 500, imagen); if (g) return responde(g.texto, "gemini:" + g.modelo + (imagen ? " +imagen" : "")); }
+        const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sis + "\n\nRespondes siempre en español de España." }, ...msgs], max_tokens: 320 });
+        return responde(typeof r.response === "string" ? r.response : JSON.stringify(r.response), "workers-ai" + (env.GEMINI_API_KEY ? " (Gemini falló: " + geminiFallo + ")" : ""));
       }
       catch (e) { return json({ error: String(e.message || e).slice(0, 200) }, 502); }
     }
@@ -590,6 +617,11 @@ export default {
       const t0 = Date.now(), texto = await oidoLiam(env, bytes, (req.headers.get("content-type") || "").split(";")[0]);
       if (texto == null) return json({ error: "No pude transcribir", detalle: oidoMotor }, 502);
       return json({ texto, motor: oidoMotor, ms: Date.now() - t0 });
+    }
+    if (p === "/api/liam/memoria") {
+      if (!admin) return json({ error: "Solo el estudio" }, 403);
+      if (metodo === "DELETE") { await env.MEDIA.delete("liam:memoria"); return json({ ok: true }); }
+      return json(await memoriaLiam(env));
     }
     if (p === "/api/liam/registro") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);

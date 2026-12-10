@@ -19,7 +19,7 @@
   const boton = document.createElement("button"); boton.id = "liam-boton"; boton.setAttribute("aria-label", "Hablar con Liam");
   boton.innerHTML = '<div></div><span>Liam</span>';
   let mini3d = null;
-  const pide3D = () => new Promise((ok) => { if (window.Robocito3D) return ok(window.Robocito3D); const e = document.createElement("script"); e.src = "/robocito3d.js?v=4"; e.onload = () => ok(window.Robocito3D || null); e.onerror = () => ok(null); document.head.appendChild(e); });
+  const pide3D = () => new Promise((ok) => { if (window.Robocito3D) return ok(window.Robocito3D); const e = document.createElement("script"); e.src = "/robocito3d.js?v=5"; e.onload = () => ok(window.Robocito3D || null); e.onerror = () => ok(null); document.head.appendChild(e); });
   const ponBoton = () => { if (!document.body.contains(boton)) document.body.appendChild(boton);
     pide3D().then((R) => { if (R && !mini3d) { try { mini3d = R.crea(boton.firstChild, { fps: 30, gira: false }); mini3d.mira(0, .05, 2); } catch {} } }); };
   document.body ? ponBoton() : addEventListener("DOMContentLoaded", ponBoton);
@@ -30,7 +30,7 @@
     m = m || "grande";
     if (!fr) {
       fr = document.createElement("iframe"); fr.id = "liam-llamada"; fr.title = "Liam";
-      fr.allow = "microphone; camera; autoplay";
+      fr.allow = "microphone; camera; autoplay; display-capture";
       fr.src = "/liam?llamada=1" + (m === "mini" ? "&modo=mini" : "");
       fr.className = m; fr.onload = () => pon(modo);
       document.body.appendChild(fr);

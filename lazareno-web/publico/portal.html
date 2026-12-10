@@ -778,7 +778,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
   dict.onState(({state})=>{listening=state==='listening';mic.classList.toggle('on',listening)})}
  /* roles y entrada */
  const fijaRol=yo=>{S.canEdit=yo.rol==='admin'&&!window.FMS_VC;const a=document.body.classList.contains('admin');document.body.classList.toggle('admin',S.canEdit);
-  $('#quien').textContent=S.canEdit?'Franz · gestor':window.FMS_VC?'Vista del cliente':(yo.nombre||'');$('#salir').hidden=!!window.FMS_VC;$('#liam3d').style.display=S.canEdit&&!window.FMS_VC?'':'none';if(S.canEdit&&!window.FMS_VC&&!window.LiamLlamada){const k=document.createElement('script');k.src='/liam-llamada.js?v=2';document.head.appendChild(k)}$('#salir').textContent=S.canEdit?'← Mi CRM':'Cerrar sesión';$('#nav-est').textContent='Modo estudio';if(a!==S.canEdit)route()};
+  $('#quien').textContent=S.canEdit?'Franz · gestor':window.FMS_VC?'Vista del cliente':(yo.nombre||'');$('#salir').hidden=!!window.FMS_VC;$('#liam3d').style.display=S.canEdit&&!window.FMS_VC?'':'none';if(S.canEdit&&!window.FMS_VC&&!window.LiamLlamada){const k=document.createElement('script');k.src='/liam-llamada.js?v=3';document.head.appendChild(k)}$('#salir').textContent=S.canEdit?'← Mi CRM':'Cerrar sesión';$('#nav-est').textContent='Modo estudio';if(a!==S.canEdit)route()};
  let modo='entrar';
  const muestraLogin=(m='estudio')=>{modo=m;$('#login').hidden=false;$('#l-err').textContent='';$('#l-pin').value='';
   $('#l-h').textContent=m==='estudio'?'Modo estudio':'{{NOMBRE}}';
