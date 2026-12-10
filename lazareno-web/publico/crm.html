@@ -1602,6 +1602,6 @@ new MutationObserver(vigila).observe(document.body,{subtree:true,attributes:true
 marca()})();
 </script>
 <script>/* Barra superior: se difumina al bajar y vuelve al subir */(function(){var b=document.querySelector("nav[aria-label=\"Páginas\"]")||document.querySelector("body>header");if(!b)return;b.classList.add("barra-auto");var y0=scrollY;addEventListener("scroll",function(){var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;var ov=document.querySelector(".ov.on");if(y<90||d<0||ov)b.classList.remove("oculta");else b.classList.add("oculta");y0=y},{passive:true})})();</script>
-<script src="/liam-llamada.js?v=1"></script>
+<script src="/liam-llamada.js?v=2"></script>
 </body>
 </html>
