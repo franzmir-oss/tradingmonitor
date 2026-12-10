@@ -222,14 +222,14 @@ async function vozGemini(env, texto, voz) {
     if (Date.now() > limite - 1000) break;
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: "Lee esto en español de España, con voz alegre, cercana y natural, a buen ritmo:\n" + texto }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } } }),
+        body: JSON.stringify({ contents: [{ parts: [{ text: texto }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } } }),
         signal: AbortSignal.timeout(Math.max(1000, limite - Date.now())) });
       const j = await r.json().catch(() => ({}));
       const d = j.candidates?.[0]?.content?.parts?.find((x) => x.inlineData)?.inlineData;
       if (r.ok && d?.data) {
         const bin = Uint8Array.from(atob(d.data), (c) => c.charCodeAt(0)), tipo = (d.mimeType || "").toLowerCase();
-        if (/wav/.test(tipo) || (bin[0] === 0x52 && bin[1] === 0x49)) return { audio: bin, tipo: "audio/wav", nombre: "gemini:" + voz + " · " + modelo };
-        const rate = +(tipo.match(/rate=(\d+)/)?.[1] || 24000); return { audio: pcmAWav(bin, rate), tipo: "audio/wav", nombre: "gemini:" + voz + " · " + modelo };
+        if (/wav/.test(tipo) || (bin[0] === 0x52 && bin[1] === 0x49)) return { audio: bin, tipo: "audio/wav", nombre: "gemini:" + voz + " - " + modelo };
+        const rate = +(tipo.match(/rate=(\d+)/)?.[1] || 24000); return { audio: pcmAWav(bin, rate), tipo: "audio/wav", nombre: "gemini:" + voz + " - " + modelo };
       }
       ttsFallo += modelo + " " + r.status + "; ";
       if ([401, 403].includes(r.status)) return null;
@@ -609,7 +609,7 @@ export default {
       const texto = String(b.texto || "").trim().slice(0, 700);
       if (!texto) return json({ error: "Sin texto" }, 400);
       const clave = new Request("https://liam.cache/voz/" + encodeURIComponent(String(b.voz || "")) + "/" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)))].map((x) => x.toString(16).padStart(2, "0")).join(""));
-      const kvClave = "voz:" + clave.url.split("/voz/")[1];
+      const kvClave = "voz2:" + clave.url.split("/voz/")[1];
       if (texto.length <= 90) { const g = await env.MEDIA.getWithMetadata(kvClave, { type: "arrayBuffer" }).catch(() => null); if (g?.value) return new Response(g.value, { headers: { "content-type": g.metadata?.tipo || "audio/wav", "cache-control": "no-store", "x-liam-voz": (g.metadata?.nombre || "") + " (guardada)" } }); }
       const guardada = await caches.default.match(clave).catch(() => null);
       if (guardada) return new Response(guardada.body, { headers: { "content-type": guardada.headers.get("content-type"), "cache-control": "no-store", "x-liam-voz": (guardada.headers.get("x-liam-voz") || "") + " (guardada)" } });
