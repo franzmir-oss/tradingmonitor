@@ -327,6 +327,34 @@ function acuse() {
 }
 
 // ── Conversación ──
+// Lo que Liam hace con una respuesta: la guarda, se mueve, aprende y la dice
+function contesta(j) {
+  historia.push({ role: "assistant", content: j.texto }); historia = historia.slice(-20); localStorage.setItem("liam-historia", JSON.stringify(historia));
+  if (j.animaciones?.length) { apunta("animaciones", j.animaciones); haz(j.animaciones); }
+  if (j.aprende?.length) { avisaAprende(j.aprende); cargaMemoria(); }
+  const tV = performance.now(); dice(j.texto, () => { apunta("empieza a hablar", Math.round(performance.now() - tV) + "ms", "ac:", ac?.state); $("#d-vozms").textContent = ((performance.now() - tV) / 1000).toFixed(1) + " s"; });
+}
+const aBase64 = (blob) => new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1]); f.onerror = mal; f.readAsDataURL(blob); });
+// Oír y contestar en una sola llamada (≈0,5 s más rápido). Devuelve true si ya se encargó.
+async function escuchaYContesta(blob) {
+  const t0 = performance.now(), mio = turno;
+  try {
+    const r = await fetch("/api/liam/escucha", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ audio: await aBase64(blob), mensajes: historia, imagen: fotograma(), fuente: ojos.tipo, mini, ultimoDicho: Date.now() < charlaHasta ? ultimoDicho : "" }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { apunta("escucha falló", r.status, j.error || "", String(j.detalle || j.bruto || "").slice(0, 120)); return false; }
+    if (mio !== turno) return true;
+    const t = (j.oido || "").trim(), ms = Math.round(performance.now() - t0);
+    apunta("oído+respuesta", ms + "ms", "servidor", j.ms, "kB", Math.round(blob.size / 1024), JSON.stringify(t).slice(0, 80));
+    $("#d-oido").textContent = (ms / 1000).toFixed(1) + " s · oír y pensar juntos"; $("#d-ms").textContent = "—"; $("#d-ia").textContent = j.ia || "—";
+    if (!t) { pon("reposo"); escucha(); return true; }
+    if (ultimoDicho && parecido(t, ultimoDicho) > .55) { apunta("era mi propio eco:", t.slice(0, 60)); pon("reposo"); escucha(); return true; }
+    if (!j.texto || (mini && !NOMBRE.test(t) && Date.now() > charlaHasta)) { apunta("no me hablan a mí:", t.slice(0, 60)); pon("reposo"); escucha(); return true; }
+    despierta(); $("#yo").textContent = "Tú: " + t; $("#frase").textContent = "";
+    historia.push({ role: "user", content: t });
+    contesta(j); return true;
+  } catch (e) { apunta("escucha error", String(e.message || e)); return false; }
+}
 async function pregunta(texto) {
   texto = texto.trim(); if (!texto) return;
   despierta(); callaYa(); const mio = turno;
@@ -340,10 +368,7 @@ async function pregunta(texto) {
     if (!r.ok || !j.texto) throw new Error(j.error || "Sin respuesta");
     if (mio !== turno) return;
     apunta("pensar", Math.round(performance.now() - t) + "ms", j.ia); $("#d-ia").textContent = j.ia || "—"; $("#d-ms").textContent = ((performance.now() - t) / 1000).toFixed(1) + " s";
-    historia.push({ role: "assistant", content: j.texto }); localStorage.setItem("liam-historia", JSON.stringify(historia));
-    if (j.animaciones?.length) { apunta("animaciones", j.animaciones); haz(j.animaciones); }
-    if (j.aprende?.length) { avisaAprende(j.aprende); cargaMemoria(); }
-    const tV = performance.now(); dice(j.texto, () => { apunta("empieza a hablar", Math.round(performance.now() - tV) + "ms", "ac:", ac?.state); $("#d-vozms").textContent = ((performance.now() - tV) / 1000).toFixed(1) + " s"; });
+    contesta(j);
   } catch (e) {
     if (mio !== turno) return;
     apunta("charla falló", String(e.message || e)); historia.pop(); pon("reposo"); $("#frase").textContent = "Uy, se me ha cortado la conexión. ¿Me lo repites?";
@@ -444,6 +469,7 @@ function paraGrabar(enviar, aviso) {
     const blob = aWav(ve?.idx > 0 && !ve?.interrumpe ? pcm.slice(ve.idx) : pcm, g.de); pcm = [];
     if (!enviar || blob.size < 8000) { pon("reposo"); $("#ayuda").textContent = aviso || ""; if (enviar && !silenciado) setTimeout(() => estado === "reposo" && escucha(), 200); return; }
     pon("piensa", "Entendiendo"); if (!mini) acuse();
+    if (await escuchaYContesta(blob)) return;
     const tO = performance.now();
     try {
       const r = await fetch("/api/liam/oido", { method: "POST", headers: { "content-type": blob.type || "application/octet-stream" }, body: blob });
