@@ -127,7 +127,7 @@ const VOCES = [["aquila", "Áquila · alegre"], ["javier", "Javier"], ["sirio", 
 let voz = localStorage.getItem("liam-voz2") || "aquila";
 const VIVEZA = 1.06; // un pelín más rápido y agudo: suena más contento
 let historia = (() => { try { return JSON.parse(localStorage.getItem("liam-historia") || "[]"); } catch { return []; } })();
-let L = null, estado = "reposo", manos = localStorage.getItem("liam-manos") === "1", turno = 0, nivelVoz = 0, ultimaAccion = Date.now(), dormido = false;
+let L = null, estado = "reposo", manos = localStorage.getItem("liam-manos2") !== "0", turno = 0, nivelVoz = 0, ultimaAccion = Date.now(), dormido = false;
 
 // ── Liam en 3D ──
 const crea = () => { if (L || !window.Robocito3D) return; L = Robocito3D.crea($("#liam"), { fps: 60, gira: true }); L.mira(0, .05, 2); };
@@ -145,7 +145,7 @@ const bucle = (t) => {
   const s = (t - t0) / 1000;
   // voz: analizador de audio → boca y aros
   if (anal && estado === "habla") { anal.getFloatTimeDomainData(buf); let q = 0; for (let i = 0; i < buf.length; i++) q += buf[i] * buf[i]; nivelVoz = Math.min(1, Math.sqrt(q / buf.length) * 5.5); }
-  else if (estado === "oye" && micAnal) { micAnal.getFloatTimeDomainData(micBuf); let q = 0; for (let i = 0; i < micBuf.length; i++) q += micBuf[i] * micBuf[i]; nivelMic = Math.sqrt(q / micBuf.length); nivelVoz = Math.min(1, nivelMic * 9); vad(nivelMic); }
+  else if (estado === "oye" && micAnal) nivelVoz += (Math.min(1, nivelMic * 9) - nivelVoz) * .5;
   else if (estado === "habla" && hablaSintesis) nivelVoz = .35 + Math.abs(Math.sin(s * 11)) * .5;
   else nivelVoz *= .85;
   if (L) L.nivel(estado === "habla" ? (nivelVoz < .06 ? 0 : nivelVoz) : null);
@@ -181,9 +181,17 @@ function pon(e, txt) {
 }
 function despierta() { ultimaAccion = Date.now(); if (dormido && L) { dormido = false; L.duerme(false); L.salta(); pon("reposo"); $("#ayuda").textContent = "Toca el micro y háblame"; } }
 
+// ── Diagnóstico: lo que pasa en el móvil se guarda para que Claude lo lea ──
+const t00 = performance.now(); let registro = [];
+const apunta = (...a) => { const l = ((performance.now() - t00) / 1000).toFixed(1) + "s " + a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" "); registro.push(l); if (registro.length > 120) registro.shift(); };
+const envíaRegistro = () => { if (!registro.length) return; const lineas = registro; registro = []; fetch("/api/liam/registro", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lineas, ua: navigator.userAgent }), keepalive: true }).catch(() => {}); };
+setInterval(envíaRegistro, 8000); addEventListener("pagehide", envíaRegistro);
+document.addEventListener("visibilitychange", () => { apunta("visible:", document.visibilityState, "ac:", ac?.state, "micAc:", micAc?.state); if (document.visibilityState === "visible") { audio(); micAc && micAc.state !== "running" && micAc.resume().catch(() => {}); } else envíaRegistro(); });
+addEventListener("error", (e) => apunta("ERROR", e.message));
+
 // ── Audio: contexto, analizador y reproducción ──
 let ac = null, anal = null, buf = null, fuente = null, hablaSintesis = false;
-const audio = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); anal = ac.createAnalyser(); anal.fftSize = 1024; buf = new Float32Array(anal.fftSize); anal.connect(ac.destination); } if (ac.state === "suspended") ac.resume(); return ac; };
+const audio = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); anal = ac.createAnalyser(); anal.fftSize = 1024; buf = new Float32Array(anal.fftSize); anal.connect(ac.destination); } if (ac.state !== "running") ac.resume().catch(() => {}); return ac; };
 const callaYa = () => { turno++; try { fuente && fuente.stop(); } catch {} fuente = null; try { speechSynthesis.cancel(); } catch {} hablaSintesis = false; };
 
 async function pideVoz(texto, callado) {
@@ -259,36 +267,59 @@ async function pregunta(texto) {
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.texto) throw new Error(j.error || "Sin respuesta");
     if (mio !== turno) return;
-    $("#d-ia").textContent = j.ia || "—"; $("#d-ms").textContent = ((performance.now() - t) / 1000).toFixed(1) + " s";
+    apunta("pensar", Math.round(performance.now() - t) + "ms", j.ia); $("#d-ia").textContent = j.ia || "—"; $("#d-ms").textContent = ((performance.now() - t) / 1000).toFixed(1) + " s";
     historia.push({ role: "assistant", content: j.texto }); localStorage.setItem("liam-historia", JSON.stringify(historia));
-    const tV = performance.now(); dice(j.texto, () => { $("#d-vozms").textContent = ((performance.now() - tV) / 1000).toFixed(1) + " s"; });
+    const tV = performance.now(); dice(j.texto, () => { apunta("empieza a hablar", Math.round(performance.now() - tV) + "ms", "ac:", ac?.state); $("#d-vozms").textContent = ((performance.now() - tV) / 1000).toFixed(1) + " s"; });
   } catch (e) {
     if (mio !== turno) return;
-    historia.pop(); pon("reposo"); $("#frase").textContent = "Uy, se me ha cortado la conexión. ¿Me lo repites?";
+    apunta("charla falló", String(e.message || e)); historia.pop(); pon("reposo"); $("#frase").textContent = "Uy, se me ha cortado la conexión. ¿Me lo repites?";
   }
 }
 
 // ── Escuchar: graba el micro, corta solo cuando callas y lo transcribe (Whisper) ──
-let micStream = null, micAnal = null, micBuf = null, nivelMic = 0, grab = null, trozos = [], vadEstado = null;
+let micStream = null, micAc = null, micAnal = null, micBuf = null, nivelMic = 0, grab = null, trozos = [], vadEstado = null, vadReloj = 0;
 const TIPOS = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+// En iPhone, abrir el micro cambia el modo de audio del sistema: el micro va en su propio contexto, creado después.
+const pista = () => micStream?.getAudioTracks?.()[0];
+const microVivo = () => { const t = pista(); return !!(micStream && micStream.active && t && t.readyState === "live" && !t.muted && micAc && micAc.state !== "closed"); };
 async function abreMicro() {
+  cierraMicro();
+  const t = performance.now();
   micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  const c = audio(); const src = c.createMediaStreamSource(micStream); micAnal = c.createAnalyser(); micAnal.fftSize = 1024; micBuf = new Float32Array(micAnal.fftSize); src.connect(micAnal);
+  const tr = pista();
+  if (tr) { tr.onended = () => { apunta("micro: se cerró"); cierraMicro(); }; tr.onmute = () => apunta("micro: silenciado por el sistema"); tr.onunmute = () => apunta("micro: vuelve"); }
+  micAc = new (window.AudioContext || window.webkitAudioContext)();
+  try { await micAc.resume(); } catch {}
+  const src = micAc.createMediaStreamSource(micStream); micAnal = micAc.createAnalyser(); micAnal.fftSize = 1024; micBuf = new Float32Array(micAnal.fftSize); src.connect(micAnal);
+  audio();
+  apunta("micro abierto en", Math.round(performance.now() - t) + "ms", "micAc:", micAc.state, micAc.sampleRate, "ac:", ac?.state);
 }
 let cierreMicro = 0;
 function sueltaMicro() { clearTimeout(cierreMicro); cierreMicro = setTimeout(cierraMicro, 60000); }
-function cierraMicro() { try { micStream && micStream.getTracks().forEach((t) => t.stop()); } catch {} micStream = null; micAnal = null; }
+function cierraMicro() { try { micStream && micStream.getTracks().forEach((t) => t.stop()); } catch {} try { micAc && micAc.close(); } catch {} micStream = null; micAnal = null; micAc = null; }
+// Lee el nivel del micro 20 veces por segundo (aunque la pantalla vaya a tirones)
+function leeMicro() {
+  if (!micAnal || !vadEstado) return;
+  if (micAc && micAc.state !== "running") micAc.resume().catch(() => {});
+  micAnal.getFloatTimeDomainData(micBuf); let q = 0, mx = 0; for (let i = 0; i < micBuf.length; i++) { q += micBuf[i] * micBuf[i]; mx = Math.max(mx, Math.abs(micBuf[i])); }
+  nivelMic = Math.sqrt(q / micBuf.length); const e = vadEstado; e.pico = Math.max(e.pico || 0, nivelMic);
+  if (mx > 0) e.vivo = true;
+  // Micro mudo (el sistema no nos da sonido): sigue grabando y avisa; cortas tú tocando el micro.
+  if (!e.vivo && !e.mudo && performance.now() - e.t0 > 1500) { e.mudo = true; apunta("micro mudo: llega silencio total", "micAc:", micAc?.state, "pista:", pista()?.readyState, pista()?.muted); $("#ayuda").textContent = "Habla y toca el micro cuando acabes"; }
+  if (e.mudo) { if (performance.now() - e.t0 > 12000) paraGrabar(true); return; }
+  vad(nivelMic);
+}
 // Detección de voz: aprende el ruido del sitio, espera a que hables y corta tras 1,1 s de silencio.
 function vad(v) {
   const e = vadEstado; if (!e) return; const ahora = performance.now();
   // El ruido de fondo es el nivel más bajo reciente (sube muy despacio): hablar desde el primer instante no lo engaña.
   e.ruido = e.ruido == null ? v : Math.min(v, e.ruido * 1.004 + .00002);
-  const umbral = Math.max(.006, e.ruido * 3 + .003);
+  const umbral = Math.max(.006, e.ruido * 3 + .003, e.voz ? e.pico * .12 : 0);
   if (v > umbral) { if (!e.inicio) e.inicio = ahora; e.ultVoz = ahora; if (ahora - e.inicio > 120) e.voz = true; }
   else if (!e.voz && e.inicio && ahora - e.ultVoz > 200) e.inicio = 0;     // un golpe suelto no cuenta
   if (e.voz && ahora - e.ultVoz > 750) return paraGrabar(true);
-  if (!e.voz && ahora - e.t0 > 9000) return paraGrabar(false, "No te he oído. Toca el micro y prueba otra vez.");
-  if (ahora - e.t0 > 45000) return paraGrabar(true);
+  if (!e.voz && ahora - e.t0 > (manos ? 15000 : 9000)) { apunta("no oí voz; pico", +(e.pico || 0).toFixed(4), "ruido", +(e.ruido || 0).toFixed(4)); return paraGrabar(false, "No te he oído. Toca el micro y prueba otra vez."); }
+  if (e.voz && ahora - e.inicio > 25000) return paraGrabar(true);
 }
 async function escucha() {
   despierta(); audio();
@@ -296,16 +327,19 @@ async function escucha() {
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { $("#ayuda").textContent = "Este navegador no deja usar el micro: escríbeme."; abreTeclado(true); return; }
   callaYa();
   clearTimeout(cierreMicro);
-  try { if (!micStream || !micStream.active) await abreMicro(); } catch (e) { $("#ayuda").textContent = "Necesito permiso para usar el micrófono."; manos = false; marcaManos(); pon("reposo"); return; }
+  try { if (!microVivo()) { apunta("abro micro; antes:", micStream ? { activo: micStream.active, pista: pista()?.readyState, mudo: pista()?.muted, micAc: micAc?.state } : "cerrado"); await abreMicro(); } }
+  catch (e) { apunta("micro denegado", e.name, e.message); $("#ayuda").textContent = "Necesito permiso para usar el micrófono."; manos = false; marcaManos(); pon("reposo"); return; }
   const tipo = TIPOS.find((t) => MediaRecorder.isTypeSupported?.(t)) || "";
-  trozos = []; grab = new MediaRecorder(micStream, tipo ? { mimeType: tipo } : undefined);
+  trozos = []; try { grab = new MediaRecorder(micStream, { ...(tipo ? { mimeType: tipo } : {}), audioBitsPerSecond: 32000 }); } catch { grab = new MediaRecorder(micStream, tipo ? { mimeType: tipo } : undefined); }
   grab.ondataavailable = (e) => { if (e.data?.size) trozos.push(e.data); };
   grab.start(250);
-  vadEstado = { t0: performance.now(), ruido: null, voz: false, ultVoz: 0, inicio: 0 };
+  vadEstado = { t0: performance.now(), ruido: null, voz: false, ultVoz: 0, inicio: 0, pico: 0 }; clearInterval(vadReloj); vadReloj = setInterval(leeMicro, 50);
+  apunta("escucho", grab.mimeType || tipo, "micAc:", micAc?.state);
   pon("oye"); $("#ayuda").textContent = "Te escucho… (toca otra vez para terminar)"; $("#frase").textContent = ""; $("#yo").textContent = "";
 }
 function paraGrabar(enviar, aviso) {
-  const g = grab; if (!g) return; grab = null; vadEstado = null;
+  const g = grab; if (!g) return; grab = null; const ve = vadEstado; vadEstado = null; clearInterval(vadReloj);
+  const tFin = performance.now(); apunta("fin grabación", enviar ? "envío" : "no envío", "dur", ve ? ((tFin - ve.t0) / 1000).toFixed(1) + "s" : "?", "pico", +(ve?.pico || 0).toFixed(4));
   g.onstop = async () => {
     sueltaMicro();
     const blob = new Blob(trozos, { type: g.mimeType || "audio/webm" }); trozos = [];
@@ -316,17 +350,17 @@ function paraGrabar(enviar, aviso) {
       const r = await fetch("/api/liam/oido", { method: "POST", headers: { "content-type": blob.type || "application/octet-stream" }, body: blob });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || r.status);
-      const t = (j.texto || "").trim(); $("#d-oido").textContent = ((performance.now() - tO) / 1000).toFixed(1) + " s · " + (j.motor || "");
+      const t = (j.texto || "").trim(); apunta("oído", Math.round(performance.now() - tO) + "ms", "servidor", j.ms, j.motor, "kB", Math.round(blob.size / 1024), JSON.stringify(t).slice(0, 80)); $("#d-oido").textContent = ((performance.now() - tO) / 1000).toFixed(1) + " s · " + (j.motor || "");
       if (!t || /^(gracias\.?|subtítulos.*|\.+)$/i.test(t)) { pon("reposo"); $("#ayuda").textContent = "No te he entendido bien. ¿Me lo repites?"; if (manos) setTimeout(() => estado === "reposo" && escucha(), 600); return; }
       pregunta(t);
-    } catch (e) { pon("reposo"); $("#frase").textContent = "No he podido oírte bien (" + (e.message || e) + "). Prueba otra vez."; }
+    } catch (e) { apunta("oído falló", String(e.message || e)); pon("reposo"); $("#frase").textContent = "No he podido oírte bien (" + (e.message || e) + "). Prueba otra vez."; }
   };
   try { g.stop(); } catch { sueltaMicro(); pon("reposo"); }
 }
 
 // ── Botones ──
 $("#mic").onclick = () => { if (estado === "habla" || estado === "piensa") { callaYa(); pon("reposo"); } escucha(); };
-const marcaManos = () => { $("#manos").setAttribute("aria-pressed", manos); localStorage.setItem("liam-manos", manos ? "1" : "0"); };
+const marcaManos = () => { $("#manos").setAttribute("aria-pressed", manos); localStorage.setItem("liam-manos2", manos ? "1" : "0"); };
 $("#manos").onclick = () => { manos = !manos; marcaManos(); $("#ayuda").textContent = manos ? "Manos libres: te escucho después de cada respuesta" : "Toca el micro y háblame"; if (manos && estado === "reposo") escucha(); };
 marcaManos();
 const abreTeclado = (on) => { $("#teclado").setAttribute("aria-pressed", on); $("#escribe").classList.toggle("on", on); if (on) $("#texto").focus(); };

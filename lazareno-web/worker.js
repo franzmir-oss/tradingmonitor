@@ -532,6 +532,18 @@ export default {
       if (texto == null) return json({ error: "No pude transcribir" }, 502);
       return json({ texto, motor: oidoMotor, ms: Date.now() - t0 });
     }
+    if (p === "/api/liam/registro") {
+      if (!admin) return json({ error: "Solo el estudio" }, 403);
+      const prev = (await env.MEDIA.get("liam:registro", { type: "json" }).catch(() => null)) || [];
+      if (metodo === "GET") return json({ lineas: prev });
+      const b = await req.json().catch(() => ({}));
+      const nuevas = (Array.isArray(b.lineas) ? b.lineas : []).slice(-120).map((l) => String(l).slice(0, 300));
+      if (!nuevas.length) return json({ ok: true });
+      const sello = new Date().toISOString().slice(5, 19).replace("T", " ");
+      const todo = [...prev, `── ${sello} · ${String(b.ua || "").slice(0, 140)}`, ...nuevas].slice(-400);
+      await env.MEDIA.put("liam:registro", JSON.stringify(todo));
+      return json({ ok: true });
+    }
     if (p === "/api/liam/voz" && metodo === "POST") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);
       const b = await req.json().catch(() => ({}));
