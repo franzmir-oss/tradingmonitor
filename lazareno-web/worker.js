@@ -181,10 +181,10 @@ async function oidoGemini(env, bytes, tipo) {
     if (Date.now() > limite - 800) break;
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: tipo || "audio/wav", data: b64(bytes) } }, { text: "Transcribe literalmente lo que dice la persona en este audio (español de España). Devuelve solo el texto, sin comillas ni comentarios. Si no se oye a nadie hablar, devuelve un texto vacío." }] }],
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: tipo || "audio/wav", data: b64(bytes) } }, { text: "Transcribe literalmente lo que dice la persona en este audio (español de España). Contexto: habla Franz con su asistente, un robot llamado Liam (escríbelo siempre «Liam»). Devuelve solo el texto, sin comillas ni comentarios. Si no se oye a nadie hablar, devuelve un texto vacío." }] }],
           generationConfig: { maxOutputTokens: 300, temperature: 0, thinkingConfig: { thinkingLevel: "low" } } }), signal: AbortSignal.timeout(Math.max(800, limite - Date.now())) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { oidoMotor += " → gemini:" + modelo; return (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim(); }
+      if (r.ok) { oidoMotor += (oidoMotor ? " → " : "") + "gemini:" + modelo; return (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim(); }
       oidoMotor += " · gemini " + modelo + " " + r.status + ": " + String(j.error?.message || "").slice(0, 80);
       if ([401, 403].includes(r.status)) return null;
     } catch (e) { oidoMotor += " · gemini tardó"; break; }
@@ -193,12 +193,13 @@ async function oidoGemini(env, bytes, tipo) {
 }
 async function oidoLiam(env, bytes, tipo) {
   oidoMotor = "";
-  if (sinCupo()) { oidoMotor = "cloudflare sin cupo hoy"; return oidoGemini(env, bytes, tipo); }
+  // Gemini primero (≈1 s y no gasta el cupo de Cloudflare, que queda para la voz)
+  { const g = await oidoGemini(env, bytes, tipo); if (g != null) return g; }
+  if (sinCupo()) { oidoMotor += " · cloudflare sin cupo hoy"; return null; }
   // Whisper turbo (el más rápido medido: ~1,4 s); si no, Deepgram Nova-3.
-  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") { oidoMotor = "whisper-turbo"; return r.text.trim(); } } catch (e) { miraCupo(e); oidoMotor = "whisper-turbo falló: " + String(e.message || e).slice(0, 80); if (sinCupo()) return oidoGemini(env, bytes, tipo); }
+  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") { oidoMotor = "whisper-turbo"; return r.text.trim(); } } catch (e) { miraCupo(e); oidoMotor = "whisper-turbo falló: " + String(e.message || e).slice(0, 80); if (sinCupo()) return null; }
   try { const r = await env.AI.run("@cf/deepgram/nova-3", { audio: { body: new Blob([bytes]).stream(), contentType: tipo || "audio/webm" }, language: "es", smart_format: true, punctuate: true });
     const t = r?.results?.channels?.[0]?.alternatives?.[0]?.transcript; if (typeof t === "string") { oidoMotor += " → nova-3"; return t.trim(); } } catch (e) { oidoMotor += " · nova-3 falló: " + String(e.message || e).slice(0, 80); }
-  { const g = await oidoGemini(env, bytes, tipo); if (g != null) return g; }
   try { const r = await env.AI.run("@cf/openai/whisper", { audio: [...bytes] }); if (typeof r?.text === "string") return r.text.trim(); } catch {}
   return null;
 }
