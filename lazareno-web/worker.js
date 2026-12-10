@@ -233,7 +233,7 @@ async function oidoLiam(env, bytes, tipo) {
 // Voz de Gemini: la más humana. Devuelve WAV (si llega PCM en bruto le ponemos la cabecera).
 const VOCES_GEMINI = ["Puck", "Fenrir", "Achird", "Orus", "Sadachbia", "Charon"];
 const MODELOS_TTS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview"];
-let ttsFallo = "";
+let ttsFallo = ""; const ttsAgotado = {};   // modelo → hasta cuándo no insistir (cupo gratis agotado)
 function pcmAWav(pcm, rate) {
   const h = new DataView(new ArrayBuffer(44)), w = (i, x) => [...x].forEach((c, j) => h.setUint8(i + j, c.charCodeAt(0)));
   w(0, "RIFF"); h.setUint32(4, 36 + pcm.length, true); w(8, "WAVE"); w(12, "fmt "); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
@@ -245,6 +245,7 @@ async function vozGemini(env, texto, voz) {
   const limite = Date.now() + 9000; ttsFallo = "";
   for (const modelo of MODELOS_TTS) {
     if (Date.now() > limite - 1000) break;
+    if (ttsAgotado[modelo] > Date.now()) { ttsFallo += modelo + " sin cupo; "; continue; }
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
         body: JSON.stringify({ contents: [{ parts: [{ text: texto }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } } }),
@@ -257,6 +258,7 @@ async function vozGemini(env, texto, voz) {
         const rate = +(tipo.match(/rate=(\d+)/)?.[1] || 24000); return { audio: pcmAWav(bin, rate), tipo: "audio/wav", nombre: "gemini:" + voz + " - " + modelo };
       }
       ttsFallo += modelo + " " + r.status + "; ";
+      if (r.status === 429) ttsAgotado[modelo] = Date.now() + 20 * 60 * 1000;   // no vuelve a probar ese modelo en 20 min
       if ([401, 403].includes(r.status)) return null;
     } catch { ttsFallo += modelo + " tardó; "; }
   }

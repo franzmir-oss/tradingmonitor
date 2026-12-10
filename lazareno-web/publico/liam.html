@@ -560,7 +560,9 @@ addEventListener("keydown", (e) => { if (e.code === "Space" && document.activeEl
 const h = new Date().getHours(), saludo = h < 13 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches";
 const bienvenida = historia.length ? `${saludo}, Franz. Aquí sigo. ¿Seguimos donde lo dejamos?` : `${saludo}, Franz. Soy Liam. Te escucho, háblame cuando quieras.`;
 let sonidoListo = false;
-const activaSonido = () => { if (sonidoListo) return; sonidoListo = true; audio(); preparaAcuses(); };
+// iPhone: la voz del sistema solo suena si se «estrena» en un toque; así, si se acaba el cupo de la voz buena, Liam sigue hablando.
+const activaSonido = () => { if (sonidoListo) return; sonidoListo = true; audio(); preparaAcuses();
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} };
 addEventListener("pointerdown", activaSonido, { capture: true });
 addEventListener("keydown", activaSonido, { capture: true });
 setTimeout(async () => {
