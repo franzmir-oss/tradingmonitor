@@ -170,20 +170,43 @@ async function audioDe(r) {
   return null;
 }
 const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
-let oidoMotor = "";
+let oidoMotor = "", sinCupoHasta = 0;
+// Cupo gratis diario de la IA de Cloudflare agotado: no insistimos hasta la medianoche UTC.
+const sinCupo = () => Date.now() < sinCupoHasta;
+const miraCupo = (e) => { if (/4006|daily free allocation/i.test(String(e?.message || e))) { const d = new Date(); sinCupoHasta = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1); } };
+async function oidoGemini(env, bytes, tipo) {
+  if (!env.GEMINI_API_KEY) return null;
+  const limite = Date.now() + 6000;
+  for (const modelo of MODELOS_GEMINI(env)) {
+    if (Date.now() > limite - 800) break;
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: tipo || "audio/wav", data: b64(bytes) } }, { text: "Transcribe literalmente lo que dice la persona en este audio (español de España). Devuelve solo el texto, sin comillas ni comentarios. Si no se oye a nadie hablar, devuelve un texto vacío." }] }],
+          generationConfig: { maxOutputTokens: 300, temperature: 0, thinkingConfig: { thinkingLevel: "low" } } }), signal: AbortSignal.timeout(Math.max(800, limite - Date.now())) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { oidoMotor += " → gemini:" + modelo; return (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim(); }
+      oidoMotor += " · gemini " + modelo + " " + r.status + ": " + String(j.error?.message || "").slice(0, 80);
+      if ([401, 403].includes(r.status)) return null;
+    } catch (e) { oidoMotor += " · gemini tardó"; break; }
+  }
+  return null;
+}
 async function oidoLiam(env, bytes, tipo) {
   oidoMotor = "";
+  if (sinCupo()) { oidoMotor = "cloudflare sin cupo hoy"; return oidoGemini(env, bytes, tipo); }
   // Whisper turbo (el más rápido medido: ~1,4 s); si no, Deepgram Nova-3.
-  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") { oidoMotor = "whisper-turbo"; return r.text.trim(); } } catch (e) { oidoMotor = "whisper-turbo falló: " + String(e.message || e).slice(0, 80); }
+  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") { oidoMotor = "whisper-turbo"; return r.text.trim(); } } catch (e) { miraCupo(e); oidoMotor = "whisper-turbo falló: " + String(e.message || e).slice(0, 80); if (sinCupo()) return oidoGemini(env, bytes, tipo); }
   try { const r = await env.AI.run("@cf/deepgram/nova-3", { audio: { body: new Blob([bytes]).stream(), contentType: tipo || "audio/webm" }, language: "es", smart_format: true, punctuate: true });
     const t = r?.results?.channels?.[0]?.alternatives?.[0]?.transcript; if (typeof t === "string") { oidoMotor += " → nova-3"; return t.trim(); } } catch (e) { oidoMotor += " · nova-3 falló: " + String(e.message || e).slice(0, 80); }
+  { const g = await oidoGemini(env, bytes, tipo); if (g != null) return g; }
   try { const r = await env.AI.run("@cf/openai/whisper", { audio: [...bytes] }); if (typeof r?.text === "string") return r.text.trim(); } catch {}
   return null;
 }
 async function vozLiam(env, texto, pide) {
+  if (sinCupo()) return null;
   const orden = pide && VOCES_LIAM.includes(pide) ? [pide, ...VOCES_LIAM.filter((x) => x !== pide)] : VOCES_LIAM;
   for (const speaker of orden) {
-    try { const a = await audioDe(await env.AI.run("@cf/deepgram/aura-2-es", { text: texto, speaker })); if (a && a.length > 800) return { audio: a, tipo: "audio/mpeg", nombre: "aura-2-es:" + speaker }; } catch {}
+    try { const a = await audioDe(await env.AI.run("@cf/deepgram/aura-2-es", { text: texto, speaker })); if (a && a.length > 800) return { audio: a, tipo: "audio/mpeg", nombre: "aura-2-es:" + speaker }; } catch (e) { miraCupo(e); if (sinCupo()) return null; }
   }
   try { const a = await audioDe(await env.AI.run("@cf/myshell-ai/melotts", { prompt: texto, lang: "es" })); if (a && a.length > 800) return { audio: a, tipo: "audio/mpeg", nombre: "melotts" }; } catch {}
   return null;
@@ -549,8 +572,12 @@ export default {
       const b = await req.json().catch(() => ({}));
       const texto = String(b.texto || "").trim().slice(0, 700);
       if (!texto) return json({ error: "Sin texto" }, 400);
+      const clave = new Request("https://liam.cache/voz/" + encodeURIComponent(String(b.voz || "")) + "/" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)))].map((x) => x.toString(16).padStart(2, "0")).join(""));
+      const guardada = await caches.default.match(clave).catch(() => null);
+      if (guardada) return new Response(guardada.body, { headers: { "content-type": guardada.headers.get("content-type"), "cache-control": "no-store", "x-liam-voz": (guardada.headers.get("x-liam-voz") || "") + " (guardada)" } });
       const v = await vozLiam(env, texto, b.voz);
-      if (!v) return json({ error: "Sin voz" }, 503);
+      if (!v) return json({ error: sinCupo() ? "Sin cupo de voz hoy" : "Sin voz" }, 503);
+      ctx.waitUntil?.(caches.default.put(clave, new Response(v.audio.slice ? v.audio.slice(0) : v.audio, { headers: { "content-type": v.tipo, "x-liam-voz": v.nombre, "cache-control": "public, max-age=2592000" } })).catch(() => {}));
       return new Response(v.audio, { headers: { "content-type": v.tipo, "cache-control": "no-store", "x-liam-voz": v.nombre } });
     }
     // ── Portal de cada cliente ──
