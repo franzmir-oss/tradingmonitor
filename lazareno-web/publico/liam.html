@@ -69,8 +69,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel .lin b{font-weight:600;color:var(--ink);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .panel .borra{margin-top:10px;width:100%;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px}
 /* llamada (dentro del estudio): botones arriba y modo bolita */
-.llam{display:none;width:38px;height:38px;border:0;border-radius:50%;place-items:center;background:var(--suave);color:#55555e}
-body.enllamada .llam{display:grid}.llam.cuelga{background:#e5484d;color:#fff}
+.llam{display:grid;height:38px;min-width:38px;border:0;border-radius:99px;place-items:center;background:var(--suave);color:#55555e}
+#minimiza{display:flex;gap:4px;align-items:center;padding:0 12px 0 9px;font-size:13px;font-weight:600}
+.tirador{position:fixed;top:calc(4px + env(safe-area-inset-top));left:50%;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:#d4d4da;z-index:5}
+body.mini .tirador{display:none}.llam.cuelga{background:#e5484d;color:#fff}
 .pill{display:none}
 body.mini .app{background:#fff}
 body.mini .top,body.mini .mandos,body.mini #motas,body.mini .aros,body.mini .sombra,body.mini .panel{display:none!important}
@@ -91,11 +93,12 @@ body.enllamada .marca small{display:none}
 </head>
 <body>
 <div class="app">
+ <div class="tirador" aria-hidden="true"></div>
  <header class="top">
   <div class="marca">Liam <small>Franz Mir Studio</small></div>
   <div style="display:flex;align-items:center;gap:8px">
    <span class="estado" id="estado"><i></i><span id="estado-t">En reposo</span></span>
-   <button class="llam" id="minimiza" aria-label="Minimizar (seguir usando el estudio)" title="Minimizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+   <button class="llam" id="minimiza" aria-label="Minimizar (seguir usando el estudio)" title="Minimizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>Minimizar</button>
    <button class="llam cuelga" id="cuelga" aria-label="Colgar" title="Colgar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-3.6 0-7 1.1-9.4 3.1-.5.4-.6 1.2-.2 1.7l1.6 2c.4.5 1.1.6 1.6.3l2.3-1.4c.4-.3.6-.8.5-1.3l-.4-1.6c2.5-.8 5.5-.8 8 0l-.4 1.6c-.1.5.1 1 .5 1.3l2.3 1.4c.5.3 1.2.2 1.6-.3l1.6-2c.4-.5.3-1.3-.2-1.7C19 10.1 15.6 9 12 9z"/></svg></button>
    <button class="ajustes" id="ajustes" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
@@ -424,8 +427,14 @@ function paraGrabar(enviar, aviso) {
 }
 
 // ── Botones ──
-$("#minimiza").onclick = () => pide("mini");
-$("#cuelga").onclick = colgar;
+const minimiza = () => { if (LLAMADA) return pide("mini"); callaYa(); cierraMicro(); envíaRegistro(); sessionStorage.setItem("liam-llamada", "1"); sessionStorage.setItem("liam-modo", "mini"); location.href = "/crm"; };
+$("#minimiza").onclick = minimiza;
+$("#cuelga").onclick = () => { colgar(); if (!LLAMADA) location.href = "/crm"; };
+// Deslizar hacia arriba = minimizar
+let toque = null;
+addEventListener("touchstart", (e) => { if (mini || e.touches.length !== 1 || e.target.closest("input,#panel")) return; toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
+addEventListener("touchend", (e) => { if (!toque) return; const t = e.changedTouches[0], dy = t.clientY - toque.y, dx = Math.abs(t.clientX - toque.x), dt = Date.now() - toque.t; toque = null;
+  if (dy < -90 && dx < Math.abs(dy) * .6 && dt < 900) { apunta("deslizado: minimizar"); minimiza(); } }, { passive: true });
 $("#p-cuelga").onclick = colgar;
 $("#p-grande").onclick = $("#p-abre").onclick = $("#escena").onclick = () => { if (mini) pide("grande"); };
 $("#p-mute").onclick = () => { $("#mic").click(); $("#p-mute").classList.toggle("mute", silenciado); $("#p-mute").innerHTML = silenciado ? ICO_OFF.replace(/30/g, "18") : ICO_MIC.replace(/30/g, "18"); };
