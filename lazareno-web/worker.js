@@ -608,8 +608,8 @@ export default {
       const b = await req.json().catch(() => ({}));
       const texto = String(b.texto || "").trim().slice(0, 700);
       if (!texto) return json({ error: "Sin texto" }, 400);
-      const clave = new Request("https://liam.cache/voz/" + encodeURIComponent(String(b.voz || "")) + "/" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)))].map((x) => x.toString(16).padStart(2, "0")).join(""));
-      const kvClave = "voz2:" + clave.url.split("/voz/")[1];
+      const clave = new Request("https://liam.cache/voz2/" + encodeURIComponent(String(b.voz || "")) + "/" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)))].map((x) => x.toString(16).padStart(2, "0")).join(""));
+      const kvClave = "voz2:" + clave.url.split("/voz2/")[1];
       if (texto.length <= 90) { const g = await env.MEDIA.getWithMetadata(kvClave, { type: "arrayBuffer" }).catch(() => null); if (g?.value) return new Response(g.value, { headers: { "content-type": g.metadata?.tipo || "audio/wav", "cache-control": "no-store", "x-liam-voz": (g.metadata?.nombre || "") + " (guardada)" } }); }
       const guardada = await caches.default.match(clave).catch(() => null);
       if (guardada) return new Response(guardada.body, { headers: { "content-type": guardada.headers.get("content-type"), "cache-control": "no-store", "x-liam-voz": (guardada.headers.get("x-liam-voz") || "") + " (guardada)" } });
