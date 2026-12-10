@@ -110,7 +110,7 @@ async function gemini(env, system, messages, max = 400, imagen = null, audio = n
   const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   if (imagen) contents.at(-1).parts.unshift({ inline_data: { mime_type: "image/jpeg", data: imagen } });
   if (audio) contents.at(-1).parts.unshift({ inline_data: { mime_type: "audio/wav", data: audio } });
-  const limite = Date.now() + 5000;   // como mucho 5 s en total; si no, contesta la IA de Cloudflare
+  const limite = Date.now() + (max > 500 ? 15000 : 5000);   // charla de Liam: 5 s como mucho; textos largos: 15 s
   for (const modelo of MODELOS_GEMINI(env)) {
     if (Date.now() > limite - 800) break;
     for (const pensar of PENSAR_GEMINI) {
@@ -139,6 +139,11 @@ async function ia(env, { system = "", messages, imagen = null, max = 1500 }) {
     if (r.ok) { iaUltima = "claude"; return j.content.map((b) => b.text || "").join(""); }
     // Sin saldo, clave mal o servicio caído: sigue con la IA gratuita de Cloudflare.
     if (![401, 402, 403, 429].includes(r.status) && r.status < 500) throw new Error(j?.error?.message || "ia");
+  }
+  // Gemini: entiende fotos y fotogramas de vídeo, rápido y gratis
+  if (env.GEMINI_API_KEY) {
+    const g = await gemini(env, (system ? system + "\n\n" : "") + "Respondes siempre en español de España.", messages, Math.max(max, 900), imagen).catch(() => null);
+    if (g?.texto) { iaUltima = "gemini:" + g.modelo; return g.texto; }
   }
   const sis = (system ? system + "\n\n" : "") + "Respondes siempre en español de España.";
   if (imagen && messages.length === 1) {

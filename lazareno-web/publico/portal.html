@@ -215,6 +215,10 @@ body.admin #ayuda{bottom:max(84px,env(safe-area-inset-bottom))}
 .ed label{display:grid;gap:6px;font-weight:700;margin-bottom:12px}
 .sync{border:2px solid var(--fresa)}
 .chat{display:grid;gap:10px;margin-top:12px;max-height:520px;overflow:auto}.chat:empty{display:none}
+.desc-cab{display:flex;gap:12px;align-items:center;margin-bottom:12px}.desc-cab img{width:48px;height:48px;border-radius:50%;background:#590218;object-fit:cover;flex:none}.desc-cab h3{margin:0}.desc-cab .note{margin:2px 0 0}
+.desc-l{display:block;margin-top:14px;font-weight:600;font-size:15px}.desc-l small{font-weight:400;opacity:.7}
+.desc-ya{width:100%;justify-content:center;font-size:17px;min-height:52px;margin-top:6px}
+.desc-ret{margin-top:10px}
 .bub{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
 .bub.yo{justify-self:end;background:var(--fresa);color:#fff;border-bottom-right-radius:4px}
 .bub.ia{justify-self:start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px;position:relative;margin-left:40px}
@@ -467,15 +471,17 @@ body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:n
     <div class="row"><button class="sm" data-copy="all">Copiar todo</button><button class="sm" data-copy="cap">Solo texto</button><button class="sm" data-copy="hash">Solo hashtags</button></div>
    </div>
    <div class="panel">
-    <div class="liam"><div class="liam-tip" id="liam-tip" aria-live="polite"></div><div class="liam-rb" id="liam-rb"></div><div class="liam-dice"><b>¿En qué te puedo ayudar?</b><span>Háblame y te pongo la descripción.</span></div></div>
-    <div class="liam-ej" id="liam-ej"></div>
-    <button class="liam-mic" id="liam-mic" type="button"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="liam-mic-t">Toca y háblame</span></button>
-    <p class="liam-oye" id="liam-oye" aria-live="polite"></p>
-    <div class="chat" id="chat" aria-live="polite"></div>
-    <div class="row" style="align-items:flex-start;margin-top:10px;flex-wrap:nowrap"><textarea id="my" placeholder="…o escríbemelo aquí"></textarea><button class="mic" id="mic" aria-label="Dictar por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <div class="desc-cab"><img src="/robot-ia.png?v=1" alt=""><div><h3>Descripción para redes</h3><p class="note">Liam mira tu reel o foto y te escribe la descripción lista para copiar.</p></div></div>
+    <div hidden><div class="liam"><div class="liam-tip" id="liam-tip"></div><div class="liam-rb" id="liam-rb"></div><div class="liam-dice"><b></b><span></span></div></div><div class="liam-ej" id="liam-ej"></div><button class="liam-mic" id="liam-mic" type="button"><span id="liam-mic-t"></span></button><p class="liam-oye" id="liam-oye"></p></div>
+    <label class="desc-l" for="my">¿Quieres contarle algo? <small>(opcional)</small></label>
+    <div class="row" style="align-items:flex-start;margin-top:6px;flex-wrap:nowrap"><textarea id="my" placeholder="Ej.: «Es nuestra tarta de fresa nueva, este sábado hay oferta»"></textarea><button class="mic" id="mic" hidden aria-label="Dictar por voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <label class="desc-l">¿Dónde lo vas a publicar?</label>
     <div class="chips" id="plat" aria-label="Red social"><button aria-pressed="true">Instagram</button><button aria-pressed="false">TikTok</button><button aria-pressed="false">Facebook</button><button aria-pressed="false">Google</button></div>
+    <label class="desc-l">¿Qué tono?</label>
     <div class="chips" id="tone" aria-label="Tono"><button aria-pressed="true">Cercano</button><button aria-pressed="false">Elegante</button><button aria-pressed="false">Divertido</button><button aria-pressed="false">Promoción</button></div>
-    <div class="row"><button class="btn ai" id="improve">Enviar</button><button class="sm" id="chat-new">Empezar de nuevo</button><button class="sm" id="save-mine">Guardar lo escrito tal cual</button></div>
+    <div class="row"><button class="btn ai desc-ya" id="improve">✨ Escribir descripción</button></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="row desc-ret" id="desc-ret" hidden><button class="sm" data-ret="Hazlo más corto">Más corto</button><button class="sm" data-ret="Dame otra versión distinta">Otra versión</button><button class="sm" data-ret="Sin emojis">Sin emojis</button><button class="sm" id="chat-new">Empezar de nuevo</button><button class="sm" id="save-mine" hidden>Guardar lo escrito tal cual</button></div>
     <div id="opts" aria-live="polite"></div>
    </div>
    <div class="panel ig-p" id="d-ig" hidden></div>
@@ -587,6 +593,24 @@ const pick=id=>S.media.find(m=>m.id===id);
 const prevText=t=>{const c=$('#d-media .cap');if(c)c.textContent=t};
 /* Liam: mira la pieza y dice solo qué es («Tosta de salmón»), sin descripción. */
 const TIPO={video:'Reel',foto:'Foto',carrusel:'Carrusel'};
+/* Lo que ve la IA: en un reel, 4 momentos del vídeo en una cuadrícula (en orden); en un carrusel, sus primeras fotos; en una foto, la foto. */
+const cuadricula=async fuentes=>{const n=fuentes.length;if(!n)return '';const col=n>1?2:1,fil=Math.ceil(n/col),W=384;
+ const ims=fuentes.map(f=>({w:f.videoWidth||f.naturalWidth||f.width,h:f.videoHeight||f.naturalHeight||f.height,f}));const H=Math.round(W*ims[0].h/ims[0].w)||W;
+ const c=document.createElement('canvas');c.width=W*col;c.height=H*fil;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ ims.forEach((o,i)=>{const k=Math.max(W/o.w,H/o.h),w=o.w*k,h=o.h*k;x.save();x.beginPath();x.rect((i%col)*W,Math.floor(i/col)*H,W,H);x.clip();x.drawImage(o.f,(i%col)*W+(W-w)/2,Math.floor(i/col)*H+(H-h)/2,w,h);x.restore();
+  if(n>1){x.fillStyle='rgba(0,0,0,.6)';x.fillRect((i%col)*W+6,Math.floor(i/col)*H+6,26,22);x.fillStyle='#fff';x.font='bold 15px sans-serif';x.fillText(String(i+1),(i%col)*W+14,Math.floor(i/col)*H+23)}});
+ return c.toDataURL('image/jpeg',.78).split(',')[1]};
+const fotogramas=S.fotogramas=async m=>{if(m._frames)return m._frames;
+ try{
+  if(m.kind==='video'){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';v.src=blob(m.assetId);
+   await Promise.race([new Promise((ok,ko)=>{v.onloadedmetadata=ok;v.onerror=ko}),new Promise((_,ko)=>setTimeout(()=>ko(new Error('tarda')),8000))]);
+   const d=v.duration||0,marcas=(d>2?[.12,.37,.62,.87].map(k=>k*d):[0]),fot=[];
+   for(const t of marcas){await Promise.race([new Promise(ok=>{v.onseeked=ok;v.currentTime=t}),new Promise((_,ko)=>setTimeout(()=>ko(new Error('tarda')),5000))]);
+    const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);fot.push(c)}
+   v.removeAttribute('src');v.load();return m._frames={imagen:await cuadricula(fot),tipo:'fotogramas',n:fot.length}}
+  if(m.kind==='carrusel'&&m.assets?.length>1){const fot=[];for(const a of m.assets.slice(0,4)){const im=new Image();im.src=blob(a.assetId);await im.decode();fot.push(im)}return m._frames={imagen:await cuadricula(fot),tipo:'carrusel',n:fot.length}}
+ }catch(e){}
+ return {imagen:await fotoMini(m).catch(()=>''),tipo:'foto',n:1}};
 const fotoMini=S.fotoMini=async m=>{if(m._mini)return m._mini;const id=m.kind==='video'?m.posterId:(m.posterId||m.assetId||m.fotos?.[0]?.assetId);if(!id)return '';
  try{const im=new Image();im.src=blob(id);await im.decode();const k=Math.min(1,512/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return m._mini=c.toDataURL('image/jpeg',.8).split(',')[1]}catch{return ''}};
 const EJ_DESC=(location.pathname.split('/')[2]||'')==='lazareno'
@@ -660,7 +684,7 @@ let tipN=0,tipT=null;const tip=$('#liam-tip');
 const ciclo=()=>{clearTimeout(tipT);if(!$('#ov-det').classList.contains('on')){tip.classList.remove('on');return}
  if(listening||$('#chat .think')){tip.classList.remove('on');tipT=setTimeout(ciclo,2000);return}
  tip.textContent=TIPS[tipN++%TIPS.length];tip.classList.add('on');tipT=setTimeout(()=>{tip.classList.remove('on');tipT=setTimeout(ciclo,2600)},5200)};
-S.liamHola=()=>{tipN=0;clearTimeout(tipT);tip.classList.remove('on');tipT=setTimeout(ciclo,2800);const l=liamRb();if(!l)return;setTimeout(()=>{l.saluda();l.habla(true);setTimeout(()=>l.habla(false),2200)},400)};
+S.liamHola=()=>{return;tipN=0;clearTimeout(tipT);tip.classList.remove('on');tipT=setTimeout(ciclo,2800);const l=liamRb();if(!l)return;setTimeout(()=>{l.saluda();l.habla(true);setTimeout(()=>l.habla(false),2200)},400)};
 lmic.onclick=()=>{if(!S.dict){$('#my').focus();return}if(listening){stopMic();return}porVoz=true;loye.textContent='Te escucho… 👂';liamRb()?.feliz(3);mic.onclick()};
 const enviaVoz=()=>{if(!porVoz)return;porVoz=false;setTimeout(()=>{if($('#my').value.trim()){loye.textContent='';S.enviar?.()}else loye.textContent='No te he oído bien. Toca el micrófono y vuelve a probar.'},250)};
 new MutationObserver(()=>{const on=mic.classList.contains('on');lmic.classList.toggle('on',on);$('#liam-mic-t').textContent=on?'Te escucho… toca para terminar':'Toca y háblame';if(!on)enviaVoz()}).observe(mic,{attributes:true,attributeFilter:['class']});
@@ -902,25 +926,26 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  const pintaChat=()=>{const opts=[];$('#chat').innerHTML=S.chat.map(m=>{if(m.role==='user')return `<div class="bub yo">${esc(m.content)}</div>`;
    let h=`<div class="bub ia">${esc(m.respuesta||'')}`;if(m.texto){const i=opts.push({texto:m.texto,hashtags:m.hashtags||''})-1;h+=`<div class="opt"><div class="txt">${esc(m.texto)}</div>${m.hashtags?`<div class="hash">${esc(m.hashtags)}</div>`:''}<div class="row" style="margin-top:10px"><button class="sm" data-oc="${i}">Copiar</button><button class="sm" data-os="${i}">Guardar versión</button></div></div>`}
    return h+'</div>'}).join('');S.opts=opts;$('#chat').scrollTop=1e9};
- S.resetChat=()=>{S.chat=[];$('#chat').innerHTML='';$('#opts').innerHTML=''};
+ S.resetChat=()=>{S.chat=[];$('#chat').innerHTML='';$('#opts').innerHTML='';$('#desc-ret')&&($('#desc-ret').hidden=true);$('#improve')&&($('#improve').textContent='✨ Escribir descripción')};
  $('#chat-new').onclick=()=>S.resetChat();
  const pideJSON=t=>{try{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw 0;return JSON.parse(t.slice(a,b+1))}catch{return {respuesta:t.trim()}}};
  const enviar=async()=>{const m=S.cur,txt=$('#my').value.trim();if(!m)return;if(!txt&&S.chat.length){$('#my').focus();return}
   const plat=chip('#plat'),tone=chip('#tone'),btn=$('#improve');
-  S.chat.push({role:'user',content:txt||'Escríbenos tú un texto para esta pieza.'});$('#my').value='';pintaChat();
+  S.chat.push({role:'user',content:txt||'Escríbeme la descripción de esta pieza.'});$('#desc-ret').hidden=true;$('#my').value='';pintaChat();
   $('#chat').insertAdjacentHTML('beforeend','<div class="bub ia escribiendo"><span class="think"></span><span class="pluma">✍️</span> <b>Estoy escribiendo tu descripción…</b><small id="esc-paso">Un momento, enseguida la tienes.</small></div>');{const pasos=['Leyendo lo que me has dicho…','Mirando tu '+(m.kind==='video'?'reel':'foto')+'…','Dándole el toque final…'];let k=0;const t=setInterval(()=>{const e=$('#esc-paso');if(!e){clearInterval(t);return}e.textContent=pasos[k++%pasos.length]},1800)}$('#chat').scrollTop=1e9;btn.disabled=true;
-  const sistema=`Eres Liam, el asistente del estudio, conversando con los propietarios del negocio como un compañero creativo en un chat. Pieza: ${m.kind==='video'?'reel de vídeo':m.kind==='carrusel'?'carrusel de fotos':'foto'}${m.nombre?' de «'+m.nombre+'»':''}. ${m.nombre?'':'Te adjunto la imagen: úsala para que el texto encaje con lo que se ve.'}
+  const vis=await S.fotogramas(m).catch(()=>({imagen:'',tipo:'foto'})),imagen=vis.imagen||'';
+  const sistema=`Eres Liam, el asistente del estudio, conversando con los propietarios del negocio como un compañero creativo en un chat. Pieza: ${m.kind==='video'?'reel de vídeo':m.kind==='carrusel'?'carrusel de fotos':'foto'}${m.nombre?' de «'+m.nombre+'»':''}. ${vis.tipo==='fotogramas'?'Te adjunto '+vis.n+' momentos del reel en una cuadrícula numerada en orden (1 = principio, '+vis.n+' = final): entiende qué pasa en el vídeo (qué se prepara, qué se muestra, cómo acaba) y que el texto cuente eso.':vis.tipo==='carrusel'?'Te adjunto las primeras fotos del carrusel numeradas en orden: que el texto encaje con lo que se ve.':'Te adjunto la imagen: que el texto encaje con lo que se ve.'} No describas la imagen como «en la imagen se ve…»: escribe el post como lo publicaría el negocio.
 Red social elegida: ${plat}. Tono elegido: ${tone}. ${plat==='TikTok'?'TikTok: corto, directo y con gancho.':plat==='Google'?'Google Business: sin hashtags, 2-3 frases.':plat==='Facebook'?'Facebook: algo más narrativo, pocos hashtags.':'Instagram: 2-4 frases y como máximo 4 hashtags, separados del texto.'}
 LA IDEA DE ELLOS MANDA: lo que escriben o dictan es la idea central del post. Tu trabajo es AMPLIFICARLA y MEJORARLA, nunca sustituirla: conserva su mensaje, su intención, sus datos, sus palabras clave y el orden de lo que es importante para ellos. Mejora la redacción, añade un gancho en la primera línea, frases claras, emojis según el tono y una llamada a la acción, y los hashtags. Si su idea choca con lo que tú propondrías, gana SIEMPRE su idea. Si ya traen un texto casi hecho, púlelo con cambios mínimos y respeta su voz. Tus sugerencias extra van solo en «respuesta», como propuesta opcional, nunca metidas en el texto sin que lo pidan.
 Cómo conversar: entiende lo que quieren aunque lo digan dictado, con muletillas o a medias. Usa SUS nombres de productos y servicios (si dicen cómo se llama algo, ese es el nombre; si no lo dicen, no le pongas nombre: descríbelo). Si les falta algo esencial, pregunta UNA sola cosa breve; si no, dales ya el texto listo para copiar y pegar. Si piden cambios («más corto», «sin emojis», «di que es el sábado»), rehaz el texto aplicándolos. No inventes precios, fechas, promociones ni datos.
 Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","texto":"el post completo listo para copiar, o vacío si aún preguntas","hashtags":"hashtags o vacío"}`;
-  const imagen=m.nombre?'':await S.fotoMini(m).catch(()=>'');
   try{const r=await api('POST','/api/ia',{sistema,imagen,messages:S.chat.map(x=>({role:x.role,content:x.role==='user'?x.content:[x.respuesta,x.texto,x.hashtags].filter(Boolean).join('\n\n')}))});
    const j=pideJSON(r.text),sh=sinHash(j.texto);S.chat.push({role:'assistant',respuesta:String(j.respuesta||''),texto:sh.texto,hashtags:h4(String(j.hashtags||'')+' '+sh.tags)});
    if(sh.texto)prevText(sh.texto)}
   catch(e){S.chat.push({role:'assistant',respuesta:'No me ha llegado bien. ¿Me lo repetís?'})}
-  btn.disabled=false;pintaChat()};
+  btn.disabled=false;pintaChat();$('#desc-ret').hidden=!S.chat.length;$('#improve').textContent=S.chat.length?'✨ Enviar':'✨ Escribir descripción'};
  $('#improve').onclick=enviar;S.enviar=enviar;
+ $('#desc-ret').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if(!b)return;$('#my').value=b.dataset.ret;enviar()});
  $('#my').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();enviar()}});
  /* ── carruseles ── */
  S.carrDet=m=>{if(m.kind!=='carrusel')return;const l=m.assets?.length?m.assets:[{assetId:m.assetId}];
