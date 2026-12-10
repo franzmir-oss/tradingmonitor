@@ -153,8 +153,7 @@ body.mini .vista{display:none!important}
 <div class="destello" id="destello"></div>
 <div class="aprende" id="aprende"></div>
 <div class="panel" id="panel">
- <h4>Voz de Liam</h4>
- <div class="voces" id="voces"></div>
+ <div class="voces" id="voces" hidden></div>
  <div class="lin"><span>Voz usada</span><b id="d-voz">—</b></div>
  <div class="lin"><span>IA</span><b id="d-ia">—</b></div>
  <div class="lin"><span>Entenderte</span><b id="d-oido">—</b></div>
@@ -172,7 +171,7 @@ body.mini .vista{display:none!important}
 const $ = (s) => document.querySelector(s);
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const VOCES = [["g:Puck", "Puck · alegre"], ["g:Fenrir", "Fenrir · enérgico"], ["g:Achird", "Achird · cercano"], ["g:Sadachbia", "Sadachbia · vivo"], ["g:Orus", "Orus · firme"], ["aquila", "Áquila · rápida"]];
-let voz = localStorage.getItem("liam-voz3") || "g:Puck";
+let voz = "g:Puck";   // la voz que le gusta a Franz: fija
 const VIVEZA = 1.06; // un pelín más rápido y agudo: suena más contento
 let historia = (() => { try { return JSON.parse(localStorage.getItem("liam-historia") || "[]"); } catch { return []; } })();
 let L = null, estado = "reposo", manos = true, silenciado = false, mudos = 0, turno = 0, nivelVoz = 0, ultimaAccion = Date.now(), dormido = false;
@@ -260,7 +259,7 @@ const callaYa = () => { turno++; envolvente = null; try { fuente && fuente.stop(
 
 async function pideVoz(texto, callado) {
   const r = await fetch("/api/liam/voz", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ texto, voz }) });
-  if (!r.ok) throw new Error("voz " + r.status);
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error("voz " + r.status + " " + (j.error || "") + " " + (j.detalle || "")); }
   if (!callado) $("#d-voz").textContent = r.headers.get("x-liam-voz") || "—";
   return audio().decodeAudioData(await r.arrayBuffer());
 }
@@ -297,21 +296,22 @@ const frases0 = (t) => (t.match(/[^.!?¿¡…]*(?:[¿¡][^?!]*[?!]|[^.!?…]+[.!
 const frases = (t) => { const f = frases0(t); if (f.length && f[0].length > 70) { const k = f[0].indexOf(", ", 18); if (k > 0 && k < 70) f.splice(0, 1, f[0].slice(0, k + 1), f[0].slice(k + 2)); }
   return voz.startsWith("g:") && f.length > 2 ? [f[0], f.slice(1).join(" ")] : f; };
 async function dice(texto, alSonar) {
-  const mio = ++turno; const fs = frases(texto); if (!fs.length) return;
+  const mio = ++turno; const fs = frases(texto); if (!fs.length) return; ultimoDicho = texto;
   if (grab) paraGrabar(false, " ");
   pon("habla"); corte.desde = performance.now(); corte.eco = 0;
-  const audios = fs.map((f) => pideVoz(f).catch(() => null));   // todas a la vez; suenan en orden
+  const tv = performance.now();
+  const audios = fs.map((f, i) => pideVoz(f).then((b) => { apunta("voz", i, Math.round(performance.now() - tv) + "ms", $("#d-voz").textContent.slice(0, 40)); return b; }).catch((e) => { apunta("voz falló", i, String(e.message || e).slice(0, 160)); return null; }));   // todas a la vez; suenan en orden
   for (let i = 0; i < fs.length; i++) {
     if (mio !== turno) return;
     const b = await audios[i];
     if (mio !== turno) return;
     if (/!/.test(fs[i]) && L && Math.random() < .5) L.salta();
     if (i === 0 && alSonar) alSonar();
-    if (b) { subtitula(fs[i], b.duration / VIVEZA, mio); await reproduce(b, mio); }
+    if (b) { subtitula(fs[i], b.duration / VIVEZA, mio); corte.desde = performance.now(); corte.eco = 0; await reproduce(b, mio); }
     else { subtitula(fs[i], fs[i].length / 14, mio); await diSistema(fs[i], mio); }
   }
   if (mio !== turno) return;
-  pon("reposo"); ultimaAccion = Date.now();
+  pon("reposo"); ultimaAccion = Date.now(); charlaHasta = Date.now() + 12000;
   if (manos) setTimeout(() => { if (estado === "reposo" && mio === turno) escucha(); }, 350);
 }
 
@@ -380,17 +380,20 @@ async function abreMicro() {
   audio();
   apunta("micro abierto en", Math.round(performance.now() - t) + "ms", "micAc:", micAc.state, micAc.sampleRate, "ac:", ac?.state);
 }
-let cierreMicro = 0, ruidoBase = .004, corte = { desde: 0, voz: 0, eco: 0 };
+let cierreMicro = 0, ruidoBase = .004, corte = { desde: 0, voz: 0, eco: 0, ratio: .12 }, ultimoDicho = "", charlaHasta = 0;
+const envAhora = () => { if (!envolvente || !ac) return 0; const k = Math.floor((ac.currentTime - envolvente.t0) * VIVEZA * 50); let m = 0; for (let j = k - 6; j <= k + 2; j++) if (j >= 0 && j < envolvente.v.length) m = Math.max(m, envolvente.v[j]); return m; };
 setInterval(() => {
   if (estado !== "habla" || !micAnal || silenciado || grab) { corte.voz = 0; return; }
   const ahora = performance.now(); if (!corte.desde) corte.desde = ahora;
   micAnal.getFloatTimeDomainData(micBuf); let q = 0; for (let i = 0; i < micBuf.length; i++) q += micBuf[i] * micBuf[i];
   const v = Math.sqrt(q / micBuf.length);
-  // Los primeros 0,5 s miden cuánto de su propia voz se cuela por el micro (eco); para cortarle hay que hablar claramente por encima.
-  if (ahora - corte.desde < 500) { corte.eco = Math.max(corte.eco * .98, v); return; }
-  const umbral = Math.max(.025, ruidoBase * 5 + .01, corte.eco * 2.2);
-  if (v > umbral) { if (!corte.voz) corte.voz = ahora; if (ahora - corte.voz > 260 && ahora - corte.desde > 500) { apunta("me interrumpes", +v.toFixed(4), "umbral", +umbral.toFixed(4)); corte.voz = 0; corte.desde = 0; callaYa(); pon("reposo"); if (L) { L.habla(false); L.mira(0, .1, 2); } escucha(true); } }
-  else if (corte.voz && ahora - corte.voz > 120) corte.voz = 0;
+  // Los primeros 0,7 s de cada frase aprenden cuánto de su propia voz se cuela por los altavoces (eco).
+  const env = envAhora();
+  if (ahora - corte.desde < 700) { corte.eco = Math.max(corte.eco * .98, v); if (env > .25) corte.ratio = Math.max(corte.ratio * .97, v / env); return; }
+  // Para cortarle hay que hablar claramente más alto que el eco de su voz en ese instante.
+  const umbral = Math.max(.06, ruidoBase * 6 + .02, corte.eco * 2.5, corte.ratio * env * 2.2 + .03);
+  if (v > umbral) { if (!corte.voz) corte.voz = ahora; if (ahora - corte.voz > 380) { apunta("me interrumpes", +v.toFixed(4), "umbral", +umbral.toFixed(4)); corte.voz = 0; corte.desde = 0; callaYa(); pon("reposo"); if (L) { L.habla(false); L.mira(0, .1, 2); } escucha(true); } }
+  else if (corte.voz && ahora - corte.voz > 150) corte.voz = 0;
 }, 40);
 function sueltaMicro() { clearTimeout(cierreMicro); }   // el micro queda abierto siempre, salvo que lo silencies
 function cierraMicro() { try { micStream && micStream.getTracks().forEach((t) => t.stop()); } catch {} try { micProc && (micProc.onaudioprocess = null); micAc && micAc.close(); } catch {} micStream = null; micAnal = null; micAc = null; micProc = null; previo = []; }
@@ -413,7 +416,7 @@ function vad(v) {
   // El ruido de fondo es el nivel más bajo reciente (sube muy despacio): hablar desde el primer instante no lo engaña.
   e.ruido = e.ruido == null ? v : Math.min(v, e.ruido * 1.004 + .00002);
   const umbral = Math.max(.006, e.ruido * 3 + .003, e.voz ? e.pico * .12 : 0);
-  if (v > umbral) { if (!e.inicio) e.inicio = ahora; e.ultVoz = ahora; if (ahora - e.inicio > 120) e.voz = true; }
+  if (v > umbral) { if (!e.inicio) { e.inicio = ahora; e.idx = Math.max(0, pcm.length - 5); } e.ultVoz = ahora; if (ahora - e.inicio > 120) e.voz = true; }
   else if (!e.voz && e.inicio && ahora - e.ultVoz > 200) e.inicio = 0;     // un golpe suelto no cuenta
   if (e.voz && ahora - e.ultVoz > 750) { ruidoBase = e.ruido; return paraGrabar(true); }
   if (!e.voz && ahora - e.t0 > 8000) { e.t0 = ahora; e.inicio = 0; e.pico = 0; pcm = pcm.slice(-2); }   // nadie habla: sigo escuchando sin acumular
@@ -429,7 +432,7 @@ async function escucha(interrumpe) {
   catch (e) { apunta("micro denegado", e.name, e.message); $("#ayuda").textContent = "Necesito permiso para usar el micrófono."; manos = false; marcaManos(); pon("reposo"); return; }
   const ahora = performance.now();
   pcm = previo.slice(interrumpe ? -8 : -2); previo = []; grab = { de: micAc.sampleRate };   // incluye sonido de antes para no comerse la primera sílaba
-  vadEstado = { t0: ahora, ruido: interrumpe ? ruidoBase : null, voz: !!interrumpe, ultVoz: ahora, inicio: interrumpe ? ahora - 300 : 0, pico: 0, vivo: !!interrumpe }; clearInterval(vadReloj); vadReloj = setInterval(leeMicro, 50);
+  vadEstado = { interrumpe: !!interrumpe, idx: 0, t0: ahora, ruido: interrumpe ? ruidoBase : null, voz: !!interrumpe, ultVoz: ahora, inicio: interrumpe ? ahora - 300 : 0, pico: 0, vivo: !!interrumpe }; clearInterval(vadReloj); vadReloj = setInterval(leeMicro, 50);
   apunta("escucho wav", grab.de, "micAc:", micAc?.state);
   pon("oye"); $("#ayuda").textContent = "Te escucho · habla cuando quieras"; $("#frase").textContent = ""; $("#yo").textContent = "";
 }
@@ -438,7 +441,7 @@ function paraGrabar(enviar, aviso) {
   const tFin = performance.now(); apunta("fin grabación", enviar ? "envío" : "no envío", "dur", ve ? ((tFin - ve.t0) / 1000).toFixed(1) + "s" : "?", "pico", +(ve?.pico || 0).toFixed(4));
   (async () => {
     sueltaMicro();
-    const blob = aWav(pcm, g.de); pcm = [];
+    const blob = aWav(ve?.idx > 0 && !ve?.interrumpe ? pcm.slice(ve.idx) : pcm, g.de); pcm = [];
     if (!enviar || blob.size < 8000) { pon("reposo"); $("#ayuda").textContent = aviso || ""; if (enviar && !silenciado) setTimeout(() => estado === "reposo" && escucha(), 200); return; }
     pon("piensa", "Entendiendo"); if (!mini) acuse();
     const tO = performance.now();
@@ -448,7 +451,8 @@ function paraGrabar(enviar, aviso) {
       if (!r.ok) throw new Error((j.error || r.status) + (j.detalle ? " · " + j.detalle : ""));
       const t = (j.texto || "").trim(); apunta("oído", Math.round(performance.now() - tO) + "ms", "servidor", j.ms, j.motor, "kB", Math.round(blob.size / 1024), JSON.stringify(t).slice(0, 80)); $("#d-oido").textContent = ((performance.now() - tO) / 1000).toFixed(1) + " s · " + (j.motor || "");
       if (!t || /^(gracias\.?|subtítulos.*|\.+)$/i.test(t)) { pon("reposo"); $("#ayuda").textContent = "No te he entendido bien. ¿Me lo repites?"; if (manos) setTimeout(() => estado === "reposo" && escucha(), 600); return; }
-      if (mini && !NOMBRE.test(t)) { apunta("minimizado, no me llaman:", t.slice(0, 60)); pon("reposo"); escucha(); return; }
+      if (ultimoDicho && parecido(t, ultimoDicho) > .55) { apunta("era mi propio eco:", t.slice(0, 60)); pon("reposo"); escucha(); return; }
+      if (mini && !NOMBRE.test(t) && Date.now() > charlaHasta) { apunta("minimizado, no me llaman:", t.slice(0, 60)); pon("reposo"); escucha(); return; }
       if (mini) acuse();
       pregunta(t);
     } catch (e) { apunta("oído falló", String(e.message || e), "kB", Math.round(blob.size / 1024)); pon("reposo"); $("#frase").textContent = "No te he oído bien. ¿Me lo repites?"; if (manos) setTimeout(() => estado === "reposo" && escucha(), 900); }
@@ -486,6 +490,9 @@ async function enciendeOjos(tipo) {
 $("#camara").onclick = () => ojos.tipo === "camara" ? apagaOjos() : enciendeOjos("camara");
 $("#vista").onclick = () => { if (ojos.tipo === "camara") { ojos.frente = !ojos.frente; enciendeOjos("camara"); } };
 if (navigator.mediaDevices?.getDisplayMedia) { $("#pantalla").style.display = ""; $("#pantalla").onclick = () => ojos.tipo === "pantalla" ? apagaOjos() : enciendeOjos("pantalla"); }
+
+function parecido(a, b) { const n = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2);
+  const A = n(a), B = new Set(n(b)); if (A.length < 2) return 0; return A.filter((w) => B.has(w)).length / A.length; }
 
 // ── Botones ──
 const minimiza = () => { if (LLAMADA) return pide("mini"); callaYa(); cierraMicro(); envíaRegistro(); sessionStorage.setItem("liam-llamada", "1"); sessionStorage.setItem("liam-modo", "mini"); location.href = "/crm"; };

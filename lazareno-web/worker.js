@@ -106,9 +106,10 @@ async function muse(env, system, messages, imagen) {
 const MODELOS_GEMINI = (env) => [...new Set([env.GEMINI_MODELO, "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"].filter(Boolean))];
 const PENSAR_GEMINI = [{ thinkingLevel: "low" }, { thinkingLevel: "minimal" }, { thinkingBudget: 0 }, null];
 let geminiFallo = "";
-async function gemini(env, system, messages, max = 400, imagen = null) {
+async function gemini(env, system, messages, max = 400, imagen = null, audio = null) {
   const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   if (imagen) contents.at(-1).parts.unshift({ inline_data: { mime_type: "image/jpeg", data: imagen } });
+  if (audio) contents.at(-1).parts.unshift({ inline_data: { mime_type: "audio/wav", data: audio } });
   const limite = Date.now() + 5000;   // como mucho 5 s en total; si no, contesta la IA de Cloudflare
   for (const modelo of MODELOS_GEMINI(env)) {
     if (Date.now() > limite - 800) break;
@@ -608,6 +609,31 @@ export default {
         return responde(typeof r.response === "string" ? r.response : JSON.stringify(r.response), "workers-ai" + (env.GEMINI_API_KEY ? " (Gemini falló: " + geminiFallo + ")" : ""));
       }
       catch (e) { return json({ error: String(e.message || e).slice(0, 200) }, 502); }
+    }
+    // Escuchar y contestar en UNA sola llamada a Gemini (más rápido que transcribir y luego pensar)
+    if (p === "/api/liam/escucha" && metodo === "POST") {
+      if (!admin) return json({ error: "Solo el estudio" }, 403);
+      if (!env.GEMINI_API_KEY) return json({ error: "Sin Gemini" }, 503);
+      const b = await req.json().catch(() => ({}));
+      const audio = typeof b.audio === "string" && b.audio.length < 4_000_000 ? b.audio : null;
+      if (!audio) return json({ error: "Sin audio" }, 400);
+      const t0 = Date.now();
+      const imagen = typeof b.imagen === "string" && b.imagen.length < 1_500_000 ? b.imagen : null;
+      const mem = await memoriaLiam(env);
+      const sis = sistemaLiam(mem) + (imagen ? "\n(Junto al audio te llega una imagen de " + (b.fuente === "pantalla" ? "la pantalla de Franz" : "la cámara de Franz") + ".)" : "") +
+        "\n\nAhora Franz te habla y recibes su voz como audio. Contesta EXACTAMENTE con este formato de dos líneas:\nOÍDO: transcripción literal de lo que dice Franz (escribe tu nombre siempre «Liam»)\nRESPUESTA: tu respuesta hablada, con tus etiquetas [[...]] al final si hacen falta\n" +
+        "Si en el audio no habla nadie (silencio, ruido) o solo se oye tu propia voz repitiendo lo último que dijiste, deja OÍDO y RESPUESTA vacíos." +
+        (b.mini ? "\nAhora estás minimizado en una esquina: contesta solo si Franz te nombra (Liam) o sigue claramente la conversación contigo" + (b.ultimoDicho ? " (lo último que dijiste fue: «" + String(b.ultimoDicho).slice(0, 200) + "»)" : "") + "; si no te habla a ti, deja RESPUESTA vacía." : "");
+      const msgs = (Array.isArray(b.mensajes) ? b.mensajes : []).slice(-12).filter((m) => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string").map((m) => ({ role: m.role, content: m.content.slice(0, 1500) }));
+      while (msgs.length && msgs[0].role !== "user") msgs.shift();
+      if (msgs.length && msgs.at(-1).role === "user") msgs.pop();
+      msgs.push({ role: "user", content: "(Franz te habla: escucha el audio)" });
+      const g = await gemini(env, sis, msgs, 500, imagen, audio);
+      if (!g) return json({ error: "Gemini no contestó", detalle: geminiFallo }, 502);
+      const m = g.texto.match(/O[ÍI]DO:\s*([\s\S]*?)\s*RESPUESTA:\s*([\s\S]*)$/i);
+      if (!m) return json({ error: "Formato raro", bruto: g.texto.slice(0, 300) }, 502);
+      const e = await etiquetasLiam(env, m[2], mem);
+      return json({ oido: m[1].trim(), texto: limpiaHablado(e.texto), animaciones: e.anims, aprende: e.aprende, ia: "gemini:" + g.modelo + " (oído+respuesta)", ms: Date.now() - t0 });
     }
     if (p === "/api/liam/oido" && metodo === "POST") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);
