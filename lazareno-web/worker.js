@@ -556,6 +556,20 @@ export default {
       if (texto == null) return json({ error: "No pude transcribir", detalle: oidoMotor }, 502);
       return json({ texto, motor: oidoMotor, ms: Date.now() - t0 });
     }
+    if (p === "/api/liam/tts-prueba") {   // TEMPORAL: descubre la voz de Gemini
+      if (!admin) return json({ error: "Solo el estudio" }, 403);
+      const out = {};
+      const l = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": env.GEMINI_API_KEY } }).then((r) => r.json()).catch((e) => ({ e: String(e) }));
+      out.modelos = (l.models || []).map((m) => m.name).filter((n) => /tts|audio|live|native/i.test(n));
+      for (const m of out.modelos.filter((n) => /tts/i.test(n)).slice(0, 4)) {
+        const t = Date.now();
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/${m}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: "Dilo alegre y natural, con acento de España: ¡Hola, Franz! Soy Liam. ¿Qué hacemos hoy?" }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } } }) });
+        const j = await r.json().catch(() => ({})); const d = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        out[m] = { status: r.status, ms: Date.now() - t, tipo: d?.mimeType, kb: d ? Math.round(d.data.length * .75 / 1024) : 0, error: j.error?.message?.slice(0, 200) };
+      }
+      return json(out);
+    }
     if (p === "/api/liam/registro") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);
       const prev = (await env.MEDIA.get("liam:registro", { type: "json" }).catch(() => null)) || [];
