@@ -126,10 +126,11 @@ async function gemini(env, system, messages, max = 400, imagen = null, audio = n
   }
   return null;
 }
+let museNo = 0;   // Muse sin saldo: no lo reintenta en una hora
 async function ia(env, { system = "", messages, imagen = null, max = 1500 }) {
-  if (env.META_MODEL_KEY) {
+  if (env.META_MODEL_KEY && Date.now() > museNo) {
     // Sin saldo, clave mal, modelo no disponible o servicio caído: sigue con la siguiente IA.
-    try { const t = await muse(env, system, messages, imagen); if (t) { iaUltima = "muse"; return t; } } catch (e) { iaUltima = "muse-fallo: " + String(e.message || e).slice(0, 160); museFallo = iaUltima + " (" + (e.status || "") + ")"; }
+    try { const t = await muse(env, system, messages, imagen); if (t) { iaUltima = "muse"; return t; } } catch (e) { iaUltima = "muse-fallo: " + String(e.message || e).slice(0, 160); museFallo = iaUltima + " (" + (e.status || "") + ")"; if ([401, 402, 403].includes(e.status)) museNo = Date.now() + 3600e3; }
   }
   if (env.ANTHROPIC_API_KEY) {
     const msgs = messages.map((m, i) => (i === 0 && imagen && m.role === "user") ? { role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: imagen } }, { type: "text", text: m.content }] } : m);
