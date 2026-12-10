@@ -110,7 +110,7 @@ async function gemini(env, system, messages, max = 400, imagen = null, audio = n
   const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
   if (imagen) contents.at(-1).parts.unshift({ inline_data: { mime_type: "image/jpeg", data: imagen } });
   if (audio) contents.at(-1).parts.unshift({ inline_data: { mime_type: "audio/wav", data: audio } });
-  const limite = Date.now() + (max > 500 ? 15000 : 5000);   // charla de Liam: 5 s como mucho; textos largos: 15 s
+  const limite = Date.now() + (max > 500 ? 30000 : 5000);   // charla de Liam: 5 s como mucho; textos largos: 30 s
   for (const modelo of MODELOS_GEMINI(env)) {
     if (Date.now() > limite - 800) break;
     for (const pensar of PENSAR_GEMINI) {

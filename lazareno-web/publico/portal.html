@@ -219,6 +219,7 @@ body.admin #ayuda{bottom:max(84px,env(safe-area-inset-bottom))}
 .desc-l{display:block;margin-top:14px;font-weight:600;font-size:15px}.desc-l small{font-weight:400;opacity:.7}
 .desc-ya{width:100%;justify-content:center;font-size:17px;min-height:52px;margin-top:6px}
 .desc-ret{margin-top:10px}
+#mic[hidden],#desc-ret[hidden],#save-mine[hidden]{display:none!important}
 .bub{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
 .bub.yo{justify-self:end;background:var(--fresa);color:#fff;border-bottom-right-radius:4px}
 .bub.ia{justify-self:start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px;position:relative;margin-left:40px}
@@ -605,9 +606,11 @@ const fotogramas=S.fotogramas=async m=>{if(m._frames)return m._frames;
   if(m.kind==='video'){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';v.src=blob(m.assetId);
    await Promise.race([new Promise((ok,ko)=>{v.onloadedmetadata=ok;v.onerror=ko}),new Promise((_,ko)=>setTimeout(()=>ko(new Error('tarda')),8000))]);
    const d=v.duration||0,marcas=(d>2?[.12,.37,.62,.87].map(k=>k*d):[0]),fot=[];
-   for(const t of marcas){await Promise.race([new Promise(ok=>{v.onseeked=ok;v.currentTime=t}),new Promise((_,ko)=>setTimeout(()=>ko(new Error('tarda')),5000))]);
+   const fin=Date.now()+20000;
+   for(const t of marcas){if(Date.now()>fin)break;
+    const ok=await Promise.race([new Promise(r=>{v.onseeked=()=>r(true);v.currentTime=t}),new Promise(r=>setTimeout(()=>r(false),9000))]);if(!ok)continue;
     const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);fot.push(c)}
-   v.removeAttribute('src');v.load();return m._frames={imagen:await cuadricula(fot),tipo:'fotogramas',n:fot.length}}
+   v.removeAttribute('src');v.load();if(fot.length)return m._frames={imagen:await cuadricula(fot),tipo:fot.length>1?'fotogramas':'foto',n:fot.length}}
   if(m.kind==='carrusel'&&m.assets?.length>1){const fot=[];for(const a of m.assets.slice(0,4)){const im=new Image();im.src=blob(a.assetId);await im.decode();fot.push(im)}return m._frames={imagen:await cuadricula(fot),tipo:'carrusel',n:fot.length}}
  }catch(e){}
  return {imagen:await fotoMini(m).catch(()=>''),tipo:'foto',n:1}};
@@ -939,10 +942,10 @@ Red social elegida: ${plat}. Tono elegido: ${tone}. ${plat==='TikTok'?'TikTok: c
 LA IDEA DE ELLOS MANDA: lo que escriben o dictan es la idea central del post. Tu trabajo es AMPLIFICARLA y MEJORARLA, nunca sustituirla: conserva su mensaje, su intención, sus datos, sus palabras clave y el orden de lo que es importante para ellos. Mejora la redacción, añade un gancho en la primera línea, frases claras, emojis según el tono y una llamada a la acción, y los hashtags. Si su idea choca con lo que tú propondrías, gana SIEMPRE su idea. Si ya traen un texto casi hecho, púlelo con cambios mínimos y respeta su voz. Tus sugerencias extra van solo en «respuesta», como propuesta opcional, nunca metidas en el texto sin que lo pidan.
 Cómo conversar: entiende lo que quieren aunque lo digan dictado, con muletillas o a medias. Usa SUS nombres de productos y servicios (si dicen cómo se llama algo, ese es el nombre; si no lo dicen, no le pongas nombre: descríbelo). Si les falta algo esencial, pregunta UNA sola cosa breve; si no, dales ya el texto listo para copiar y pegar. Si piden cambios («más corto», «sin emojis», «di que es el sábado»), rehaz el texto aplicándolos. No inventes precios, fechas, promociones ni datos.
 Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","texto":"el post completo listo para copiar, o vacío si aún preguntas","hashtags":"hashtags o vacío"}`;
-  try{const r=await api('POST','/api/ia',{sistema,imagen,messages:S.chat.map(x=>({role:x.role,content:x.role==='user'?x.content:[x.respuesta,x.texto,x.hashtags].filter(Boolean).join('\n\n')}))});
+  try{const r=await Promise.race([new Promise((_,ko)=>setTimeout(()=>ko(new Error('tarda')),50000)),api('POST','/api/ia',{sistema,imagen,messages:S.chat.map(x=>({role:x.role,content:x.role==='user'?x.content:[x.respuesta,x.texto,x.hashtags].filter(Boolean).join('\n\n')}))})]);
    const j=pideJSON(r.text),sh=sinHash(j.texto);S.chat.push({role:'assistant',respuesta:String(j.respuesta||''),texto:sh.texto,hashtags:h4(String(j.hashtags||'')+' '+sh.tags)});
    if(sh.texto)prevText(sh.texto)}
-  catch(e){S.chat.push({role:'assistant',respuesta:'No me ha llegado bien. ¿Me lo repetís?'})}
+  catch(e){S.chat.push({role:'assistant',respuesta:e?.message==='tarda'?'Está tardando más de la cuenta. Pulsa otra vez «Escribir descripción».':'No me ha llegado bien. Pulsa otra vez «Escribir descripción».'})}
   btn.disabled=false;pintaChat();$('#desc-ret').hidden=!S.chat.length;$('#improve').textContent=S.chat.length?'✨ Enviar':'✨ Escribir descripción'};
  $('#improve').onclick=enviar;S.enviar=enviar;
  $('#desc-ret').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if(!b)return;$('#my').value=b.dataset.ret;enviar()});
