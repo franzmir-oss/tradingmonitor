@@ -618,7 +618,7 @@ body.lv-abierto .lv-fab,body:has(.seleccion) .lv-fab,body:not(.en-archivos) .lv-
  <section class="vista" id="t-instagram" hidden><div class="bib-cab"><div><span class="eti">// Instagram</span><h2>Instagram</h2><p class="bib-sub">Lo que cada cliente decide publicar o programar desde su web, y cómo le va. Las métricas solo las ves tú.</p></div></div><div id="ig-l"></div></section>
  <section class="vista" id="t-webs" hidden><p class="nota-m">Así ven ellos su web ahora mismo. Lo que cambies en «Biblioteca» o «Subir» les aparece solo en unos segundos.</p><div class="webs" id="webs"></div></section>
  <section class="vista" id="t-estudio" hidden><p class="nota-m" id="est-n"></p><div id="est-fr"></div></section>
- <a class="salir liam3d" href="/liam" target="_blank" rel="noopener">🤖 Probar Liam 3D (pruebas) ↗</a>
+ <a class="salir liam3d" href="/liam" onclick="if(window.LiamLlamada){event.preventDefault();LiamLlamada.abre()}">📞 Llamar a Liam</a>
  <button class="salir" id="salir">Cerrar sesión</button>
 </main>
 <div class="velo" id="velo" hidden><form class="hoja" id="hoja" novalidate>
@@ -631,7 +631,7 @@ body.lv-abierto .lv-fab,body:has(.seleccion) .lv-fab,body:not(.en-archivos) .lv-
 </form></div>
   <button type="button" class="lv-fab" id="lv-fab" aria-label="Hablar con Liam"><img src="/robot-ia.png?v=1" alt=""><span>Háblale a Liam</span><i class="lv-fab-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i></button>
   <aside class="lv" id="lv" hidden aria-label="Liam, asistente del estudio">
-   <div class="lv-top"><img src="/robot-ia.png?v=1" alt=""><div><b>Liam</b><small id="lv-sub">Asistente del estudio</small></div><a class="lv-3d" href="/liam" target="_blank" rel="noopener">Liam 3D ↗</a><button type="button" class="fm-x" id="lv-x" aria-label="Cerrar">✕</button></div>
+   <div class="lv-top"><img src="/robot-ia.png?v=1" alt=""><div><b>Liam</b><small id="lv-sub">Asistente del estudio</small></div><a class="lv-3d" href="/liam" onclick="if(window.LiamLlamada){event.preventDefault();LiamLlamada.abre()}">📞 Llamar</a><button type="button" class="fm-x" id="lv-x" aria-label="Cerrar">✕</button></div>
    <div class="lv-chat" id="lv-chat"></div>
    <div class="lv-oye" id="lv-oye"></div>
    <div class="lv-pie"><button type="button" class="lv-mic" id="lv-mic" aria-label="Hablar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="lv-in" rows="1" placeholder="Dime qué hago…"></textarea><button type="button" class="lv-env" id="lv-env" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
@@ -1602,5 +1602,6 @@ new MutationObserver(vigila).observe(document.body,{subtree:true,attributes:true
 marca()})();
 </script>
 <script>/* Barra superior: se difumina al bajar y vuelve al subir */(function(){var b=document.querySelector("nav[aria-label=\"Páginas\"]")||document.querySelector("body>header");if(!b)return;b.classList.add("barra-auto");var y0=scrollY;addEventListener("scroll",function(){var y=scrollY,d=y-y0;if(Math.abs(d)<6)return;var ov=document.querySelector(".ov.on");if(y<90||d<0||ov)b.classList.remove("oculta");else b.classList.add("oculta");y0=y},{passive:true})})();</script>
+<script src="/liam-llamada.js?v=1"></script>
 </body>
 </html>

@@ -12,6 +12,7 @@ import MANT from "./mantenimiento.html";
 import DISENO from "./diseno.css";
 import PARTICULAS from "./particulas.js.txt";
 import ROBOCITO3D from "./robocito3d.js.txt";
+import LIAMLLAMADA from "./liam-llamada.js.txt";
 import F_CEREBRO from "./forma-cerebro.png";
 import F_CAMARA from "./forma-camara.png";
 import F_IPHONE from "./forma-iphone.png";
@@ -32,6 +33,7 @@ const ESTATICOS = {
   "/diseno.css": [DISENO, "text/css; charset=utf-8"],
   "/particulas.js": [PARTICULAS, "text/javascript; charset=utf-8"],
   "/robocito3d.js": [ROBOCITO3D, "text/javascript; charset=utf-8"],
+  "/liam-llamada.js": [LIAMLLAMADA, "text/javascript; charset=utf-8"],
   "/formas/cerebro.png": [F_CEREBRO, "image/png"],
   "/formas/camara.png": [F_CAMARA, "image/png"],
   "/formas/iphone.png": [F_IPHONE, "image/png"],
@@ -203,7 +205,40 @@ async function oidoLiam(env, bytes, tipo) {
   try { const r = await env.AI.run("@cf/openai/whisper", { audio: [...bytes] }); if (typeof r?.text === "string") return r.text.trim(); } catch {}
   return null;
 }
+// Voz de Gemini: la más humana. Devuelve WAV (si llega PCM en bruto le ponemos la cabecera).
+const VOCES_GEMINI = ["Puck", "Fenrir", "Achird", "Orus", "Sadachbia", "Charon"];
+const MODELOS_TTS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview"];
+let ttsFallo = "";
+function pcmAWav(pcm, rate) {
+  const h = new DataView(new ArrayBuffer(44)), w = (i, x) => [...x].forEach((c, j) => h.setUint8(i + j, c.charCodeAt(0)));
+  w(0, "RIFF"); h.setUint32(4, 36 + pcm.length, true); w(8, "WAVE"); w(12, "fmt "); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+  h.setUint32(24, rate, true); h.setUint32(28, rate * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, "data"); h.setUint32(40, pcm.length, true);
+  const o = new Uint8Array(44 + pcm.length); o.set(new Uint8Array(h.buffer), 0); o.set(pcm, 44); return o;
+}
+async function vozGemini(env, texto, voz) {
+  if (!env.GEMINI_API_KEY) return null;
+  const limite = Date.now() + 9000; ttsFallo = "";
+  for (const modelo of MODELOS_TTS) {
+    if (Date.now() > limite - 1000) break;
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: "Lee esto en español de España, con voz alegre, cercana y natural, a buen ritmo:\n" + texto }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } } }),
+        signal: AbortSignal.timeout(Math.max(1000, limite - Date.now())) });
+      const j = await r.json().catch(() => ({}));
+      const d = j.candidates?.[0]?.content?.parts?.find((x) => x.inlineData)?.inlineData;
+      if (r.ok && d?.data) {
+        const bin = Uint8Array.from(atob(d.data), (c) => c.charCodeAt(0)), tipo = (d.mimeType || "").toLowerCase();
+        if (/wav/.test(tipo) || (bin[0] === 0x52 && bin[1] === 0x49)) return { audio: bin, tipo: "audio/wav", nombre: "gemini:" + voz + " · " + modelo };
+        const rate = +(tipo.match(/rate=(\d+)/)?.[1] || 24000); return { audio: pcmAWav(bin, rate), tipo: "audio/wav", nombre: "gemini:" + voz + " · " + modelo };
+      }
+      ttsFallo += modelo + " " + r.status + "; ";
+      if ([401, 403].includes(r.status)) return null;
+    } catch { ttsFallo += modelo + " tardó; "; }
+  }
+  return null;
+}
 async function vozLiam(env, texto, pide) {
+  if (String(pide || "").startsWith("g:")) { const v = await vozGemini(env, texto, VOCES_GEMINI.includes(pide.slice(2)) ? pide.slice(2) : "Puck"); if (v) return v; }
   if (sinCupo()) return null;
   const orden = pide && VOCES_LIAM.includes(pide) ? [pide, ...VOCES_LIAM.filter((x) => x !== pide)] : VOCES_LIAM;
   for (const speaker of orden) {
@@ -556,20 +591,6 @@ export default {
       if (texto == null) return json({ error: "No pude transcribir", detalle: oidoMotor }, 502);
       return json({ texto, motor: oidoMotor, ms: Date.now() - t0 });
     }
-    if (p === "/api/liam/tts-prueba") {   // TEMPORAL: descubre la voz de Gemini
-      if (!admin) return json({ error: "Solo el estudio" }, 403);
-      const out = {};
-      const l = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": env.GEMINI_API_KEY } }).then((r) => r.json()).catch((e) => ({ e: String(e) }));
-      out.modelos = (l.models || []).map((m) => m.name).filter((n) => /tts|audio|live|native/i.test(n));
-      for (const m of out.modelos.filter((n) => /tts/i.test(n)).slice(0, 4)) {
-        const t = Date.now();
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/${m}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: "Dilo alegre y natural, con acento de España: ¡Hola, Franz! Soy Liam. ¿Qué hacemos hoy?" }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } } }) });
-        const j = await r.json().catch(() => ({})); const d = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-        out[m] = { status: r.status, ms: Date.now() - t, tipo: d?.mimeType, kb: d ? Math.round(d.data.length * .75 / 1024) : 0, error: j.error?.message?.slice(0, 200) };
-      }
-      return json(out);
-    }
     if (p === "/api/liam/registro") {
       if (!admin) return json({ error: "Solo el estudio" }, 403);
       const prev = (await env.MEDIA.get("liam:registro", { type: "json" }).catch(() => null)) || [];
@@ -588,10 +609,13 @@ export default {
       const texto = String(b.texto || "").trim().slice(0, 700);
       if (!texto) return json({ error: "Sin texto" }, 400);
       const clave = new Request("https://liam.cache/voz/" + encodeURIComponent(String(b.voz || "")) + "/" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)))].map((x) => x.toString(16).padStart(2, "0")).join(""));
+      const kvClave = "voz:" + clave.url.split("/voz/")[1];
+      if (texto.length <= 90) { const g = await env.MEDIA.getWithMetadata(kvClave, { type: "arrayBuffer" }).catch(() => null); if (g?.value) return new Response(g.value, { headers: { "content-type": g.metadata?.tipo || "audio/wav", "cache-control": "no-store", "x-liam-voz": (g.metadata?.nombre || "") + " (guardada)" } }); }
       const guardada = await caches.default.match(clave).catch(() => null);
       if (guardada) return new Response(guardada.body, { headers: { "content-type": guardada.headers.get("content-type"), "cache-control": "no-store", "x-liam-voz": (guardada.headers.get("x-liam-voz") || "") + " (guardada)" } });
       const v = await vozLiam(env, texto, b.voz);
-      if (!v) return json({ error: sinCupo() ? "Sin cupo de voz hoy" : "Sin voz" }, 503);
+      if (!v) return json({ error: sinCupo() ? "Sin cupo de voz hoy" : "Sin voz", detalle: ttsFallo }, 503);
+      if (texto.length <= 90) ctx.waitUntil?.(env.MEDIA.put(kvClave, v.audio, { metadata: { tipo: v.tipo, nombre: v.nombre }, expirationTtl: 60 * 60 * 24 * 30 }).catch(() => {}));
       ctx.waitUntil?.(caches.default.put(clave, new Response(v.audio.slice ? v.audio.slice(0) : v.audio, { headers: { "content-type": v.tipo, "x-liam-voz": v.nombre, "cache-control": "public, max-age=2592000" } })).catch(() => {}));
       return new Response(v.audio, { headers: { "content-type": v.tipo, "cache-control": "no-store", "x-liam-voz": v.nombre } });
     }

@@ -68,6 +68,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel .lin{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#55555e;padding:6px 0;border-top:1px solid var(--line)}
 .panel .lin b{font-weight:600;color:var(--ink);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .panel .borra{margin-top:10px;width:100%;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px}
+/* llamada (dentro del estudio): botones arriba y modo bolita */
+.llam{display:none;width:38px;height:38px;border:0;border-radius:50%;place-items:center;background:var(--suave);color:#55555e}
+body.enllamada .llam{display:grid}.llam.cuelga{background:#e5484d;color:#fff}
+.pill{display:none}
+body.mini .app{background:#fff}
+body.mini .top,body.mini .mandos,body.mini #motas,body.mini .aros,body.mini .sombra,body.mini .panel{display:none!important}
+body.mini .escena{position:fixed;left:4px;top:4px;width:56px;height:56px;display:block;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fff,#f0f0f4);cursor:pointer}
+body.mini .lienzo{width:56px;height:60px;max-width:none;aspect-ratio:auto;margin-top:-2px}
+body.mini .pill{display:flex;position:fixed;inset:0 0 0 64px;align-items:center;gap:6px;padding:0 8px 0 4px}
+.pill .txt{flex:1;min-width:0;line-height:1.2;cursor:pointer}
+.pill b{display:flex;align-items:center;gap:6px;font-size:14px}.pill b i{width:7px;height:7px;border-radius:50%;background:#2f9e4f}
+.pill b.oye i{background:var(--vino2);animation:lat 1s infinite}.pill b.piensa i{background:#e8a317;animation:lat .6s infinite}.pill b.calla i{background:#c4c4cc}
+.pill small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill button{width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--suave);color:#55555e;flex:none}
+.pill button.mute{color:var(--vino)}.pill .cuelga{background:#e5484d;color:#fff}
+body.enllamada .marca small{display:none}
 /* entrada */
 @keyframes sube{from{opacity:0;transform:translateY(16px)}}
 @media (max-height:640px){.mic{width:70px;height:70px}.frase{font-size:19px}}
@@ -79,10 +95,18 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="marca">Liam <small>Franz Mir Studio</small></div>
   <div style="display:flex;align-items:center;gap:8px">
    <span class="estado" id="estado"><i></i><span id="estado-t">En reposo</span></span>
+   <button class="llam" id="minimiza" aria-label="Minimizar (seguir usando el estudio)" title="Minimizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+   <button class="llam cuelga" id="cuelga" aria-label="Colgar" title="Colgar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-3.6 0-7 1.1-9.4 3.1-.5.4-.6 1.2-.2 1.7l1.6 2c.4.5 1.1.6 1.6.3l2.3-1.4c.4-.3.6-.8.5-1.3l-.4-1.6c2.5-.8 5.5-.8 8 0l-.4 1.6c-.1.5.1 1 .5 1.3l2.3 1.4c.5.3 1.2.2 1.6-.3l1.6-2c.4-.5.3-1.3-.2-1.7C19 10.1 15.6 9 12 9z"/></svg></button>
    <button class="ajustes" id="ajustes" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
  </header>
 
+ <div class="pill" id="pill">
+  <div class="txt" id="p-abre"><b id="p-est"><i></i><span>Liam · <span id="p-t">00:00</span></span></b><small id="p-frase">Di «Liam» y te contesto</small></div>
+  <button id="p-mute" aria-label="Silenciar el micro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button id="p-grande" aria-label="Abrir a Liam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button class="cuelga" id="p-cuelga" aria-label="Colgar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-3.6 0-7 1.1-9.4 3.1-.5.4-.6 1.2-.2 1.7l1.6 2c.4.5 1.1.6 1.6.3l2.3-1.4c.4-.3.6-.8.5-1.3l-.4-1.6c2.5-.8 5.5-.8 8 0l-.4 1.6c-.1.5.1 1 .5 1.3l2.3 1.4c.5.3 1.2.2 1.6-.3l1.6-2c.4-.5.3-1.3-.2-1.7C19 10.1 15.6 9 12 9z"/></svg></button>
+ </div>
  <main class="escena" id="escena">
   <div class="lienzo" id="lienzo">
    <canvas id="motas"></canvas>
@@ -124,8 +148,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 (() => {
 const $ = (s) => document.querySelector(s);
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-const VOCES = [["aquila", "Áquila · alegre"], ["javier", "Javier"], ["sirio", "Sirio · grave"], ["alvaro", "Álvaro · serio"], ["nestor", "Néstor · serio"]];
-let voz = localStorage.getItem("liam-voz2") || "aquila";
+const VOCES = [["g:Puck", "Puck · alegre"], ["g:Fenrir", "Fenrir · enérgico"], ["g:Achird", "Achird · cercano"], ["g:Sadachbia", "Sadachbia · vivo"], ["g:Orus", "Orus · firme"], ["aquila", "Áquila · rápida"]];
+let voz = localStorage.getItem("liam-voz3") || "g:Puck";
 const VIVEZA = 1.06; // un pelín más rápido y agudo: suena más contento
 let historia = (() => { try { return JSON.parse(localStorage.getItem("liam-historia") || "[]"); } catch { return []; } })();
 let L = null, estado = "reposo", manos = true, silenciado = false, mudos = 0, turno = 0, nivelVoz = 0, ultimaAccion = Date.now(), dormido = false;
@@ -178,9 +202,23 @@ const ESTADOS = { reposo: "En reposo", oye: "Te escucho", piensa: "Pensando", ha
 function pon(e, txt) {
   estado = e; const el = $("#estado"); el.className = "estado" + (e === "reposo" ? "" : " " + e); $("#estado-t").textContent = txt || ESTADOS[e];
   $("#mic").classList.toggle("on", e === "oye"); $("#mic").classList.toggle("calla", e === "habla" || e === "piensa");
+  $("#p-est").className = e === "oye" ? "oye" : e === "piensa" ? "piensa" : e === "habla" ? "" : "calla";
   if (L) { L.piensa(e === "piensa"); L.habla(e === "habla"); if (e === "oye") L.mira(0, .1, 99); if (e === "reposo") L.mira(0, .05, 1); }
 }
 function despierta() { ultimaAccion = Date.now(); if (dormido && L) { dormido = false; L.duerme(false); L.salta(); pon("reposo"); $("#ayuda").textContent = "Toca el micro y háblame"; } }
+
+// ── Llamada dentro del estudio: Liam se minimiza en una bolita y solo contesta si dices «Liam» ──
+const LLAMADA = new URLSearchParams(location.search).has("llamada");
+let mini = new URLSearchParams(location.search).get("modo") === "mini";
+const NOMBRE = /\b(liam|lian|líam|liám|lían|liang|lia m|li am|william)\b/i;
+const pide = (a) => { try { parent.postMessage({ liam: a }, location.origin); } catch {} };
+const ponMini = (m) => { mini = m; document.body.classList.toggle("mini", m); $("#panel")?.classList.remove("on"); if (!m) $("#p-frase").textContent = "Di «Liam» y te contesto"; };
+if (LLAMADA) { document.body.classList.add("enllamada"); ponMini(mini);
+  addEventListener("message", (e) => { if (e.origin === location.origin && e.data?.liamModo) ponMini(e.data.liamModo === "mini"); });
+  if (!sessionStorage.getItem("liam-desde")) sessionStorage.setItem("liam-desde", Date.now());
+  setInterval(() => { const s = Math.floor((Date.now() - +sessionStorage.getItem("liam-desde")) / 1000); $("#p-t").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }, 1000);
+}
+const colgar = () => { callaYa(); if (grab) paraGrabar(false, " "); cierraMicro(); envíaRegistro(); sessionStorage.removeItem("liam-desde"); pide("colgar"); };
 
 // ── Diagnóstico: lo que pasa en el móvil se guarda para que Claude lo lea ──
 const t00 = performance.now(); let registro = [];
@@ -219,17 +257,19 @@ async function reproduce(b, mio) {
 }
 // Subtítulo palabra a palabra al ritmo de la frase
 function subtitula(frase, dur, mio) {
+  $("#p-frase").textContent = frase;
   const ws = frase.split(/\s+/).filter(Boolean); $("#frase").innerHTML = ws.map((w) => `<span>${w.replace(/[<&]/g, (c) => c === "<" ? "&lt;" : "&amp;")}</span>`).join(" ");
   const sp = [...$("#frase").children], tot = ws.reduce((a, w) => a + w.length + 2, 0); let acc = 0;
   ws.forEach((w, i) => { const t = acc / tot * dur * 1000 * .92; acc += w.length + 2; setTimeout(() => { if (mio === turno) sp[i]?.classList.add("on"); }, t); });
 }
 const frases0 = (t) => (t.match(/[^.!?¿¡…]*(?:[¿¡][^?!]*[?!]|[^.!?…]+[.!?…]+|[^.!?…]+$)/g) || [t]).map((x) => x.trim()).filter(Boolean).reduce((a, f) => { if (a.length && (a.at(-1).length < 28)) a[a.length - 1] += " " + f; else a.push(f); return a; }, []);
 
-const frases = (t) => { const f = frases0(t); if (f.length && f[0].length > 70) { const k = f[0].indexOf(", ", 18); if (k > 0 && k < 70) f.splice(0, 1, f[0].slice(0, k + 1), f[0].slice(k + 2)); } return f; };
+const frases = (t) => { const f = frases0(t); if (f.length && f[0].length > 70) { const k = f[0].indexOf(", ", 18); if (k > 0 && k < 70) f.splice(0, 1, f[0].slice(0, k + 1), f[0].slice(k + 2)); }
+  return voz.startsWith("g:") && f.length > 2 ? [f[0], f.slice(1).join(" ")] : f; };
 async function dice(texto, alSonar) {
   const mio = ++turno; const fs = frases(texto); if (!fs.length) return;
   if (grab) paraGrabar(false, " ");
-  pon("habla");
+  pon("habla"); corte.desde = performance.now(); corte.eco = 0;
   const audios = fs.map((f) => pideVoz(f).catch(() => null));   // todas a la vez; suenan en orden
   for (let i = 0; i < fs.length; i++) {
     if (mio !== turno) return;
@@ -304,11 +344,22 @@ async function abreMicro() {
   try { await micAc.resume(); } catch {}
   const src = micAc.createMediaStreamSource(micStream); micAnal = micAc.createAnalyser(); micAnal.fftSize = 1024; micBuf = new Float32Array(micAnal.fftSize); src.connect(micAnal);
   micProc = micAc.createScriptProcessor(4096, 1, 1); const mudo = micAc.createGain(); mudo.gain.value = 0; src.connect(micProc); micProc.connect(mudo); mudo.connect(micAc.destination);
-  micProc.onaudioprocess = (e) => { const d = new Float32Array(e.inputBuffer.getChannelData(0)); if (grab) pcm.push(d); else { previo.push(d); if (previo.length > 3) previo.shift(); } };
+  micProc.onaudioprocess = (e) => { const d = new Float32Array(e.inputBuffer.getChannelData(0)); if (grab) pcm.push(d); else { previo.push(d); if (previo.length > 10) previo.shift(); } };
   audio();
   apunta("micro abierto en", Math.round(performance.now() - t) + "ms", "micAc:", micAc.state, micAc.sampleRate, "ac:", ac?.state);
 }
-let cierreMicro = 0;
+let cierreMicro = 0, ruidoBase = .004, corte = { desde: 0, voz: 0, eco: 0 };
+setInterval(() => {
+  if (estado !== "habla" || !micAnal || silenciado || grab) { corte.voz = 0; return; }
+  const ahora = performance.now(); if (!corte.desde) corte.desde = ahora;
+  micAnal.getFloatTimeDomainData(micBuf); let q = 0; for (let i = 0; i < micBuf.length; i++) q += micBuf[i] * micBuf[i];
+  const v = Math.sqrt(q / micBuf.length);
+  // Los primeros 0,5 s miden cuánto de su propia voz se cuela por el micro (eco); para cortarle hay que hablar claramente por encima.
+  if (ahora - corte.desde < 500) { corte.eco = Math.max(corte.eco * .98, v); return; }
+  const umbral = Math.max(.025, ruidoBase * 5 + .01, corte.eco * 2.2);
+  if (v > umbral) { if (!corte.voz) corte.voz = ahora; if (ahora - corte.voz > 260 && ahora - corte.desde > 500) { apunta("me interrumpes", +v.toFixed(4), "umbral", +umbral.toFixed(4)); corte.voz = 0; corte.desde = 0; callaYa(); pon("reposo"); if (L) { L.habla(false); L.mira(0, .1, 2); } escucha(true); } }
+  else if (corte.voz && ahora - corte.voz > 120) corte.voz = 0;
+}, 40);
 function sueltaMicro() { clearTimeout(cierreMicro); }   // el micro queda abierto siempre, salvo que lo silencies
 function cierraMicro() { try { micStream && micStream.getTracks().forEach((t) => t.stop()); } catch {} try { micProc && (micProc.onaudioprocess = null); micAc && micAc.close(); } catch {} micStream = null; micAnal = null; micAc = null; micProc = null; previo = []; }
 // Lee el nivel del micro 20 veces por segundo (aunque la pantalla vaya a tirones)
@@ -332,11 +383,11 @@ function vad(v) {
   const umbral = Math.max(.006, e.ruido * 3 + .003, e.voz ? e.pico * .12 : 0);
   if (v > umbral) { if (!e.inicio) e.inicio = ahora; e.ultVoz = ahora; if (ahora - e.inicio > 120) e.voz = true; }
   else if (!e.voz && e.inicio && ahora - e.ultVoz > 200) e.inicio = 0;     // un golpe suelto no cuenta
-  if (e.voz && ahora - e.ultVoz > 750) return paraGrabar(true);
+  if (e.voz && ahora - e.ultVoz > 750) { ruidoBase = e.ruido; return paraGrabar(true); }
   if (!e.voz && ahora - e.t0 > 8000) { e.t0 = ahora; e.inicio = 0; e.pico = 0; pcm = pcm.slice(-2); }   // nadie habla: sigo escuchando sin acumular
   if (e.voz && ahora - e.inicio > 25000) return paraGrabar(true);
 }
-async function escucha() {
+async function escucha(interrumpe) {
   despierta(); audio();
   if (silenciado || grab) return;
   if (!navigator.mediaDevices?.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) { $("#ayuda").textContent = "Este navegador no deja usar el micro: escríbeme."; abreTeclado(true); return; }
@@ -344,8 +395,9 @@ async function escucha() {
   clearTimeout(cierreMicro);
   try { if (!microVivo()) { apunta("abro micro; antes:", micStream ? { activo: micStream.active, pista: pista()?.readyState, mudo: pista()?.muted, micAc: micAc?.state } : "cerrado"); await abreMicro(); } }
   catch (e) { apunta("micro denegado", e.name, e.message); $("#ayuda").textContent = "Necesito permiso para usar el micrófono."; manos = false; marcaManos(); pon("reposo"); return; }
-  pcm = previo.slice(-2); previo = []; grab = { de: micAc.sampleRate };   // incluye ~0,2 s de antes para no comerse la primera sílaba
-  vadEstado = { t0: performance.now(), ruido: null, voz: false, ultVoz: 0, inicio: 0, pico: 0 }; clearInterval(vadReloj); vadReloj = setInterval(leeMicro, 50);
+  const ahora = performance.now();
+  pcm = previo.slice(interrumpe ? -8 : -2); previo = []; grab = { de: micAc.sampleRate };   // incluye sonido de antes para no comerse la primera sílaba
+  vadEstado = { t0: ahora, ruido: interrumpe ? ruidoBase : null, voz: !!interrumpe, ultVoz: ahora, inicio: interrumpe ? ahora - 300 : 0, pico: 0, vivo: !!interrumpe }; clearInterval(vadReloj); vadReloj = setInterval(leeMicro, 50);
   apunta("escucho wav", grab.de, "micAc:", micAc?.state);
   pon("oye"); $("#ayuda").textContent = "Te escucho · habla cuando quieras"; $("#frase").textContent = ""; $("#yo").textContent = "";
 }
@@ -356,7 +408,7 @@ function paraGrabar(enviar, aviso) {
     sueltaMicro();
     const blob = aWav(pcm, g.de); pcm = [];
     if (!enviar || blob.size < 8000) { pon("reposo"); $("#ayuda").textContent = aviso || ""; if (enviar && !silenciado) setTimeout(() => estado === "reposo" && escucha(), 200); return; }
-    pon("piensa", "Entendiendo"); acuse();
+    pon("piensa", "Entendiendo"); if (!mini) acuse();
     const tO = performance.now();
     try {
       const r = await fetch("/api/liam/oido", { method: "POST", headers: { "content-type": blob.type || "application/octet-stream" }, body: blob });
@@ -364,12 +416,19 @@ function paraGrabar(enviar, aviso) {
       if (!r.ok) throw new Error((j.error || r.status) + (j.detalle ? " · " + j.detalle : ""));
       const t = (j.texto || "").trim(); apunta("oído", Math.round(performance.now() - tO) + "ms", "servidor", j.ms, j.motor, "kB", Math.round(blob.size / 1024), JSON.stringify(t).slice(0, 80)); $("#d-oido").textContent = ((performance.now() - tO) / 1000).toFixed(1) + " s · " + (j.motor || "");
       if (!t || /^(gracias\.?|subtítulos.*|\.+)$/i.test(t)) { pon("reposo"); $("#ayuda").textContent = "No te he entendido bien. ¿Me lo repites?"; if (manos) setTimeout(() => estado === "reposo" && escucha(), 600); return; }
+      if (mini && !NOMBRE.test(t)) { apunta("minimizado, no me llaman:", t.slice(0, 60)); pon("reposo"); escucha(); return; }
+      if (mini) acuse();
       pregunta(t);
     } catch (e) { apunta("oído falló", String(e.message || e), "kB", Math.round(blob.size / 1024)); pon("reposo"); $("#frase").textContent = "No te he oído bien. ¿Me lo repites?"; if (manos) setTimeout(() => estado === "reposo" && escucha(), 900); }
   })();
 }
 
 // ── Botones ──
+$("#minimiza").onclick = () => pide("mini");
+$("#cuelga").onclick = colgar;
+$("#p-cuelga").onclick = colgar;
+$("#p-grande").onclick = $("#p-abre").onclick = $("#escena").onclick = () => { if (mini) pide("grande"); };
+$("#p-mute").onclick = () => { $("#mic").click(); $("#p-mute").classList.toggle("mute", silenciado); $("#p-mute").innerHTML = silenciado ? ICO_OFF.replace(/30/g, "18") : ICO_MIC.replace(/30/g, "18"); };
 const ICO_MIC = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const ICO_OFF = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.9-.8M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3M3 3l18 18"/></svg>';
 function marcaMute() { const m = $("#mic"); m.classList.toggle("mute", silenciado); m.innerHTML = silenciado ? ICO_OFF : ICO_MIC; m.setAttribute("aria-label", silenciado ? "Activar el micro" : "Silenciar el micro"); }
@@ -390,7 +449,7 @@ $("#ajustes").onclick = (e) => { e.stopPropagation(); $("#panel").classList.togg
 document.addEventListener("click", (e) => { if (!e.target.closest("#panel,#ajustes")) $("#panel").classList.remove("on"); });
 const pintaVoces = () => { $("#voces").innerHTML = VOCES.map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === voz}">${n}</button>`).join(""); };
 pintaVoces();
-$("#voces").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; voz = b.dataset.v; localStorage.setItem("liam-voz2", voz); pintaVoces(); audio(); dice("Hola, así sueno yo ahora. ¿Qué te parece?"); };
+$("#voces").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; voz = b.dataset.v; localStorage.setItem("liam-voz3", voz); pintaVoces(); audio(); dice("Hola, así sueno yo ahora. ¿Qué te parece?"); };
 $("#borra").onclick = () => { historia = []; localStorage.removeItem("liam-historia"); $("#panel").classList.remove("on"); $("#yo").textContent = ""; $("#frase").textContent = "Conversación nueva. ¿En qué te ayudo?"; };
 addEventListener("keydown", (e) => { if (e.code === "Space" && document.activeElement?.tagName !== "INPUT") { e.preventDefault(); $("#mic").click(); } });
 
@@ -404,6 +463,7 @@ addEventListener("keydown", activaSonido, { capture: true });
 setTimeout(async () => {
   if (L) { L.salta(); setTimeout(() => L.saluda(), 350); }
   try { await abreMicro(); } catch (e) { apunta("micro al entrar:", e.name, e.message); $("#ayuda").textContent = "Toca el micro para darme permiso"; }
+  if (mini) { try { const c = audio(); await c.resume(); if (c.state === "running") activaSonido(); } catch {} if (micStream) escucha(); return; }
   try { const c = audio(); await c.resume(); apunta("al entrar ac:", c.state); if (c.state === "running") { activaSonido(); return dice(bienvenida); } } catch {}
   $("#frase").textContent = bienvenida; if (micStream) escucha();
 }, 900);
