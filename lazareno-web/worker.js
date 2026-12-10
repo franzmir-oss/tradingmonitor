@@ -176,7 +176,7 @@ async function oidoLiam(env, bytes, tipo) {
   // Whisper turbo (el más rápido medido: ~1,4 s); si no, Deepgram Nova-3.
   try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") { oidoMotor = "whisper-turbo"; return r.text.trim(); } } catch (e) { oidoMotor = "whisper-turbo falló: " + String(e.message || e).slice(0, 80); }
   try { const r = await env.AI.run("@cf/deepgram/nova-3", { audio: { body: new Blob([bytes]).stream(), contentType: tipo || "audio/webm" }, language: "es", smart_format: true, punctuate: true });
-    const t = r?.results?.channels?.[0]?.alternatives?.[0]?.transcript; if (typeof t === "string") { oidoMotor += " → nova-3"; return t.trim(); } } catch {}
+    const t = r?.results?.channels?.[0]?.alternatives?.[0]?.transcript; if (typeof t === "string") { oidoMotor += " → nova-3"; return t.trim(); } } catch (e) { oidoMotor += " · nova-3 falló: " + String(e.message || e).slice(0, 80); }
   try { const r = await env.AI.run("@cf/openai/whisper", { audio: [...bytes] }); if (typeof r?.text === "string") return r.text.trim(); } catch {}
   return null;
 }
@@ -529,7 +529,7 @@ export default {
       if (bytes.length < 1200) return json({ texto: "" });
       if (bytes.length > 12 * 1024 * 1024) return json({ error: "Audio demasiado largo" }, 413);
       const t0 = Date.now(), texto = await oidoLiam(env, bytes, (req.headers.get("content-type") || "").split(";")[0]);
-      if (texto == null) return json({ error: "No pude transcribir" }, 502);
+      if (texto == null) return json({ error: "No pude transcribir", detalle: oidoMotor }, 502);
       return json({ texto, motor: oidoMotor, ms: Date.now() - t0 });
     }
     if (p === "/api/liam/registro") {
