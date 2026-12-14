@@ -219,6 +219,7 @@ body.admin #ayuda{bottom:max(84px,env(safe-area-inset-bottom))}
 .desc-l{display:block;margin-top:14px;font-weight:600;font-size:15px}.desc-l small{font-weight:400;opacity:.7}
 .desc-ya{width:100%;justify-content:center;font-size:17px;min-height:52px;margin-top:6px}
 .desc-ret{margin-top:10px}
+.liam-ej .sug-t{white-space:pre-line}.liam-ej .sug-c{margin-top:12px}.liam-ej .sug-esp{opacity:.75}
 #mic[hidden],#desc-ret[hidden],#save-mine[hidden]{display:none!important}
 .bub{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
 .bub.yo{justify-self:end;background:var(--fresa);color:#fff;border-bottom-right-radius:4px}
@@ -621,11 +622,11 @@ const fotoMini=S.fotoMini=async m=>{if(m._mini)return m._mini;const id=m.kind===
 const EJ_DESC=(location.pathname.split('/')[2]||'')==='lazareno'
  ?'Hojaldre recién salido del horno, crema hecha en casa y ese crujiente que se oye al primer bocado 🥐✨\nEn nuestro obrador lo elaboramos cada mañana, a mano y sin prisas.\n¿Te guardamos uno para el fin de semana? Escríbenos por mensaje 📩\n#Aranjuez #PasteleríaArtesana #HechoAMano #Obrador'
  :'Tu piel también merece una pausa 🌿\nCon nuestro tratamiento facial de hidratación profunda la piel se siente más suave, luminosa y descansada.\nReserva tu cita por mensaje y regálate ese momento para ti 💆‍♀️\n#CentroDeBelleza #CuidadoFacial #Skincare #Valdemoro';
-const ejemplo=()=>{const e=$('#liam-ej');if(e&&!e.dataset.ok){e.dataset.ok=1;e.innerHTML='<small>Así puede quedar tu descripción:</small>'+esc(EJ_DESC)}};
+const ejemplo=()=>{};
 S.pintaNombre=async m=>{const t=$('#d-title');t.textContent=m.nombre||TIPO[m.kind]||'Pieza';ejemplo(m.nombre);if(m.nombre||m._buscando)return;m._buscando=true;
  try{const imagen=await fotoMini(m);if(!imagen)return;const j=await fetch('/api/c/'+encodeURIComponent(location.pathname.split('/')[2]||'')+'/nombre',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({mediaId:m.id,imagen})}).then(x=>x.json());if(j?.nombre){m.nombre=j.nombre;if(S.cur===m){t.textContent=j.nombre;ejemplo(j.nombre)}}}catch{}finally{m._buscando=false}};
 const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;{const o=$('#d-orig'),g=m.kind==='video'&&m.originalId;o.hidden=!g;if(g)o.textContent='Original · '+(m.originalSize>1e9?(m.originalSize/1e9).toFixed(1)+' GB':Math.round(m.originalSize/1e6)+' MB')}
- S.pintaNombre(m);if(m.kind==='video'||m.kind==='carrusel')setTimeout(()=>{if(S.cur===m)fotogramas(m).catch(()=>{})},800);
+ S.pintaNombre(m);setTimeout(()=>{if(S.cur===m)S.sugiere?.(m)},300);
  $('#d-info').textContent=`${m.kind==='video'?'Vídeo':'Foto'} · ${fmtDate(m.createdAt)}${(m.originalSize||m.size)?' · '+((m.originalSize||m.size)/1048576).toFixed(1)+' MB'+(m.originalId?' · original en máxima calidad':''):''}`;
  $('#d-cap').textContent=m.caption||'Aún no hay texto sugerido para esta pieza.';
  $('#d-hash').textContent=h4(m.hashtags);
@@ -950,6 +951,26 @@ Responde SOLO con JSON: {"respuesta":"1-3 frases cercanas, como en un chat","tex
   catch(e){S.chat.push({role:'assistant',respuesta:e?.message==='tarda'?'Está tardando más de la cuenta. Pulsa otra vez «Escribir descripción».':'No me ha llegado bien. Pulsa otra vez «Escribir descripción».'})}
   btn.disabled=false;pintaChat();$('#desc-ret').hidden=!S.chat.length;$('#improve').textContent=S.chat.length?'✨ Enviar':'✨ Escribir descripción'};
  $('#improve').onclick=enviar;S.enviar=enviar;
+
+ /* Descripción sugerida: al abrir la pieza sale ya una descripción lista para copiar en Instagram */
+ const pintaSug=(m,t,h,cargando)=>{const e=$('#liam-ej');if(!e||S.cur!==m)return;
+  e.innerHTML=cargando?'<small>Descripción sugerida para Instagram</small><span class="sug-esp">✍️ Estoy mirando la pieza y escribiendo su descripción…</span>'
+   :'<small>Descripción sugerida para Instagram · lista para copiar</small><div class="sug-t">'+esc(t)+(h?'\n\n'+esc(h):'')+'</div><button class="sm sug-c" type="button">📋 Copiar descripción</button>';
+  const b=e.querySelector('.sug-c');if(b)b.onclick=()=>copy([t,h].filter(Boolean).join('\n\n'))};
+ S.sugiere=async m=>{if(!m)return;
+  if(m.caption){pintaSug(m,m.caption,h4(m.hashtags));return}
+  const k='sug2:'+m.id;try{const c=JSON.parse(localStorage.getItem(k)||'null');if(c?.t){pintaSug(m,c.t,c.h);return}}catch{}
+  pintaSug(m,'','',true);if(m._sugP)return;m._sugP=1;
+  try{const vis=await S.fotogramas(m).catch(()=>({imagen:'',tipo:'foto'}));
+   const sistema=`Eres el community manager profesional de este negocio. Escribe la descripción de Instagram de esta pieza (${m.kind==='video'?'reel de vídeo':m.kind==='carrusel'?'carrusel de fotos':'foto'}${m.nombre?' de «'+m.nombre+'»':''}), tal cual se publicaría.
+${vis.tipo==='fotogramas'?'Te adjunto '+vis.n+' momentos del reel en una cuadrícula numerada en orden (1 = principio): entiende qué se prepara o se muestra y cómo acaba.':vis.tipo==='carrusel'?'Te adjunto las primeras fotos del carrusel, numeradas en orden.':'Te adjunto la imagen.'}
+Cómo debe ser: primera línea con gancho y algo de misterio que haga parar el scroll; después 2-3 frases cercanas que despierten las ganas de probarlo o vivirlo («tengo que ir»), contando lo que de verdad se ve; incluye de forma natural palabras clave que la gente busca y la ciudad del negocio; termina con una llamada a la acción (guardar, etiquetar a alguien, escribir por mensaje o venir). Emojis con medida. No escribas «en la imagen se ve». No inventes precios, fechas, promociones ni ingredientes que no se vean.
+Responde SOLO con JSON: {"texto":"la descripción completa sin hashtags","hashtags":"4 hashtags como máximo"}`;
+   const r=await Promise.race([new Promise((_,ko)=>setTimeout(()=>ko(new Error('tarda')),60000)),api('POST','/api/ia',{sistema,imagen:vis.imagen||'',messages:[{role:'user',content:'Escribe la descripción de Instagram de esta pieza.'}]})]);
+   const j=pideJSON(r.text),sh=sinHash(String(j.texto||''));const t=sh.texto.trim(),h=h4(String(j.hashtags||'')+' '+sh.tags);
+   if(!t)throw 0;try{localStorage.setItem(k,JSON.stringify({t,h}))}catch{}pintaSug(m,t,h)}
+  catch{const e=$('#liam-ej');if(e&&S.cur===m)e.innerHTML='<small>Descripción sugerida para Instagram</small>No he podido escribirla ahora. Pulsa «✨ Escribir descripción» aquí debajo.'}
+  finally{m._sugP=0}};
  $('#desc-ret').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if(!b)return;$('#my').value=b.dataset.ret;enviar()});
  $('#my').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();enviar()}});
  /* ── carruseles ── */
