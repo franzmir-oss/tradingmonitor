@@ -809,6 +809,16 @@ export default {
     const pideDB = (op, datos) => pideEn(env, cli, op, datos);
     const yo = { rol: admin ? "admin" : "ver", nombre: s.nombre };
     const soloGestor = () => json({ error: "Solo el gestor" }, 403);
+    // Rodaje: la sección «Lo que vamos a grabar» (contenido y PDF guardados en KV; solo existe para quien la tenga)
+    if (r === "/rodaje" && metodo === "GET") { const h = await env.MEDIA.get("rodaje:" + cli + ":html"); return h ? json({ html: h }) : json({ error: "No hay" }, 404); }
+    if (r === "/rodaje.pdf" && metodo === "GET") { const b = await env.MEDIA.get("rodaje:" + cli + ":pdf", "arrayBuffer"); if (!b) return new Response("No hay", { status: 404 });
+      return new Response(b, { headers: { "content-type": "application/pdf", "content-disposition": "inline; filename=\"Plan de rodaje.pdf\"", "cache-control": "private, max-age=300" } }); }
+    if ((r === "/rodaje" || r === "/rodaje.pdf") && (metodo === "PUT" || metodo === "DELETE")) {
+      if (!admin) return soloGestor();
+      const k = "rodaje:" + cli + (r === "/rodaje" ? ":html" : ":pdf");
+      if (metodo === "DELETE") { await env.MEDIA.delete(k); return json({ ok: true }); }
+      const b = r === "/rodaje" ? await req.text() : await req.arrayBuffer(); await env.MEDIA.put(k, b); return json({ ok: true, bytes: b.length || b.byteLength });
+    }
 
     if (r === "/estado" && metodo === "GET") { const e = await pideDB("leer", {}); if (!admin) delete e.sync; return json({ ...e, yo, cliente: { id: cli, nombre: CLIENTES[cli].nombre } }); }
     if (r === "/info" && metodo === "GET") { const e = await pideDB("leer", {}); return json({ id: cli, nombre: CLIENTES[cli].nombre, marca: CLIENTES[cli].marca, conocimiento: e.site?.conocimiento || "" }); }

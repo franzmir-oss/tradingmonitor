@@ -322,7 +322,7 @@ body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:n
 <nav aria-label="Páginas">
  <div class="navapp" aria-label="Navegación"><button type="button" id="na-atras" aria-label="Atrás" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="na-adel" aria-label="Adelante" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
  <a class="brand" href="#inicio"><svg class="mini" viewBox="0 0 600 600" aria-hidden="true"><use href="#logo"/></svg>{{NOMBRE}}</a>
- <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Reels</a><a class="l" href="#carruseles">Carruseles</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#calendario">Calendario</a><a class="l" href="#agenda">Agenda</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
+ <a class="l" href="#inicio">Inicio</a><a class="l" href="#videos">Reels</a><a class="l" href="#carruseles">Carruseles</a><a class="l" href="#fotos">Fotos</a><a class="l" href="#calendario">Calendario</a><a class="l" href="#agenda">Agenda</a><a class="l" href="#rodaje" id="nav-rodaje" style="display:none">Rodaje</a><a class="l" href="#estudio" id="nav-est">Modo estudio</a>
 </nav>
 
 <main>
@@ -417,6 +417,7 @@ body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:n
  <div id="sg-lista"></div>
 </div></section>
 <!-- ESTUDIO (solo propietario de la página) -->
+<section class="view band" id="v-rodaje" hidden><div class="in" id="rodaje-in"></div></section>
 <section class="view band" id="v-estudio" hidden><div class="in">
  <h2>Modo estudio</h2>
  <p class="lead">Solo lo ves tú. Arrastra aquí lo que haya en las carpetas de {{CORTO}} (o elígelo desde el iPhone): la IA escribe los textos y lo coloca en su sitio.</p>
@@ -528,11 +529,17 @@ const rib={{CINTA_JSON}};
 $('#rib').innerHTML=rib.concat(rib,rib).map(t=>`<span>${t}</span>`).join('');
 
 /* routing: three pages */
-const route=()=>{const h=location.hash.slice(1);const v=['inicio','videos','carruseles','fotos','calendario','agenda'].includes(h)||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
+const route=()=>{const h=location.hash.slice(1);const v=(['inicio','videos','carruseles','fotos','calendario','agenda'].includes(h)||(h==='rodaje'&&document.body.dataset.rodaje))||(h==='estudio'&&document.body.classList.contains('admin'))?h:'inicio';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('nav a.l').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0)};
 addEventListener('hashchange',route);route();
+/* Rodaje: «Lo que vamos a grabar». Solo aparece si el cliente tiene plan de rodaje guardado. */
+(async()=>{try{const id=location.pathname.split('/')[2]||'';const r=await fetch('/api/c/'+encodeURIComponent(id)+'/rodaje',{credentials:'same-origin'});if(!r.ok)return;const j=await r.json();if(!j.html)return;
+ const box=document.getElementById('rodaje-in');box.innerHTML=j.html;document.body.dataset.rodaje=1;document.getElementById('nav-rodaje').style.display='';
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-rz-ir]');if(!b)return;e.preventDefault();box.querySelector('#'+b.dataset.rzIr)?.scrollIntoView({behavior:'smooth',block:'start'})});
+ const els=box.querySelectorAll('.rz-a');if('IntersectionObserver' in window){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rz-on');o.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(x=>o.observe(x))}else els.forEach(x=>x.classList.add('rz-on'));
+ if(location.hash==='#rodaje')route()}catch{}})();
 
 /* rendering */
 const fmtDate=t=>t?new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'}):'';
