@@ -813,6 +813,14 @@ export default {
     if (r === "/rodaje" && metodo === "GET") { const h = await env.MEDIA.get("rodaje:" + cli + ":html"); return h ? json({ html: h }) : json({ error: "No hay" }, 404); }
     if (r === "/rodaje.pdf" && metodo === "GET") { const b = await env.MEDIA.get("rodaje:" + cli + ":pdf", "arrayBuffer"); if (!b) return new Response("No hay", { status: 404 });
       return new Response(b, { headers: { "content-type": "application/pdf", "content-disposition": "inline; filename=\"Plan de rodaje.pdf\"", "cache-control": "private, max-age=300" } }); }
+    // Referencias visuales del rodaje: /rodaje/img/<nombre> (JPEG o WebP guardados en KV)
+    const mri = r.match(/^\/rodaje\/img\/([\w.-]{1,80})$/);
+    if (mri && metodo === "GET") { const v = await env.MEDIA.getWithMetadata("rodaje:" + cli + ":img:" + mri[1], "arrayBuffer"); if (!v.value) return new Response("No hay", { status: 404 });
+      return new Response(v.value, { headers: { "content-type": v.metadata?.tipo || "image/jpeg", "cache-control": "private, max-age=86400" } }); }
+    if (mri && (metodo === "PUT" || metodo === "DELETE")) { if (!admin) return soloGestor(); const k = "rodaje:" + cli + ":img:" + mri[1];
+      if (metodo === "DELETE") { await env.MEDIA.delete(k); return json({ ok: true }); }
+      const b = await req.arrayBuffer(); if (b.byteLength > 8e6) return json({ error: "Demasiado grande" }, 413);
+      await env.MEDIA.put(k, b, { metadata: { tipo: req.headers.get("content-type") || "image/jpeg" } }); return json({ ok: true, bytes: b.byteLength }); }
     if ((r === "/rodaje" || r === "/rodaje.pdf") && (metodo === "PUT" || metodo === "DELETE")) {
       if (!admin) return soloGestor();
       const k = "rodaje:" + cli + (r === "/rodaje" ? ":html" : ":pdf");
