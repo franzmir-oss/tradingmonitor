@@ -709,6 +709,16 @@ export default {
       return sirveArchivo(req, env, id);
     }
     if (!p.startsWith("/api/")) return ir("/");
+    // Subida puntual al rodaje con llave de un solo uso: el gestor registra solo la huella (SHA-256) de la llave, caduca en 2 h y solo sirve para el rodaje de ese cliente.
+    const msr = p.match(/^\/api\/subida-rodaje\/([a-z0-9-]+)\/(html|img\/[\w.-]{1,80})$/);
+    if (msr && metodo === "PUT" && CLIENTES[msr[1]]) {
+      const reg = await env.MEDIA.get("rodaje:" + msr[1] + ":subida", "json"), llave = req.headers.get("x-subida") || "";
+      const huella = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(llave)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (!reg || llave.length < 32 || reg.exp < Date.now() || !igual(huella, String(reg.h))) return json({ error: "Llave no válida" }, 403);
+      if (msr[2] === "html") { const t = await req.text(); if (t.length > 3e5) return json({ error: "Demasiado grande" }, 413); await env.MEDIA.put("rodaje:" + msr[1] + ":html", t); return json({ ok: true, bytes: t.length }); }
+      const b = await req.arrayBuffer(); if (b.byteLength > 8e6) return json({ error: "Demasiado grande" }, 413);
+      await env.MEDIA.put("rodaje:" + msr[1] + ":img:" + msr[2].slice(4), b, { metadata: { tipo: req.headers.get("content-type") || "image/jpeg" } }); return json({ ok: true, bytes: b.byteLength });
+    }
     if (!s) return json({ error: "Entra con tu usuario" }, 401);
 
 
@@ -813,6 +823,10 @@ export default {
     if (r === "/rodaje" && metodo === "GET") { const h = await env.MEDIA.get("rodaje:" + cli + ":html"); return h ? json({ html: h }) : json({ error: "No hay" }, 404); }
     if (r === "/rodaje.pdf" && metodo === "GET") { const b = await env.MEDIA.get("rodaje:" + cli + ":pdf", "arrayBuffer"); if (!b) return new Response("No hay", { status: 404 });
       return new Response(b, { headers: { "content-type": "application/pdf", "content-disposition": "inline; filename=\"Plan de rodaje.pdf\"", "cache-control": "private, max-age=300" } }); }
+    if (r === "/rodaje/subida" && (metodo === "PUT" || metodo === "DELETE")) { if (!admin) return soloGestor(); const k = "rodaje:" + cli + ":subida";
+      if (metodo === "DELETE") { await env.MEDIA.delete(k); return json({ ok: true }); }
+      const h = String((await req.json().catch(() => ({}))).h || ""); if (!/^[0-9a-f]{64}$/.test(h)) return json({ error: "Huella no válida" }, 400);
+      await env.MEDIA.put(k, JSON.stringify({ h, exp: Date.now() + 7200e3 }), { expirationTtl: 7200 }); return json({ ok: true }); }
     // Referencias visuales del rodaje: /rodaje/img/<nombre> (JPEG o WebP guardados en KV)
     const mri = r.match(/^\/rodaje\/img\/([\w.-]{1,80})$/);
     if (mri && metodo === "GET") { const v = await env.MEDIA.getWithMetadata("rodaje:" + cli + ":img:" + mri[1], "arrayBuffer"); if (!v.value) return new Response("No hay", { status: 404 });
