@@ -1100,7 +1100,8 @@ export class Almacen {
   async fetch(req) {
     const d = await req.json(), st = this.st;
     const lee = async () => ({ media: (await st.get("media")) || [], versiones: (await st.get("versiones")) || [], site: (await st.get("site")) || {},
-      carpetas: (await st.get("carpetas")) || [], ver: (await st.get("ver")) || 0, sync: (await st.get("sync")) || {} });
+      carpetas: (await st.get("carpetas")) || [], ver: (await st.get("ver")) || 0, sync: (await st.get("sync")) || {},
+      descargas: (await st.get("descargas")) || {} });   // qué piezas ha descargado ya el cliente (✓✓ en su web)
     const r = (x) => new Response(JSON.stringify(x));
     const escribe = ["addMedia", "editMedia", "delMedia", "site", "addVer", "delVer", "carpeta", "ordena"].includes(d.op);
     if (escribe) await st.put("ver", ((await st.get("ver")) || 0) + 1);
@@ -1205,6 +1206,14 @@ export class Almacen {
           const prev = a.eventos.find((e) => e.tipo === "descarga" && e.id === d.id);
           avisar = !prev || ahora - prev.t > 60e3;
           a.eventos.unshift({ t: ahora, tipo: "descarga", id: d.id, titulo: d.titulo, kind: d.kind, disp: d.disp });
+          // ✓✓ por pieza: cuántas veces y cuándo. Se olvidan las piezas que ya no están en la biblioteca.
+          if (d.id) {
+            const ds = (await st.get("descargas")) || {}, x = ds[d.id] || { n: 0, primera: ahora };
+            ds[d.id] = { n: x.n + 1, primera: x.primera, ultima: ahora, disp: d.disp };
+            const hay = new Set(((await st.get("media")) || []).map((m) => m.id));
+            for (const k of Object.keys(ds)) if (!hay.has(k)) delete ds[k];
+            await st.put("descargas", ds);
+          }
         }
         a.eventos = a.eventos.slice(0, 300);
         for (const k of Object.keys(a.dias)) if (ahora - new Date(k).getTime() > 90 * 864e5) delete a.dias[k];

@@ -88,6 +88,8 @@ nav a.l:hover,nav a.l[aria-current=page]{background:var(--fresa);color:#111}
 .play{position:absolute;right:12px;bottom:12px;width:50px;height:50px;border-radius:50%;background:var(--fresa);display:grid;place-items:center;animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 12px #d4ad6244}}
 .new{position:absolute;left:12px;top:12px;background:var(--butter);color:var(--choc);font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+.dlok{position:absolute;right:12px;top:12px;background:#2f7a55;color:#fff;font-weight:800;font-size:13px;line-height:1;border-radius:99px;padding:5px 10px 5px 8px;box-shadow:0 2px 10px #0004;display:flex;align-items:center;gap:5px}.dlok i{font-style:normal;letter-spacing:-.32em;margin-right:.3em}
+.dlok-t{display:block;color:#2f7a55;font-weight:700;font-size:12.5px}.dlok-t::first-letter{letter-spacing:-.32em}
 .meta{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .meta small,.note{color:var(--soft);font-size:13px}
 .empty{border:2px dashed var(--line);border-radius:22px;padding:40px 20px;text-align:center;color:var(--soft);grid-column:1/-1}
@@ -462,6 +464,7 @@ body.rb-en-cartel .rb-dock{transform:translateY(140%);opacity:0;pointer-events:n
   <div>
    <div class="phone"><div class="scr" id="d-media"></div></div>
    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="d-dl">Descargar en alta calidad</button><button class="btn o" id="d-orig" hidden>Original</button></div>
+   <p class="dlok-t" id="d-dlok" style="text-align:center;margin:8px 0 0" hidden></p>
    <div class="row" style="justify-content:center;margin-top:10px"><button class="sm admin-only" id="d-hero">Añadir a la portada</button><button class="sm admin-only" id="d-del">Eliminar</button></div>
   </div>
   <div>
@@ -519,8 +522,8 @@ const $=s=>document.querySelector(s);
 window.h4=s=>[...new Set(String(s||'').match(/#[^\s#,.;:!?¡¿()"'«»]+/g)||[])].slice(0,4).join(' ');
 window.sinHash=t=>{const l=String(t||'').split('\n');const tags=[];while(l.length&&/^\s*(#[^\s#]+\s*)*$/.test(l[l.length-1])){tags.unshift(l.pop())}return {texto:l.join('\n').trim(),tags:tags.join(' ')} };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
-const S={media:[],vers:[],site:{},names:{},cur:null,canEdit:false,me:null};window.FMS_S=S;
+const toast=t=>{const e=$('#toast'),p=S.dlPrev&&Date.now()-S.dlPrev.t<5000?S.dlPrev.msg:'';e.textContent=p&&!t.startsWith(p)?p+' · '+t:t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),p?4500:2400)};
+const S={media:[],vers:[],site:{},names:{},cur:null,canEdit:false,me:null};window.FMS_S=S;window.FMS_TOAST=t=>toast(t);window.FMS_REPINTA=()=>{renderGal();S.marcaDet?.()};
 const blob=id=>'/m/'+encodeURIComponent(id);
 const BRAND={{MARCA_JSON}};
 
@@ -546,7 +549,11 @@ const fmtDate=t=>t?new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'
 const isNew=t=>t&&Date.now()-t<7*864e5;
 const thumbHTML=m=>{const src=m.posterId?blob(m.posterId):(m.kind==='foto'||m.kind==='carrusel'?blob(m.assetId):'');
  return (src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<video src="${esc(blob(m.assetId))}#t=1" muted preload="metadata" playsinline></video>`)+(m.kind==='video'?'<span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span>':'')+(isNew(m.createdAt)?'<span class="new">Nuevo</span>':'')+(m.kind==='carrusel'?`<span class="ncar">❐ ${m.assets?.length||1}</span>`:'')};
-const card=m=>`<article class="item"><button class="thumb" data-open="${esc(m.id)}" aria-label="Abrir ${esc(m.title)}">${thumbHTML(m)}</button><div class="meta"><b>${esc(m.title||'Sin título')}</b><small>${esc(m.kind==='video'?'Reel':m.kind==='carrusel'?'Carrusel · '+(m.assets?.length||1)+' fotos':'Foto')} · ${esc(fmtDate(m.createdAt))}</small><div class="row" style="margin-top:auto"><button class="sm" data-open="${esc(m.id)}">Texto y versiones</button><button class="sm" data-dl="${esc(m.id)}">Descargar</button></div></div></article>`;
+/* ✓✓ piezas ya descargadas por el cliente (lo guarda el servidor; se ve en todos sus dispositivos) */
+const desc=id=>S.desc?.[id];
+const dTxt=x=>`✓✓ Descargado el ${fmtDate(x.ultima)}${x.n>1?' · '+x.n+' veces':''}`;
+const dBadge=m=>desc(m.id)?'<span class="dlok" title="Ya descargado"><i>✓✓</i>Descargado</span>':'';
+const card=m=>{const x=desc(m.id);return `<article class="item"><button class="thumb" data-open="${esc(m.id)}" aria-label="Abrir ${esc(m.title)}">${thumbHTML(m)}${dBadge(m)}</button><div class="meta"><b>${esc(m.title||'Sin título')}</b><small>${esc(m.kind==='video'?'Reel':m.kind==='carrusel'?'Carrusel · '+(m.assets?.length||1)+' fotos':'Foto')} · ${esc(fmtDate(m.createdAt))}</small>${x?`<span class="dlok-t">${esc(dTxt(x))}</span>`:''}<div class="row" style="margin-top:auto"><button class="sm" data-open="${esc(m.id)}">Texto y versiones</button><button class="sm" data-dl="${esc(m.id)}">${x?'Descargar otra vez':'Descargar'}</button></div></div></article>`};
 const emptyMsg=k=>`<div class="empty"><h3>Muy pronto, aquí</h3><p style="margin:auto">${k==='foto'?'Las fotos':'Los vídeos'} aparecerán en cuanto Franz Mir Studio los termine.</p></div>`;
 const pub=()=>S.media.filter(m=>m.uso!=='animacion');
 const renderGal=()=>{
@@ -581,7 +588,7 @@ const spin=(quiet)=>{const n=cList.length;if(!n)return;const r=+$('#ring').datas
  if(quiet===true&&$('#cinfo').dataset.id===cList[a].id)return;
  const m=cList[a];$('#c-h').textContent=a===0?'El estreno de la semana':'Vídeos anteriores';
  $('#cinfo').dataset.id=m.id;
- $('#cinfo').innerHTML=`<div class="swap"><h3 style="font-size:28px">${esc(m.title||'Sin título')}</h3><p class="note" style="color:#a9a198">${esc(fmtDate(m.createdAt))}${m.hora?' · Mejor momento: '+esc(m.hora):''}</p><div class="panel"><div class="txt">${esc(m.caption||'Texto en preparación.')}</div><div class="hash">${esc(h4(m.hashtags))}</div><div class="row" style="margin-top:12px"><button class="btn" data-dl="${esc(m.id)}">Descargar vídeo</button><button class="sm" data-cc="all">Copiar texto y hashtags</button><button class="sm" data-open="${esc(m.id)}">Crear nuestra versión</button></div></div></div>
+ $('#cinfo').innerHTML=`<div class="swap"><h3 style="font-size:28px">${esc(m.title||'Sin título')}</h3><p class="note" style="color:#a9a198">${esc(fmtDate(m.createdAt))}${m.hora?' · Mejor momento: '+esc(m.hora):''}</p><div class="panel"><div class="txt">${esc(m.caption||'Texto en preparación.')}</div><div class="hash">${esc(h4(m.hashtags))}</div><div class="row" style="margin-top:12px"><button class="btn" data-dl="${esc(m.id)}">${desc(m.id)?'Descargar otra vez':'Descargar vídeo'}</button>${desc(m.id)?`<span class="dlok-t" style="align-self:center">${esc(dTxt(desc(m.id)))}</span>`:''}<button class="sm" data-cc="all">Copiar texto y hashtags</button><button class="sm" data-open="${esc(m.id)}">Crear nuestra versión</button></div></div></div>
  <div class="swap"><div class="phone"><div class="scr">${m.posterId?`<img src="${esc(blob(m.posterId))}" alt="">`:`<video src="${esc(blob(m.assetId))}#t=1" muted playsinline preload="metadata"></video>`}<div class="ui"><div class="who"><svg viewBox="0 0 600 600"><use href="#logo"/></svg>{{NOMBRE}}</div><div class="cap">${esc(m.caption||'')}</div></div></div></div><p class="note" style="text-align:center;color:#a9a198">Así quedará en Instagram</p></div>`};
 const go=d=>{if(cList.length<2)return;cIdx+=d;spin()};
 $('#c-prev').onclick=()=>go(-1);$('#c-next').onclick=()=>go(1);
@@ -632,7 +639,8 @@ const EJ_DESC=(location.pathname.split('/')[2]||'')==='lazareno'
 const ejemplo=()=>{};
 S.pintaNombre=async m=>{const t=$('#d-title');t.textContent=m.nombre||TIPO[m.kind]||'Pieza';ejemplo(m.nombre);if(m.nombre||m._buscando)return;m._buscando=true;
  try{const imagen=await fotoMini(m);if(!imagen)return;const j=await fetch('/api/c/'+encodeURIComponent(location.pathname.split('/')[2]||'')+'/nombre',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({mediaId:m.id,imagen})}).then(x=>x.json());if(j?.nombre){m.nombre=j.nombre;if(S.cur===m){t.textContent=j.nombre;ejemplo(j.nombre)}}}catch{}finally{m._buscando=false}};
-const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;{const o=$('#d-orig'),g=m.kind==='video'&&m.originalId;o.hidden=!g;if(g)o.textContent='Original · '+(m.originalSize>1e9?(m.originalSize/1e9).toFixed(1)+' GB':Math.round(m.originalSize/1e6)+' MB')}
+S.marcaDet=()=>{const m=S.cur,e=$('#d-dlok');if(!m||!e)return;const x=desc(m.id);e.hidden=!x;e.textContent=x?dTxt(x):'';$('#d-dl').textContent=x?'Descargar otra vez':'Descargar en alta calidad'};
+const openDet=id=>{const m=pick(id);if(!m)return;S.cur=m;S.marcaDet();{const o=$('#d-orig'),g=m.kind==='video'&&m.originalId;o.hidden=!g;if(g)o.textContent='Original · '+(m.originalSize>1e9?(m.originalSize/1e9).toFixed(1)+' GB':Math.round(m.originalSize/1e6)+' MB')}
  S.pintaNombre(m);$('#liam-ej')&&($('#liam-ej').innerHTML='');S.sugiere?.(m);
  $('#d-info').textContent=`${m.kind==='video'?'Vídeo':'Foto'} · ${fmtDate(m.createdAt)}${(m.originalSize||m.size)?' · '+((m.originalSize||m.size)/1048576).toFixed(1)+' MB'+(m.originalId?' · original en máxima calidad':''):''}`;
  $('#d-cap').textContent=m.caption||'Aún no hay texto sugerido para esta pieza.';
@@ -779,7 +787,7 @@ $('#s-drop').ondragover=e=>e.preventDefault();$('#s-drop').ondrop=e=>{e.preventD
  const oyentes={media:[],versiones:[],site:[]};let datos={media:[],versiones:[],site:{}},cargado=false;
  const snap=l=>({metadata:{fromCache:false},size:l.length,docs:l.map(d=>({id:d.id,data:()=>d}))});
  const emite=()=>{oyentes.media.forEach(f=>f(snap(datos.media)));oyentes.versiones.forEach(f=>f(snap(datos.versiones)));oyentes.site.forEach(f=>f({exists:true,data:()=>datos.site}))};
- let pend=null;const refresca=()=>pend||(pend=api('GET','/api/estado').then(j=>{datos=j;cargado=true;S.carpetas=j.carpetas||[];S.sync=j.sync||{};S.ver=j.ver;if(S.canEdit!==undefined&&$('#k-txt')&&document.activeElement!==$('#k-txt'))$('#k-txt').value=j.site?.conocimiento||'';S.me=j.yo.nombre;fijaRol(j.yo);emite();S.renderFM?.();return j}).finally(()=>pend=null));
+ let pend=null;const refresca=()=>pend||(pend=api('GET','/api/estado').then(j=>{datos=j;cargado=true;{const sv=j.descargas||{},lo=S.desc||{};for(const k in lo)if(!sv[k]||sv[k].ultima<lo[k].ultima)sv[k]=lo[k];S.desc=sv}S.carpetas=j.carpetas||[];S.sync=j.sync||{};S.ver=j.ver;if(S.canEdit!==undefined&&$('#k-txt')&&document.activeElement!==$('#k-txt'))$('#k-txt').value=j.site?.conocimiento||'';S.me=j.yo.nombre;fijaRol(j.yo);emite();S.renderFM?.();return j}).finally(()=>pend=null));
  const tras=p=>p.then(r=>{refresca().catch(()=>{});return r});
  const col=c=>({orderBy:()=>col(c),limit:()=>col(c),onSnapshot:(f)=>{oyentes[c].push(f);if(cargado)f(snap(datos[c]))},
   add:d=>tras(api('POST','/api/'+c,d)),doc:id=>({delete:()=>tras(api('DELETE','/api/'+c+'/'+encodeURIComponent(id)))})});
@@ -1035,10 +1043,17 @@ Responde SOLO con JSON: {"texto":"la descripción completa sin hashtags","hashta
  setInterval(()=>{if(document.visibilityState==='visible'){ev('latido');localStorage.setItem(K,Date.now())}},30e3);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')entra();else{ev('salida');localStorage.setItem(K,Date.now())}});
  addEventListener('pagehide',()=>ev('salida'));
- // Descargas
- document.addEventListener('click',e=>{const t=e.target.closest('[data-dl],#d-dl,#d-orig');if(!t)return;
-  const hayS=typeof S!=='undefined';const id=t.dataset.dl||(hayS&&S.cur&&S.cur.id)||'';const m=(hayS&&S.media||[]).find(x=>x.id===id);
-  ev('descarga',{id,titulo:m?.title||'',kind:m?.kind||''})},true);
+ // Descargas (en window y en captura: corre antes que el detector de carruseles, que corta el clic)
+ window.addEventListener('click',e=>{const t=e.target.closest?.('[data-dl],#d-dl,#d-orig');if(!t)return;
+  const S=window.FMS_S,hayS=!!S;const id=t.dataset.dl||(hayS&&S.cur&&S.cur.id)||'';const m=(hayS&&S.media||[]).find(x=>x.id===id);
+  ev('descarga',{id,titulo:m?.title||'',kind:m?.kind||''});
+  if(!hayS||!id)return;
+  // ✓✓ Si ya lo habían descargado, se descarga igual y se avisa.
+  const prev=S.desc?.[id],cuando=x=>new Date(x).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+  S.dlPrev=prev?{t:Date.now(),msg:'✓✓ Ya lo descargasteis el '+cuando(prev.ultima)+(prev.n>1?' ('+prev.n+' veces)':'')}:null;
+  if(S.dlPrev)window.FMS_TOAST?.('se descarga otra vez');
+  if(!esAdmin()){const ahora=Date.now();S.desc={...(S.desc||{}),[id]:{n:(prev?.n||0)+1,primera:prev?.primera||ahora,ultima:ahora}};
+   setTimeout(()=>{try{window.FMS_REPINTA?.()}catch{}},700)}},true);
  // Avisos de contenido nuevo
  const u8=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
  const ios=/iPhone|iPad/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
