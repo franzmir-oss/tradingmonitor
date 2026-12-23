@@ -81,7 +81,7 @@ function portalDe(id) {
   const v = { ID: id, NOMBRE: escHTML(c.nombre), CORTO: escHTML(c.corto), LUGAR: escHTML(c.lugar), FUENTES: c.fuentes, LOGO: c.logo, ADORNO: c.adorno,
     ANILLO: escHTML(c.anillo), EJEMPLO: escHTML(c.ejemplo), HORAS_INTRO: escHTML(c.horasIntro), TEMA: c.tema || "",
     HORAS: c.horas.map(([h, t]) => `<div><b>${escHTML(h)}</b>${escHTML(t)}</div>`).join("\n   "),
-    CINTA_JSON: JSON.stringify(c.cinta), MARCA_JSON: JSON.stringify(c.marca), CLIENTE_JSON: JSON.stringify({ id, nombre: c.nombre, corto: c.corto }) };
+    CINTA_JSON: JSON.stringify(c.cinta), MARCA_JSON: JSON.stringify(c.marca), CLIENTE_JSON: JSON.stringify({ id, nombre: c.nombre, corto: c.corto, ubic: c.ubicaciones || [] }) };
   return PORTAL.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in v ? v[k] : m));
 }
 const nuevoId = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
@@ -234,6 +234,23 @@ async function oidoLiam(env, bytes, tipo) {
   try { const r = await env.AI.run("@cf/deepgram/nova-3", { audio: { body: new Blob([bytes]).stream(), contentType: tipo || "audio/webm" }, language: "es", smart_format: true, punctuate: true });
     const t = r?.results?.channels?.[0]?.alternatives?.[0]?.transcript; if (typeof t === "string") { oidoMotor += " → nova-3"; return t.trim(); } } catch (e) { oidoMotor += " · nova-3 falló: " + String(e.message || e).slice(0, 80); }
   try { const r = await env.AI.run("@cf/openai/whisper", { audio: [...bytes] }); if (typeof r?.text === "string") return r.text.trim(); } catch {}
+  return null;
+}
+// Lo que se dice en un reel (para que la IA escriba su descripción entendiendo de qué habla).
+// Llega el audio del vídeo ya extraído en el navegador (WAV 16 kHz mono). "" = no habla nadie (solo música o ruido).
+async function oyeReel(env, bytes) {
+  const PIDE = "Esto es el audio de un vídeo corto para redes sociales de un negocio. Transcribe literalmente, en español de España, todo lo que dicen las personas, con puntuación. Si no habla nadie (solo música, ruido o sonido ambiente), responde exactamente: SIN_VOZ. No añadas nada más.";
+  if (env.GEMINI_API_KEY) for (const modelo of MODELOS_GEMINI(env)) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: "audio/wav", data: b64(bytes) } }, { text: PIDE }] }], generationConfig: { maxOutputTokens: 2500, temperature: 0 } }), signal: AbortSignal.timeout(40000) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { const t = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("").trim(); return /^SIN_VOZ\.?$/i.test(t) ? "" : t; }
+      if ([401, 403].includes(r.status)) break;
+    } catch { }
+  }
+  if (sinCupo()) return null;
+  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(bytes), language: "es", task: "transcribe" }); if (typeof r?.text === "string") return r.text.trim().length > 12 ? r.text.trim() : ""; } catch (e) { miraCupo(e); }
   return null;
 }
 // Voz de Gemini: la más humana. Devuelve WAV (si llega PCM en bruto le ponemos la cabecera).
@@ -1026,13 +1043,29 @@ export default {
       } catch {}
       return json({ nombre: "" });
     }
+    // Lo que se dice en un reel: se transcribe una sola vez y se guarda con la pieza.
+    const mhab = r.match(/^\/media\/([\w-]{4,40})\/habla$/);
+    if (mhab && metodo === "POST") {
+      const e = await pideDB("leer", {}), m = (e.media || []).find((x) => x.id === mhab[1]);
+      if (!m || m.kind !== "video") return json({ error: "No existe" }, 404);
+      if (typeof m.habla === "string") return json({ habla: m.habla });
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      if (bytes.length < 1000 || bytes.length > 9e6) return json({ error: "Audio vacío o demasiado largo" }, 400);
+      const t = await oyeReel(env, bytes);
+      if (t == null) return json({ error: "No pude escucharlo ahora" }, 502);
+      await pideDB("habla", { id: m.id, texto: t.slice(0, 6000) });
+      return json({ habla: t.slice(0, 6000) });
+    }
     if (r === "/ia" && metodo === "POST") {
-      const { prompt = "", messages = null, imagen = "", sistema = "" } = await req.json().catch(() => ({}));
+      const { prompt = "", messages = null, imagen = "", sistema = "", mediaId = "" } = await req.json().catch(() => ({}));
       const msgs = Array.isArray(messages) && messages.length ? messages.slice(-24).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "").slice(0, 6000) })) : [{ role: "user", content: String(prompt) }];
       if (!msgs[0].content || JSON.stringify(msgs).length > 40000) return json({ error: "Pregunta vacía o demasiado larga" }, 400);
       while (msgs.length && msgs[0].role !== "user") msgs.shift();
       const site = (await pideDB("leer", {})).site || {};
-      const system = [CLIENTES[cli].marca, reglaHashtags(CLIENTES[cli]), site.conocimiento ? "Lo que debes saber de este negocio (datos fiables: respétalos siempre; el enfoque del texto lo marca la idea que te den los propietarios):\n" + site.conocimiento : "", String(sistema).slice(0, admin ? 24000 : 4000)].filter(Boolean).join("\n\n");
+      // Lo que se dice en el reel (transcrito una vez y guardado con la pieza): la IA lo usa para entender de qué habla.
+      let oido = "";
+      if (mediaId) { const m = ((await pideDB("leer", {})).media || []).find((x) => x.id === String(mediaId)); if (m?.habla) oido = "LO QUE SE DICE EN EL VÍDEO (transcripción del audio; úsala para entender de qué habla y que la descripción cuente eso, con sus datos y su historia; no la copies entera, como mucho una cita breve si es potente; corrige errores evidentes de la transcripción):\n«" + String(m.habla).slice(0, 3500) + "»"; }
+      const system = [CLIENTES[cli].marca, reglaHashtags(CLIENTES[cli]), site.conocimiento ? "Lo que debes saber de este negocio (datos fiables: respétalos siempre; el enfoque del texto lo marca la idea que te den los propietarios):\n" + site.conocimiento : "", oido, String(sistema).slice(0, admin ? 24000 : 4000)].filter(Boolean).join("\n\n");
       try { return json({ text: await ia(env, { system, messages: msgs, imagen: imagen || null, max: 900 }) }); }
       catch (e) { return json({ error: "La IA no respondió: " + String(e.message || e).slice(0, 200) }, 502); }
     }
@@ -1285,6 +1318,11 @@ export class Almacen {
         const pos = media.findIndex((x) => x.kind === doc.kind && (x.createdAt || 0) <= doc.createdAt);
         if (pos < 0) media.push(doc); else media.splice(pos, 0, doc);
         await st.put("media", media); return r({ id: doc.id });
+      }
+      case "habla": {   // transcripción del reel (solo este campo; la puede guardar el cliente)
+        const media = (await st.get("media")) || [], m = media.find((x) => x.id === d.id);
+        if (!m) return r({ error: "no existe" });
+        m.habla = String(d.texto || "").slice(0, 6000); await st.put("media", media); return r({ ok: true });
       }
       case "editMedia": {
         const media = (await st.get("media")) || [];

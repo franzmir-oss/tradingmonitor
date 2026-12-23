@@ -9,6 +9,8 @@ const LOGO_CRISTINA = `<g id="emb" fill="none" style="stroke:var(--emb)"><ellips
 export const CLIENTES = {
   lazareno: {
     nombre: "Lazareno Gourmet", corto: "Lazareno", usuario: "Lazareno", lugar: "Aranjuez",
+    // Tiendas: se añaden con 📍 al final de cada descripción para redes.
+    ubicaciones: ["Lazareno Gourmet · Calle del Real, 23 · Aranjuez", "Lazareno Gourmet · Calle Abasto, 112 · Aranjuez", "Lazareno Gourmet · Avenida Plaza de Toros, 38 · Aranjuez"],
     fuentes: "family=Jost:wght@300;400;500;600&family=Manrope:wght@400;600;800",
     tema: "",                                   // el estilo original (negro, oro de trigo)
     logo: LOGO_LAZARENO,
@@ -26,6 +28,7 @@ export const CLIENTES = {
   },
   "cristina-prieto": {
     nombre: "Cristina Prieto", corto: "Cristina Prieto", usuario: "Cristina Prieto", lugar: "Centro de Belleza",
+    ubicaciones: ["Centro de Belleza Cristina Prieto · Valdemoro (Madrid)"],
     fuentes: "family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500;600",
     // Paleta: rosa palo apagado de fondo, rojo borgoña con blanco para menú y botones, casi sin blancos.
     // Con el diseño claro común (diseno.css + capa clara del portal) solo se guarda lo propio del sello.
