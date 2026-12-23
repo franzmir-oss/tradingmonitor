@@ -1066,7 +1066,10 @@ export default {
       let oido = "";
       if (mediaId) { const m = ((await pideDB("leer", {})).media || []).find((x) => x.id === String(mediaId)); if (m?.habla) oido = "LO QUE SE DICE EN EL VÍDEO (transcripción del audio; úsala para entender de qué habla y que la descripción cuente eso, con sus datos y su historia; no la copies entera, como mucho una cita breve si es potente; corrige errores evidentes de la transcripción):\n«" + String(m.habla).slice(0, 3500) + "»"; }
       const system = [CLIENTES[cli].marca, reglaHashtags(CLIENTES[cli]), site.conocimiento ? "Lo que debes saber de este negocio (datos fiables: respétalos siempre; el enfoque del texto lo marca la idea que te den los propietarios):\n" + site.conocimiento : "", oido, String(sistema).slice(0, admin ? 24000 : 4000)].filter(Boolean).join("\n\n");
-      try { return json({ text: await ia(env, { system, messages: msgs, imagen: imagen || null, max: 900 }) }); }
+      // A veces el modelo rápido cuela letras de otro alfabeto («Cu నాలుగు…»): si pasa, se vuelve a escribir.
+      const raro = (t) => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(String(t));
+      try { let t = await ia(env, { system, messages: msgs, imagen: imagen || null, max: 900 }); for (let i = 0; i < 2 && raro(t); i++) t = await ia(env, { system, messages: msgs, imagen: imagen || null, max: 900 });
+        return json({ text: t }); }
       catch (e) { return json({ error: "La IA no respondió: " + String(e.message || e).slice(0, 200) }, 502); }
     }
     return json({ error: "No existe" }, 404);
